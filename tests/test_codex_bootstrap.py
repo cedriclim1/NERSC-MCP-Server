@@ -186,3 +186,13 @@ def test_failed_bootstrap_preserves_manifests_and_user_state(tmp_path):
         assert path.read_bytes() == content
     assert not (data / "venv").exists()
     assert (data / "build-stamp").exists()
+
+
+def test_prepare_checks_real_server_import_without_launch(tmp_path):
+    data = _healthy_data(tmp_path / "runtime")
+    _write_executable(data / "venv/bin/python3", """#!/bin/sh
+[ "$2" = "from nersc_mcp.server import app" ]
+""")
+    result = _run({"NERSC_MCP_DATA": str(data)}, tmp_path, "--prepare")
+    assert result.returncode == 0, result.stderr
+    assert not result.stdout

@@ -161,7 +161,7 @@ sanity_ok() {
 
     script="$VENV/bin/nersc-mcp"
     [ -x "$script" ] || return 1
-    "$VENV/bin/python3" -c 'import nersc_mcp' >/dev/null 2>&1 || return 1
+    "$VENV/bin/python3" -c 'from nersc_mcp.server import app' >/dev/null 2>&1 || return 1
 
     first=""
     IFS= read -r first < "$script" || [ -n "$first" ] || return 1
@@ -200,44 +200,26 @@ select_python
 validate_python
 mkdir -p "$DATA" || die "cannot create data directory: $DATA"
 
-needs_rebuild=0
-rebuild_reason=""
 
 if [ "$refresh" -eq 1 ]; then
-    needs_rebuild=1
     rebuild_reason="requested --refresh"
 elif [ ! -x "$VENV/bin/nersc-mcp" ]; then
-    needs_rebuild=1
     rebuild_reason="console script missing at $VENV/bin/nersc-mcp"
 elif ! stamp_matches_root; then
-    needs_rebuild=1
     rebuild_reason="$(stamp_mismatch_reason)"
 elif ! stamp_matches_python; then
-    needs_rebuild=1
     rebuild_reason="$(stamp_mismatch_reason)"
 elif ! sanity_ok; then
-    needs_rebuild=1
     rebuild_reason="venv failed bootstrap sanity check"
+else
+    rebuild_reason=""
 fi
 
-if [ "$needs_rebuild" -eq 1 ]; then
-    build_venv || die "$rebuild_reason and the automatic rebuild failed using Python interpreter $PY; check $PY --version (nersc-mcp needs >=3.10), disk space in $DATA, and network; on Perlmutter run 'module load python' or set the Python interpreter in plugin settings"
+if [ -n "$rebuild_reason" ]; then
+    build_venv || die "$rebuild_reason and the automatic rebuild failed using Python interpreter $PY; check $PY --version (nersc-mcp needs >=3.10), disk space in $DATA, and network"
+    stamp_matches_root && stamp_matches_python || die "invalid build stamp after bootstrap: $STAMP"
+    sanity_ok || die "server import or console script failed after bootstrap in $VENV"
 fi
 
-if [ ! -x "$VENV/bin/nersc-mcp" ]; then
-    die "console script missing after bootstrap: $VENV/bin/nersc-mcp; remove $VENV or run with --refresh"
-fi
-
-if ! stamp_matches_root; then
-    die "venv build stamp missing or mismatched after bootstrap: $STAMP should contain root=$ROOT; remove $VENV or run with --refresh"
-fi
-
-if ! stamp_matches_python; then
-    die "venv build stamp missing or mismatched after bootstrap: $STAMP should contain python=$PY; remove $VENV or run with --refresh"
-fi
-
-if ! sanity_ok; then
-    die "venv failed bootstrap sanity check after bootstrap: console script shebang or imports are broken; remove $VENV or run with --refresh"
-fi
-
+[ "${1:-}" != "--prepare" ] || exit 0
 exec "$VENV/bin/nersc-mcp"
