@@ -30,6 +30,7 @@ class SubmitSpec(BaseModel):
     qos: str
     account: str
     command: Optional[str] = None
+    exclude_nodes: Optional[List[str]] = None
     gpus: Optional[int] = None
     ntasks_per_node: Optional[int] = None
     cpus_per_task: Optional[int] = None
@@ -67,14 +68,27 @@ def validate_time(value: str) -> Optional[str]:
     return None
 
 
+def node_exclusions(nodes: Optional[List[str]]) -> str:
+    """Accept individual hostnames only, never Slurm expressions or options."""
+    if nodes is None:
+        return ""
+    if not isinstance(nodes, list) or any(
+        not isinstance(node, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]*", node)
+        for node in nodes
+    ):
+        raise ValueError("exclude_nodes must be a list of individual node names")
+    return ",".join(nodes)
+
+
 def build_script(spec: dict) -> tuple:
     """Returns (script_text, warnings, hints) or raises ValueError with the problem."""
     missing = [k for k in REQUIRED if not spec.get(k)]
     if missing:
         raise ValueError(f"missing required field(s): {', '.join(missing)}")
     constraint = str(spec["constraint"])
-    if constraint not in knowledge.NODES:
-        raise ValueError(f"constraint must be one of {sorted(knowledge.NODES)}, got {constraint!r}")
+    partition = knowledge.NODE_CONSTRAINTS.get(constraint)
+    if not partition:
+        raise ValueError(f"constraint must be one of {sorted(knowledge.NODE_CONSTRAINTS)}, got {constraint!r}")
     qos = str(spec["qos"])
     if qos not in knowledge.QOS:
         raise ValueError(f"unknown qos {qos!r}; known: {sorted(knowledge.QOS)}")
@@ -85,7 +99,7 @@ def build_script(spec: dict) -> tuple:
     warnings, hints = [], []
     gpus = int(spec.get("gpus") or 0)
     gpus_per_node = knowledge.NODES["gpu"]["gpus"]
-    if constraint == "gpu" and gpus <= 0:
+    if partition == "gpu" and gpus <= 0:
         gpus = gpus_per_node * int(spec["nodes"])
         warnings.append(
             f"constraint=gpu with no gpus requested — defaulted to {gpus_per_node}/node; "
@@ -105,6 +119,9 @@ def build_script(spec: dict) -> tuple:
         f"#SBATCH --qos={qos}",
         f"#SBATCH --account={spec['account']}",
     ]
+    excluded = node_exclusions(spec.get("exclude_nodes"))
+    if excluded:
+        lines.append(f"#SBATCH --exclude={excluded}")
     if gpus:
         lines.append(f"#SBATCH --gpus={gpus}")
     if spec.get("ntasks_per_node"):
@@ -112,7 +129,7 @@ def build_script(spec: dict) -> tuple:
     if spec.get("cpus_per_task"):
         lines.append(f"#SBATCH --cpus-per-task={int(spec['cpus_per_task'])}")
     lines.append("")
-    if constraint == "gpu":
+    if partition == "gpu":
         for key, val in knowledge.GPU_ENV_EXPORTS.items():
             lines.append(f"export {key}={val}")
         for env_line in spec.get("env_lines") or []:

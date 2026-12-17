@@ -10,28 +10,35 @@ from __future__ import annotations
 
 import re
 
-from .. import slurm
+from .. import knowledge, slurm
 from ..util import err, result
-from .submit import validate_time
+from .submit import node_exclusions, validate_time
 
 _GRANTED_RE = re.compile(r"Granted job allocation (\d+)")
 _PENDING_RE = re.compile(r"job allocation (\d+)")
 
 
 def allocate_interactive(account: str, nodes: int = 1, time: str = "04:00:00",
-                         constraint: str = "gpu") -> dict:
-    if constraint not in ("gpu", "cpu"):
-        return err("bad_args", "constraint must be 'gpu' or 'cpu'")
+                         constraint: str = "gpu", exclude_nodes: list[str] | None = None) -> dict:
+    if constraint not in knowledge.NODE_CONSTRAINTS:
+        return err("bad_args", f"constraint must be one of {sorted(knowledge.NODE_CONSTRAINTS)}")
+    if nodes < 1:
+        return err("bad_args", "nodes must be positive")
+    try:
+        excluded = node_exclusions(exclude_nodes)
+    except ValueError as exc:
+        return err("bad_args", str(exc))
     if not account:
         return err("bad_args", "account is required (e.g. m1234)")
     time_error = validate_time(time)
     if time_error:
         return err("validation", time_error)
 
-    rc, out, errtxt = slurm.run(
-        ["salloc", "-A", account, "-C", constraint, "-q", "interactive",
-         "-t", str(time), "-N", str(int(nodes)), "--no-shell"],
-        timeout=180)
+    argv = ["salloc", "-A", account, "-C", constraint, "-q", "interactive",
+            "-t", str(time), "-N", str(nodes), "--no-shell"]
+    if excluded:
+        argv.append(f"--exclude={excluded}")
+    rc, out, errtxt = slurm.run(argv, timeout=180)
     text = out + "\n" + errtxt
     m = _GRANTED_RE.search(text)
 
@@ -41,15 +48,14 @@ def allocate_interactive(account: str, nodes: int = 1, time: str = "04:00:00",
         pending = _PENDING_RE.search(text)
         if pending:
             jid = pending.group(1)
-            slurm.run(["scancel", jid])
+            cancel_rc, _, detail = slurm.run(["scancel", jid])
+            cleanup = "cancellation requested" if not cancel_rc else f"cancellation failed: {detail.strip()}"
             return err("salloc_timeout",
-                       f"salloc timed out; pending allocation {jid} was cancelled to "
-                       f"avoid an orphaned (idle, charging) allocation. Retry when the "
-                       f"queue is quieter.", text)
+                       f"salloc timed out for {jid}, {cleanup}. Check job_status({jid}) "
+                       "and confirm the final accounting state before retrying.", text)
         return err("salloc_timeout",
-                   "salloc timed out before printing a job allocation line. Check "
-                   "`squeue --me` for an orphaned interactive allocation and scancel "
-                   "it if present.", text)
+                   "salloc timed out without a job ID. Check nersc_status for pending, "
+                   "running and recently finished jobs before retrying.", text)
 
     if rc != 0 and not m:
         return err("salloc_failed", text.strip() or "salloc failed", text)

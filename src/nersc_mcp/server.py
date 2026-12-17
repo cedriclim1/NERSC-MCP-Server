@@ -22,7 +22,9 @@ from .tools.status import nersc_status as _status
 from .tools.storage import check_storage as _storage
 from .tools.submit import submit_job as _submit
 
-NERSC_SERVER_INSTRUCTIONS = """Before any NERSC action, the client should arm the deferred nersc tool schemas with one batched ToolSearch call. Use fully-qualified tool names exactly as they appear in the harness deferred-tools list; plugin installs look like mcp__plugin_nersc_nersc__check_storage. Never use bare names with select:, and if the prefix is uncertain, use a keyword query for "nersc" with a high max_results instead. Batch all 11 tools in one ToolSearch call; a second ToolSearch round-trip is a bug, not a plan, and raw shell is not a fallback for unloaded schemas.
+NERSC_SERVER_INSTRUCTIONS = """Use registered NERSC tools directly. For deferred tools use the host catalog (ALL_TOOLS in Codex) or one batched ToolSearch call where supported. If tools are missing, diagnose MCP startup. Raw scheduler access is unsafe and raw shell is not a fallback for missing tools.
+
+For new allocations, use queue_advise, queue_wait_stats and submit_job(dry_run=true) once per approved shape. Reuse an owned interactive job with srun --jobid for subsequent commands. Use job_postmortem on failure.
 
 For any NERSC filesystem, storage, or quota question, call check_storage before any shell probing.
 
@@ -48,7 +50,7 @@ def submit_job(
                # The docstring surfaces the schema; tools/submit.py validates it.
                spec: Optional[dict] = None, script_body: Optional[str] = None,
                dry_run: bool = False) -> str:
-    """Build and submit a validated sbatch job. Pass spec={nodes,time,constraint:'cpu'|'gpu',qos,account,command,gpus?,ntasks_per_node?,cpus_per_task?,gpu_bind?,env_lines?,script_path?,job_name?} to have the script generated with all mandatory flags and known-good GPU env exports, or script_body to validate+submit your own. dry_run=true returns the exact script without submitting — use it to review first."""
+    """Build and submit a validated sbatch job. Pass spec={nodes,time,constraint:'cpu'|'gpu'|'gpu&hbm40g',qos,account,command,exclude_nodes?:[hostname],gpus?,ntasks_per_node?,cpus_per_task?,gpu_bind?,env_lines?,script_path?,job_name?} to have the script generated with all mandatory flags and known-good GPU env exports, or script_body to validate+submit your own. dry_run=true returns the exact script without submitting — use it to review first."""
     return _j(_submit(spec=spec, script_body=script_body, dry_run=dry_run))
 
 
@@ -86,9 +88,10 @@ def queue_wait_stats(constraint: str, qos: str, hours: float, nodes: int = 1,
 
 @app.tool()
 def allocate_interactive(account: str, nodes: int = 1, time: str = "04:00:00",
-                         constraint: str = "gpu") -> str:
-    """Create a persistent interactive allocation (salloc --no-shell) and return the exact `SLURM_JOB_ID=<JID> srun --jobid=<JID>` pattern to use it from stateless agent shells."""
-    return _j(_allocate(account, nodes=nodes, time=time, constraint=constraint))
+                         constraint: str = "gpu", exclude_nodes: Optional[list[str]] = None) -> str:
+    """Create a persistent salloc --no-shell allocation for cpu, gpu or gpu&hbm40g, optionally excluding individual hostnames. Reuse the returned srun --jobid pattern."""
+    return _j(_allocate(account, nodes=nodes, time=time, constraint=constraint,
+                        exclude_nodes=exclude_nodes))
 
 
 @app.tool()
@@ -99,7 +102,7 @@ def check_storage(need: str = "") -> str:
 
 @app.tool()
 def get_job_context(script_path: str) -> str:
-    """Report accounts, remembered profile/defaults, recent history joined to live sacct state, current hash safety flags, and available cudatoolkit module versions for a script. This tool never auto-applies an account; the agent must confirm account/profile choices with the user."""
+    """Report accounts, remembered profile/defaults, recent history joined to live sacct state, current hash safety flags, and available cudatoolkit module versions for a script. This tool never auto-applies an account; honor the user-approved account and scope."""
     return _j(_context(script_path))
 
 

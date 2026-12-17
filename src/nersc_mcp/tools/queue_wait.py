@@ -65,7 +65,8 @@ def queue_wait_stats(constraint: str, qos: str, hours: float, nodes: int = 1,
 
     constraint_key = str(constraint).strip().lower()
     qos_key = str(qos).strip()
-    iris_qos = knowledge.IRIS_QOS.get((constraint_key, qos_key))
+    partition = knowledge.NODE_CONSTRAINTS.get(constraint_key, constraint_key)
+    iris_qos = knowledge.IRIS_QOS.get((partition, qos_key))
     if iris_qos is None:
         valid = sorted({f"{c}/{q}" for c, q in knowledge.IRIS_QOS})
         return err("bad_args", f"unknown Iris QOS mapping for constraint={constraint!r}, qos={qos!r}",
@@ -93,6 +94,8 @@ def queue_wait_stats(constraint: str, qos: str, hours: float, nodes: int = 1,
     long_stats = summarize_bucket(long_rows, iris_qos, nodes_i, hour_bucket)
     short_stats = summarize_bucket(short_rows, iris_qos, nodes_i, hour_bucket)
     hints = []
+    if partition != constraint_key:
+        hints.append("Iris reports the whole GPU queue, without a GPU memory filter")
     if not long_stats["matched"] and not short_stats["matched"]:
         hints.append("no jobs matched this shape in Iris queue-wait history; no wait estimate was fabricated")
     elif not long_stats["matched"]:

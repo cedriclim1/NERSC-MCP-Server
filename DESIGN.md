@@ -147,7 +147,7 @@ criteria (AC) are testable; a tool's ticket is not done until its ACs pass.
    with jobid/name/state/reason/elapsed; works with zero jobs.
 2. **`submit_job(script_body?, spec?, dry_run=False)`** — EITHER validate+submit a
    user-provided script OR build one from a spec `{nodes, time, constraint, qos, account,
-   gpus?, ntasks_per_node?, command}`. Applies I3; injects affinity defaults
+   gpus?, ntasks_per_node?, exclude_nodes?, command}`. Applies I3; injects affinity defaults
    (`--cpu-bind=cores`) and known-good env exports; `dry_run=True` returns the exact
    script without submitting. AC: dry-run of a GPU spec contains `-C gpu`, a `--gpus`
    line, `--cpu-bind=cores`; submitting without account/time/constraint returns a
@@ -167,11 +167,13 @@ criteria (AC) are testable; a tool's ticket is not done until its ACs pass.
    from the knowledge table with cost estimate (charge formula) and warnings (debug ≤30
    min, premium 2-4×, preempt min 2 h, shared ≤0.5 node, big-job 50% discount).
    AC: table-driven tests cover each boundary.
-7. **`allocate_interactive(nodes=1, time="04:00:00", constraint="gpu")`** — runs
+7. **`allocate_interactive(account, nodes=1, time="04:00:00", constraint="gpu", exclude_nodes=None)`** — runs
    `salloc ... --no-shell`, returns JID + ready-to-copy usage pattern
    (`SLURM_JOB_ID=<JID> srun --jobid=<JID> ...`) — the agent-shell ergonomics fix
    (friction-points §2). AC: returns the granted JID; the response includes the srun
-   pattern verbatim.
+   pattern verbatim. The allocation and generated batch script accept the same
+   `cpu`, `gpu` and `gpu&hbm40g` constraints and optional list of excluded hostnames.
+   Iris forecasts for the 40 GB constraint use the whole GPU queue.
 8. **`check_storage(path?)`** — quotas (`showquota -J`, table fallback), placement
    advice for a given need (software → /global/common; job I/O → $SCRATCH with purge
    warning; shared data → CFS; never $HOME for parallel I/O), flock-on-CFS warning when
