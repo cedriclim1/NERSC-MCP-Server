@@ -2,12 +2,12 @@
 plus the timeout-orphan cleanup path."""
 
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 from unittest.mock import MagicMock, call
 
 import pytest
 
-from nersc_mcp.tools import allocate
+from nersc_mcp.tools import allocate, submit
 
 
 def test_granted_allocation_returns_pattern(monkeypatch):
@@ -19,46 +19,57 @@ def test_granted_allocation_returns_pattern(monkeypatch):
     assert "SLURM_JOB_ID=55999 srun --jobid=55999" in res["data"]["usage_pattern"]
 
 
-@pytest.mark.parametrize("estimate, total", [
-    ("2026-12-19T12:30:00", 45 * 60),
-    ("2026-12-19T11:00:00", 15 * 60),
-    ("N/A", 15 * 60),
-    ("Unknown", 15 * 60),
-    (None, 15 * 60),
-    ("2026-12-21T12:00:00", 86400 - 60),
+@pytest.mark.parametrize("stamp,action", [
+    ("12:06:00Z", "allocate_now"),
+    ("12:06:01Z", "wait"),
+    ("04:23:00-08:00", "wait"),
+    ("11:58:00Z", "allocate_now"),
 ])
-def test_wait_for_start_on_same_process(monkeypatch, estimate, total):
-    run = allocate.slurm.run
-    pending = "salloc: Pending job allocation 55888\n"
-    granted = "salloc: Granted job allocation 55888\n"
-    popen = MagicMock()
-    proc = popen.return_value.__enter__.return_value
-    proc.returncode = 0
-    proc.communicate.side_effect = [
-        subprocess.TimeoutExpired("salloc", 180, stderr=pending.encode()),
-        ("", pending + granted),
-    ]
-    monkeypatch.setattr(subprocess, "Popen", popen)
-    now = datetime(2026, 12, 19, 12).timestamp()
-    monkeypatch.setattr(allocate, "monotonic", iter([0, 182]).__next__)
-    monkeypatch.setattr(allocate, "wall_time", lambda: now + 182)
-    queries = []
+def test_live_preview_decision(monkeypatch, stamp, action):
+    class FrozenTime(datetime):
+        @classmethod
+        def now(cls, tz):
+            return datetime(2026, 12, 19, 12, tzinfo=timezone.utc)
 
-    def fake(argv, **kwargs):
-        if argv[0] == "salloc":
-            return run(argv, **kwargs)
-        queries.append(argv)
-        if estimate is None:
-            return 124, "", "timeout"
-        return 0, f"11111|2026-12-19T15:00:00\n55888|{estimate}\n", ""
+    monkeypatch.setattr(submit, "datetime", FrozenTime)
+    output = f"srun: Job 123 to start at 2026-12-19T{stamp} using 1 processors on nid01"
+    run = MagicMock(return_value=(0, "", output))
+    monkeypatch.setattr(submit.slurm, "run", run)
+    spec = dict(account="test", nodes=1, time="60", constraint="cpu", qos="interactive")
+    result = submit.submit_job(spec=spec, dry_run=True)
+    data = result["data"]
+    assert result["ok"] and not data["submitted"] and data["recommended_action"] == action
+    assert data["interactive_timeout_minutes"] == 6
+    if action == "wait":
+        assert data["estimated_start"] in result["hints"][0]
+        assert data["estimated_wait_minutes"] > 6
+    run.assert_called_once_with(["srun", "--test-only", "-A", "test", "-C", "cpu",
+                                 "-q", "interactive", "-t", "60", "-N", "1", "/bin/true"])
 
-    monkeypatch.setattr(allocate.slurm, "run", fake)
-    result = allocate.allocate_interactive("test")
-    assert result["ok"] and result["data"]["jobid"] == "55888"
-    assert queries == [["squeue", "--start", "-j", "55888", "-o", "%i|%S", "-h"]]
-    popen.assert_called_once()
-    assert proc.communicate.call_args_list == [call(None, timeout=180), call(timeout=total - 182)]
-    proc.kill.assert_not_called()
+
+@pytest.mark.parametrize("reply", [(124, "", "timeout"), (0, "Job 12 to start at Unknown", ""),
+                                   (1, "Job 12 to start at 2027-01-01T12:00:00", "failed")])
+def test_no_estimate_never_submits(monkeypatch, reply):
+    run = MagicMock(return_value=reply)
+    monkeypatch.setattr(submit.slurm, "run", run)
+    spec = dict(account="test", nodes=1, time="60", constraint="gpu", qos="interactive")
+    result = submit.submit_job(spec=spec, dry_run=True)
+    assert result["ok"] and result["data"]["recommended_action"] == "try_once"
+    assert result["data"]["estimated_start"] is None and not result["data"]["submitted"]
+    assert any("unavailable" in warning for warning in result["warnings"])
+    run.assert_called_once()
+    assert run.call_args.args[0][:2] == ["srun", "--test-only"]
+
+
+def test_site_timeout_does_not_cancel_or_retry(monkeypatch):
+    run = MagicMock(return_value=(1, "", "salloc: Pending job allocation 12345\n"
+                                        "salloc: error: Connection timed out"))
+    monkeypatch.setattr(allocate.slurm, "run", run)
+    error = allocate.allocate_interactive("test")["error"]
+    assert error["kind"] == "salloc_timeout" and "job_status(12345)" in error["message"]
+    run.assert_called_once()
+    assert run.call_args.kwargs == {"timeout": 390}
+    assert all("immediate" not in arg for arg in run.call_args.args[0])
 
 
 @pytest.mark.parametrize("late_grant", [True, False])
@@ -68,12 +79,10 @@ def test_timeout_drains_final_output(monkeypatch, late_grant):
     popen = MagicMock()
     proc = popen.return_value.__enter__.return_value
     proc.communicate.side_effect = [
-        subprocess.TimeoutExpired("salloc", 180),
-        subprocess.TimeoutExpired("salloc", 720, output=pending.encode()),
+        subprocess.TimeoutExpired("salloc", 390, output=pending.encode()),
         (pending, granted),
     ]
     monkeypatch.setattr(subprocess, "Popen", popen)
-    monkeypatch.setattr(allocate, "monotonic", iter([0, 180, 900]).__next__)
     run = allocate.slurm.run
     calls = []
 
@@ -86,7 +95,7 @@ def test_timeout_drains_final_output(monkeypatch, late_grant):
     monkeypatch.setattr(allocate.slurm, "run", fake)
     res = allocate.allocate_interactive("test")
     proc.kill.assert_called_once()
-    assert proc.communicate.call_args_list == [call(None, timeout=180), call(timeout=720), call()]
+    assert proc.communicate.call_args_list == [call(None, timeout=390), call()]
     if late_grant:
         assert res["ok"] and res["data"]["jobid"] == "55888"
         assert calls == []
@@ -109,7 +118,7 @@ def test_timeout_preserves_aged_request(monkeypatch):
 
 def test_timeout_without_jid_warns(monkeypatch):
     monkeypatch.setattr(allocate.slurm, "run",
-                        lambda argv, **kwargs: (124, "", "timeout after 900s"))
+                        lambda argv, **kwargs: (124, "", "timeout after 390s"))
     res = allocate.allocate_interactive("m5020")
     assert not res["ok"] and "nersc_status" in res["error"]["message"]
 
@@ -144,8 +153,9 @@ def test_memory_constraint_and_exclusions_match_dry_run(monkeypatch, constraint)
     assert "#SBATCH --exclude=nid000001,nid000002\n" in script
     assert "#SBATCH --gpus=8\n" in script and "-G 8" in script
     assert allocate.allocate_interactive(**shape)["ok"]
-    assert calls == [["salloc", "-A", "test", "-C", constraint, "-q", "interactive",
-                      "-t", "00:05:00", "-N", "2", "--no-shell", "--exclude=nid000001,nid000002"]]
+    args = ["-A", "test", "-C", constraint, "-q", "interactive", "-t", "00:05:00",
+            "-N", "2", "--gpus", "8", "--exclude=nid000001,nid000002"]
+    assert calls == [["srun", "--test-only", *args, "/bin/true"], ["salloc", *args, "--no-shell"]]
 
 
 def test_reject_invalid_exclusions_before_slurm(monkeypatch):

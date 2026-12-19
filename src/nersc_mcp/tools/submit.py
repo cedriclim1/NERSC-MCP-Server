@@ -264,6 +264,50 @@ def _storage_warnings(script: str, submit_dir: str) -> List[str]:
     return warnings
 
 
+def interactive_args(account: str, constraint: str, nodes: int, time: str,
+                     excluded: str) -> list[str]:
+    """Match the live preview to the full-node interactive request."""
+    args = ["-A", account, "-C", constraint, "-q", "interactive", "-t", str(time), "-N", str(nodes)]
+    if knowledge.NODE_CONSTRAINTS[constraint] == "gpu":
+        args.extend(["--gpus", str(nodes * knowledge.NODES["gpu"]["gpus"])])
+    if excluded:
+        args.append(f"--exclude={excluded}")
+    return args
+
+
+def _interactive_advice(spec: dict, warnings: list, hints: list) -> dict:
+    """Preview a new allocation without running the submitted command."""
+    limit = knowledge.INTERACTIVE_TIMEOUT_SECONDS
+    advice = {"interactive_timeout_minutes": limit // 60, "estimated_start": None,
+              "estimated_wait_minutes": None, "recommended_action": "try_once"}
+    args = interactive_args(spec["account"], spec["constraint"], spec["nodes"], spec["time"],
+                            node_exclusions(spec.get("exclude_nodes")))
+    if spec.get("gpus") and spec["gpus"] != spec["nodes"] * knowledge.NODES["gpu"]["gpus"]:
+        warnings.append("Interactive allocations use whole nodes. The estimate covers all GPUs "
+                        "on the nodes even if the step uses fewer.")
+    rc, out, detail = slurm.run(["srun", "--test-only", *args, "/bin/true"])
+    match = re.search(r"\bto start at (\S+)", out + "\n" + detail)
+    try:
+        if rc or not match or "T" not in match[1]:
+            raise ValueError((detail.strip() or out.strip() or "no start estimate")[:300])
+        start = datetime.fromisoformat(match[1].replace("Z", "+00:00")).astimezone(timezone.utc)
+        wait = max(0, (start - datetime.now(timezone.utc)).total_seconds())
+    except (ValueError, OverflowError, OSError) as exc:
+        warnings.append(f"Live Slurm estimate unavailable ({exc}). Check the request before "
+                        "making one approved attempt. Confirm accounting before any retry.")
+        return advice
+
+    stamp = start.isoformat().replace("+00:00", "Z")
+    advice.update(estimated_start=stamp, estimated_wait_minutes=round(wait / 60, 3),
+                  recommended_action="wait" if wait > limit else "allocate_now")
+    if wait > limit:
+        hints.append(f"Wait until {stamp} before requesting nodes. Repeat only the interactive "
+                     "dry run then, since the estimate can move. No allocation is pending.")
+    else:
+        hints.append("Within the interactive start window. Request the approved allocation once.")
+    return advice
+
+
 def _start_estimate(jobid: Optional[str], hints: List[str]) -> Optional[str]:
     if not jobid:
         hints.append("start_estimate unavailable because no jobid was parsed")
@@ -311,10 +355,11 @@ def submit_job(spec: Optional[dict] = None, script_body: Optional[str] = None,
         if problem:
             return err("validation", problem)
 
+    preview = dry_run and spec_data is not None and spec_data["qos"] == "interactive"
     content_hash, hash_error = _current_hash(script_path, script)
     if hash_error:
         warnings.append(f"could not hash script_path for history checks: {hash_error}")
-    if content_hash:
+    if content_hash and not preview:
         qos = (spec_data or {}).get("qos") or _extract_sbatch_value(script, "qos", "q")
         if script_path:
             flags, flag_warnings = _script_path_flags(script_path, content_hash)
@@ -331,8 +376,10 @@ def submit_job(spec: Optional[dict] = None, script_body: Optional[str] = None,
     warnings.extend(_storage_warnings(script, submit_dir))
 
     if dry_run:
-        return result(True, {"script": script, "submitted": False},
-                      warnings, hints + ["dry_run: nothing was submitted"])
+        data = {"script": script, "submitted": False}
+        if preview:
+            data.update(_interactive_advice(spec_data, warnings, hints))
+        return result(True, data, warnings, hints + ["dry_run: nothing was submitted"])
 
     rc, out, errtxt = slurm.run(["sbatch"], stdin_text=script)
     if rc != 0:

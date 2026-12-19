@@ -9,38 +9,15 @@ on every call.
 from __future__ import annotations
 
 import re
-from datetime import datetime
-from time import monotonic, time as wall_time
+from time import monotonic
 
 from .. import knowledge, slurm
 from ..util import err, result
 from .cancel import AGE_GUARD_MINUTES
-from .submit import _start_estimate, node_exclusions, validate_time
+from .submit import interactive_args, node_exclusions, validate_time
 
 _GRANTED_RE = re.compile(r"Granted job allocation (\d+)")
 _PENDING_RE = re.compile(r"Pending job allocation (\d+)")
-_ESTIMATE_AFTER = 3 * 60
-_GRACE = 15 * 60
-# Reserve a minute for cleanup and the MCP response before the client disconnects.
-_MAX_WAIT = 24 * 3600 - 60
-
-
-def _remaining_wait(output: str, started: float) -> float:
-    """Use the pending job's Slurm start estimate once, falling back to submission time."""
-    pending = _PENDING_RE.search(output)
-    estimate = None
-    if pending and not _GRANTED_RE.search(output):
-        estimate = _start_estimate(pending.group(1), [])
-    elapsed = monotonic() - started
-    remaining = _GRACE - elapsed
-    if estimate:
-        try:
-            start = datetime.fromisoformat(estimate).timestamp()
-        except (ValueError, OverflowError, OSError):
-            pass
-        else:
-            remaining = max(remaining, start - wall_time() + _GRACE)
-    return max(0, min(remaining, _MAX_WAIT - elapsed))
 
 
 def allocate_interactive(account: str, nodes: int = 1, time: str = "04:00:00",
@@ -59,35 +36,35 @@ def allocate_interactive(account: str, nodes: int = 1, time: str = "04:00:00",
     if time_error:
         return err("validation", time_error)
 
-    argv = ["salloc", "-A", account, "-C", constraint, "-q", "interactive",
-            "-t", str(time), "-N", str(nodes), "--no-shell"]
-    if excluded:
-        argv.append(f"--exclude={excluded}")
+    argv = ["salloc", *interactive_args(account, constraint, nodes, time, excluded), "--no-shell"]
     started = monotonic()
-    rc, out, errtxt = slurm.run(argv, timeout=_ESTIMATE_AFTER,
-                               extend_timeout=lambda output: _remaining_wait(output, started))
+    rc, out, errtxt = slurm.run(argv, timeout=knowledge.INTERACTIVE_TIMEOUT_SECONDS + 30)
     text = out + "\n" + errtxt
     m = _GRANTED_RE.search(text)
 
-    if rc == 124 and not m:
+    if rc != 0 and not m:
         pending = _PENDING_RE.search(text)
+        timed_out = rc == 124 or re.search(r"timed? out|timeout|immediate execution", text, re.I)
+        if not timed_out and not pending:
+            return err("salloc_failed", text.strip() or "salloc failed", text)
+        kind = "salloc_timeout" if timed_out else "salloc_failed"
+        reason = "timed out" if timed_out else "failed"
         if pending:
             jid = pending.group(1)
-            if monotonic() - started >= AGE_GUARD_MINUTES * 60:
+            if rc != 124:
+                cleanup = "salloc exited"
+            elif monotonic() - started >= AGE_GUARD_MINUTES * 60:
                 cleanup = "no cancellation requested because of queue age"
             else:
                 cancel_rc, _, detail = slurm.run(["scancel", "--state=PENDING", jid])
                 cleanup = ("pending cancellation requested" if not cancel_rc
                            else f"cancellation failed: {detail.strip()}")
-            return err("salloc_timeout",
-                       f"salloc timed out for {jid}, {cleanup}. Check job_status({jid}) "
-                       "and confirm the final accounting state before retrying.", text)
+            return err(kind, f"salloc {reason} for {jid}, {cleanup}. Check job_status({jid}) "
+                       "and confirm final accounting before another dry run. Do not auto-retry.", text)
         return err("salloc_timeout",
                    "salloc timed out without a job ID. Check nersc_status for pending, "
                    "running and recently finished jobs before retrying.", text)
 
-    if rc != 0 and not m:
-        return err("salloc_failed", text.strip() or "salloc failed", text)
     if not m:
         return err("parse", "salloc returned but no 'Granted job allocation' line", text)
     jid = m.group(1)
@@ -99,5 +76,6 @@ def allocate_interactive(account: str, nodes: int = 1, time: str = "04:00:00",
     }, hints=[
         f"the allocation persists across tool calls; run work with: {pattern}",
         "your shell does NOT inherit SLURM_JOB_ID — always pass --jobid explicitly",
-        "release the allocation when done (cancel_job with confirm) — it charges while idle",
+        "use the same job for retries and one-node analysis (-N 1 -n 1, plus -G for GPU steps)",
+        "release via cancel_job with confirm when the whole task finishes or the job sits idle",
     ])

@@ -24,7 +24,7 @@ from .tools.submit import submit_job as _submit
 
 NERSC_SERVER_INSTRUCTIONS = """Use registered NERSC tools directly. For deferred tools use the host catalog (ALL_TOOLS in Codex) or one batched ToolSearch call where supported. If tools are missing, diagnose MCP startup. Raw scheduler access is unsafe and raw shell is not a fallback for missing tools.
 
-For new allocations, use queue_advise, queue_wait_stats and submit_job(dry_run=true) once per approved shape. Reuse an owned interactive job with srun --jobid for subsequent commands. Use job_postmortem on failure.
+Reuse a compatible owned allocation via srun --jobid for the whole task, including one-node analysis. For new allocations use queue_advise with task, queue_wait_stats and submit_job(dry_run=true) once per approved shape. If the interactive preview says wait, defer allocation until estimated_start and refresh only the preview then. Use job_postmortem on failure.
 
 For any NERSC filesystem, storage, or quota question, call check_storage before any shell probing.
 
@@ -50,7 +50,7 @@ def submit_job(
                # The docstring surfaces the schema; tools/submit.py validates it.
                spec: Optional[dict] = None, script_body: Optional[str] = None,
                dry_run: bool = False) -> str:
-    """Build and submit a validated sbatch job. Pass spec={nodes,time,constraint:'cpu'|'gpu'|'gpu&hbm40g'|'gpu&hbm80g',qos,account,command,exclude_nodes?:[hostname],gpus?,ntasks_per_node?,cpus_per_task?,gpu_bind?,env_lines?,script_path?,job_name?} or script_body. Use 'gpu' for either size, 'gpu&hbm40g' for 40 GB per GPU or 'gpu&hbm80g' for 80 GB per GPU. Review the exact script first with dry_run=true."""
+    """Build and submit a validated sbatch job. Pass spec={nodes,time,constraint:'cpu'|'gpu'|'gpu&hbm40g'|'gpu&hbm80g',qos,account,command,exclude_nodes?:[hostname],gpus?,ntasks_per_node?,cpus_per_task?,gpu_bind?,env_lines?,script_path?,job_name?} or script_body. Use 'gpu' for either size, 'gpu&hbm40g' for 40 GB per GPU or 'gpu&hbm80g' for 80 GB per GPU. Review the exact script first with dry_run=true. For interactive spec previews follow recommended_action before allocating. On wait, refresh at estimated_start."""
     return _j(_submit(spec=spec, script_body=script_body, dry_run=dry_run))
 
 
@@ -74,9 +74,9 @@ def cancel_job(jobid: str, confirm: bool = False, force: bool = False) -> str:
 
 @app.tool()
 def queue_advise(nodes: int, time_minutes: int, gpus: int = 0,
-                 interactive: bool = False) -> str:
-    """Recommend the right QOS for a job shape and estimate its node-hour charge, with warnings about QOS limits, discounts, and cheaper alternatives."""
-    return _j(_queue_advise(nodes, time_minutes, gpus=gpus, interactive=interactive))
+                 interactive: bool = False, task: Optional[str] = None) -> str:
+    """Recommend QOS, walltime and node-hour cost. For automatic sizing, set task to 'workflow' (whole hours), 'iterative' (uncertain duration, use 0 minutes), 'standalone' (small analysis/light test) or 'distributed_test' (debug if feasible). Pass whole-task minutes before 25% margin. Task selects QOS. Omit task for explicit time and interactive flag."""
+    return _j(_queue_advise(nodes, time_minutes, gpus=gpus, interactive=interactive, task=task))
 
 
 @app.tool()
@@ -89,7 +89,7 @@ def queue_wait_stats(constraint: str, qos: str, hours: float, nodes: int = 1,
 @app.tool()
 def allocate_interactive(account: str, nodes: int = 1, time: str = "04:00:00",
                          constraint: str = "gpu", exclude_nodes: Optional[list[str]] = None) -> str:
-    """Create a persistent salloc --no-shell allocation. Use constraint='gpu' (default) for either size, 'gpu&hbm40g' for 40 GB per GPU, 'gpu&hbm80g' for 80 GB per GPU or 'cpu' for CPU only. Optionally exclude individual hostnames. Reuse the returned srun --jobid pattern."""
+    """Request one persistent allocation after interactive dry-run advice. If advised to wait, defer this call. Use constraint='gpu' (default) for either size, 'gpu&hbm40g' for 40 GB per GPU, 'gpu&hbm80g' for 80 GB per GPU or 'cpu' for CPU only. Reuse the returned srun --jobid pattern for the whole task."""
     return _j(_allocate(account, nodes=nodes, time=time, constraint=constraint,
                         exclude_nodes=exclude_nodes))
 

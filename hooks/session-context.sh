@@ -6,6 +6,6 @@ check_storage reports quotas, placement advice, and purge policy.
 Never run raw du/df/find scans on a login node.
 Sizing a large tree is an xfer-queue job.
 For running, submitting, monitoring, or debugging SLURM jobs, load the /nersc skill and follow its workflow.
-For new jobs use queue_advise, queue_wait_stats and submit_job dry-run. Reuse your approved interactive allocation via srun --jobid for subsequent steps. Use job_postmortem for failures.
+Reuse an owned allocation via srun --jobid throughout the task, including one-node analysis. For new work use queue_advise with task, queue_wait_stats and submit_job dry-run. If advised to wait, defer allocation until estimated_start and refresh the preview then. Use job_postmortem for failures.
 No compute on login nodes.
 EOF

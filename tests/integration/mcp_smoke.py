@@ -82,6 +82,13 @@ def main(argv):
             failures.append(f"queue_advise wrong: {body}")
         print("queue_advise ok (debug)")
 
+        plan = send("tools/call", {"name": "queue_advise", "arguments": {
+            "nodes": 4, "gpus": 16, "time_minutes": 85, "task": "workflow"}})
+        body = json.loads(plan["content"][0]["text"])
+        if body["data"]["time"] != "02:00:00" or body["data"]["qos"] != "interactive":
+            failures.append(f"workflow routing wrong: {body}")
+        print("workflow advice", body["data"])
+
         dry = send("tools/call", {"name": "submit_job", "arguments": {
             "spec": {"nodes": 1, "time": "00:05:00", "constraint": "gpu&hbm80g", "exclude_nodes": ["nid000001"],
                      "qos": "debug", "account": os.environ.get("ACCT", "test"), "gpus": 1,
@@ -93,6 +100,17 @@ def main(argv):
                 or body["data"]["submitted"]):
             failures.append(f"submit_job dry_run wrong: {body}")
         print("submit_job dry_run ok")
+
+        if os.environ.get("ACCT"):
+            preview = send("tools/call", {"name": "submit_job", "arguments": {
+                "spec": {"nodes": 1, "time": "00:05:00", "constraint": "gpu", "gpus": 4,
+                         "qos": "interactive", "account": os.environ["ACCT"]},
+                "dry_run": True}})
+            body = json.loads(preview["content"][0]["text"])
+            print("interactive preview", body)
+            if body["data"]["submitted"] or body["data"]["recommended_action"] not in (
+                    "wait", "allocate_now", "try_once"):
+                failures.append(f"interactive preview wrong: {body}")
 
         st = send("tools/call", {"name": "nersc_status", "arguments": {}})
         body = json.loads(st["content"][0]["text"])

@@ -113,7 +113,10 @@ def queue_wait_stats(constraint: str, qos: str, hours: float, nodes: int = 1,
         "window_days": window_days_i,
         "long_term": long_stats,
         "short_term": short_stats,
-        "recommendation": recommendation(long_stats, short_stats),
+        "recommendation": ("Iris is historical. Use the interactive submit_job dry run for live "
+                           "start advice. Keep the whole task together."
+                           if iris_qos in ("interactive", "gpu_interactive")
+                           else recommendation(long_stats, short_stats)),
     }, hints=hints)
 
 

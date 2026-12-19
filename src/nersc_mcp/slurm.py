@@ -5,53 +5,32 @@ never a traceback across the MCP boundary. All SLURM interaction goes through ru
 from __future__ import annotations
 
 import subprocess
-from time import monotonic
-from typing import Callable, Optional, Sequence, Tuple
+from typing import Optional, Sequence, Tuple
 
 DEFAULT_TIMEOUT = 30
 
 
-def _partial(data: bytes | str | None) -> str:
-    return data.decode(errors="replace") if isinstance(data, bytes) else data or ""
-
-
-def _run_with_extension(argv, timeout, stdin_text, extend_timeout):
-    """Keep the same process alive while determining the remaining wait."""
-    started = monotonic()
+def _run(argv, timeout, stdin_text):
     with subprocess.Popen(list(argv), text=True, errors="replace",
                           stdin=subprocess.PIPE if stdin_text is not None else None,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
         try:
-            try:
-                out, detail = proc.communicate(stdin_text, timeout=timeout)
-            except subprocess.TimeoutExpired as exc:
-                remaining = extend_timeout(_partial(exc.stdout) + "\n" + _partial(exc.stderr))
-                out, detail = proc.communicate(timeout=remaining)
+            out, detail = proc.communicate(stdin_text, timeout=timeout)
             return proc.returncode, out, detail
         except subprocess.TimeoutExpired:
             proc.kill()
             out, detail = proc.communicate()
-            elapsed = monotonic() - started
-            return 124, out, f"timeout after {elapsed:.0f}s: {' '.join(argv)}\n{detail}"
+            return 124, out, f"timeout after {timeout}s: {' '.join(argv)}\n{detail}"
         except BaseException:
             proc.kill()
             raise
 
 
 def run(argv: Sequence[str], timeout: int = DEFAULT_TIMEOUT,
-        stdin_text: Optional[str] = None, *,
-        extend_timeout: Callable[[str], float] | None = None) -> Tuple[int, str, str]:
-    """Run a command, optionally allowing one extra wait based on partial output."""
+        stdin_text: Optional[str] = None) -> Tuple[int, str, str]:
+    """Reap timed-out processes and preserve any last-moment allocation grant."""
     try:
-        if extend_timeout is not None:
-            return _run_with_extension(argv, timeout, stdin_text, extend_timeout)
-        proc = subprocess.run(
-            list(argv), capture_output=True, text=True, timeout=timeout,
-            input=stdin_text,
-        )
-        return proc.returncode, proc.stdout, proc.stderr
-    except subprocess.TimeoutExpired as exc:
-        return 124, _partial(exc.stdout), f"timeout after {timeout}s: {' '.join(argv)}\n{_partial(exc.stderr)}"
+        return _run(argv, timeout, stdin_text)
     except FileNotFoundError:
         return 127, "", f"command not found: {argv[0]}"
     except OSError as exc:  # pragma: no cover - environment-specific

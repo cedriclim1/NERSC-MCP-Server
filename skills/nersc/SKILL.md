@@ -44,20 +44,52 @@ the whole GPU queue for both sizes.
 1. Reuse an active allocation you started within the approved scope. Source the
    workspace environment in each new shell and use `SLURM_JOB_ID=<JID> srun --jobid=<JID>`
    for each step. Skip the interview, dry run and queue checks for steps and retries
-   within that allocation. Never borrow someone else's job.
+   within that allocation. Use the same ID for reconstruction, retries, export,
+   analysis and verification. A one-node step (`-N 1 -n 1`, plus `-G 1` if needed)
+   belongs inside the four-node allocation. Partial GPU use during analysis is
+   active work. Never borrow someone else's job or release and requeue to downsize.
 2. For a new allocation, use the workspace's effective compute settings, including
    unexpired overrides. Check the account, nodes, walltime, concurrent job limit,
    constraints and exclusions. Ask only for missing decisions or a change in scope.
    Treat an approved plan covering these settings as confirmation.
-3. Run `check_storage`, `queue_advise` (interactive=true), `queue_wait_stats` and
-   `submit_job` (dry_run=true, qos=interactive) once for the requested shape.
-   Review the cost and warnings before allocation. Pass `exclude_nodes` as a list of
-   individual hostnames in both the dry-run spec and `allocate_interactive`. Do not
-   submit the batch preview.
-4. Call `allocate_interactive` once with the approved settings and keep the returned
+3. Plan one allocation per approved independent workflow. Use the largest node
+   count required by its steps. Estimate end-to-end minutes from comparable runs
+   and logs, including setup, retries, export and analysis. Call `queue_advise`
+   with nodes, total GPUs and `time_minutes` before margin. Choose one `task`.
+
+   - `workflow` adds 25% and rounds up to whole hours. Use this for reconstruction
+     with analysis, even if individual steps take minutes.
+   - `iterative` with zero minutes requests advice for the full four-hour window
+     when runtime is uncertain. Respect shorter workspace limits.
+   - `standalone` allows 15 or 30 minutes only for small one-node jobs such as
+     analysis of existing data or light tests. Never split a workflow to fit.
+   - `distributed_test` suggests debug if the test fits with margin. Follow the
+     batch approval rules for debug. Otherwise use multi-node interactive work.
+     Test inside the existing multi-node job if one is already allocated.
+
+   For explicit walltime omit `task` and pass `interactive=true`. Review the cost,
+   limits and warnings. Never increase an approved budget or open a second job
+   just because the concurrency limit permits it.
+4. For new interactive work run `check_storage`, `queue_wait_stats` and
+   `submit_job` (dry_run=true, structured spec with qos=interactive) once for the
+   approved shape. Use the recommended `time` unless explicitly overridden.
+   Match account, nodes, constraint, walltime and `exclude_nodes` (individual
+   hostnames) to the allocation. Iris provides historical context only.
+   Never submit the batch preview. Follow the live `recommended_action`.
+
+   - `wait` means the estimate exceeds six minutes. Defer allocation until
+     `estimated_start` (UTC). Use a host reminder or resume then, without shell
+     sleeps or polling. Refresh only the dry run then. Estimates can move.
+   - `allocate_now` means the estimate is within six minutes.
+   - `try_once` means no usable estimate. Review any errors and allow one
+     approved attempt if the shape is valid.
+
+5. Call `allocate_interactive` once with the approved settings and keep the returned
    ID. On timeout, check `job_status` or `nersc_status` and confirm accounting before
-   retrying. Use `job_postmortem` first for failures. Release only your exact job ID
-   with `cancel_job` and confirm=true when finished or idle. Never cancel aged queued
+   refreshing the preview. Never automatically resubmit after a timeout. Use
+   `job_postmortem` first for failures. Release only your exact job ID
+   with `cancel_job` and confirm=true when the entire task finishes or the
+   allocation is idle. Never cancel aged queued
    work or put cancellation in an individual step's exit trap.
 
 ## Batch submission

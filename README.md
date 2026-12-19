@@ -1,6 +1,6 @@
 # NERSC MCP — Claude Code and Codex plugin
 
-NERSC MCP v0.2.4 is a dual Claude Code/Codex plugin for NERSC Perlmutter. It
+NERSC MCP v0.2.5 is a dual Claude Code/Codex plugin for NERSC Perlmutter. It
 provides **exactly 11 knowledge-encoded SLURM/storage tools** plus a shared guided
 workflow for materials science, physics, chemistry, ML, and other NERSC users. The
 same MCP server and safety guardrails run in both clients.
@@ -53,7 +53,7 @@ project with no module loaded. Keep the snapshot in place while installed.
 
 ```bash
 module load python
-SNAPSHOT="$HOME/.local/share/nersc-mcp/codex-0.2.4"
+SNAPSHOT="$HOME/.local/share/nersc-mcp/codex-0.2.5"
 scripts/stage-codex-marketplace.sh "$SNAPSHOT"
 codex plugin marketplace add "$SNAPSHOT"
 codex plugin add nersc@nersc-local
@@ -76,7 +76,7 @@ snapshot directory and explicitly switch the installed cached copy:
 
 ```bash
 module load python
-NEXT="$HOME/.local/share/nersc-mcp/codex-0.2.4-next"
+NEXT="$HOME/.local/share/nersc-mcp/codex-0.2.5-next"
 scripts/stage-codex-marketplace.sh "$NEXT"
 codex plugin remove nersc@nersc-local
 codex plugin marketplace remove nersc-local
@@ -159,12 +159,33 @@ or `"gpu&hbm80g"` for 80 GB per GPU. Pass the same value to `allocate_interactiv
 | `job_status` | `squeue` + `sacct` state, reason, start estimate, elapsed time, and plain-English explanation. |
 | `job_postmortem` | Failure classification: OOM, time limit, node fail, cancelled, quota, script error, or unknown, with fix hints. |
 | `cancel_job` | Confirm-gated `scancel` with an aged-pending-job guard. |
-| `queue_advise` | QOS recommendation, node-hour cost, and policy warnings for debug, preempt, premium, shared, and big jobs. |
-| `allocate_interactive` | `salloc --no-shell` plus the reusable `SLURM_JOB_ID=<JID> srun --jobid=<JID>` pattern. After three minutes, checks the start estimate shown by `sqs` once and waits until 15 minutes past it. Without an estimate, waits 15 minutes total. The maximum wait is 23 h 59 min. |
+| `queue_advise` | QOS, optional whole-task walltime sizing, node-hour cost and policy warnings. |
+| `allocate_interactive` | One `salloc --no-shell` with the native pending timeout and a reusable `SLURM_JOB_ID=<JID> srun --jobid=<JID>` pattern. |
 | `check_storage` | Quotas and placement advice for `$SCRATCH`, CFS, `/global/common`, and `$HOME`, including CFS/flock warnings. |
 | `queue_wait_stats` | Iris queue-wait history for a requested constraint, QOS, hours, and node count. |
 | `get_job_context` | Accounts, remembered defaults/profile, per-script history, current hash flags, and CUDA module versions. |
 | `save_job_profile` | Persists a confirmed per-script submit profile and optional default account in `~/.nersc-mcp/state.json`. |
+
+## Interactive routing
+
+Reuse an owned allocation through analysis and retries. For example, use
+`srun --jobid=<JID> -N 1 -n 1 -G 1` for single-GPU scoring inside a four-node job.
+Release the job when the workflow ends or the allocation is idle.
+
+For new work, `queue_advise(nodes=4, gpus=16, time_minutes=85, task="workflow")`
+adds 25% to the estimated total and rounds up to two hours (8 node-hours).
+`iterative` with zero minutes recommends four hours for uncertain work.
+`standalone` allows 15 or 30 minutes for light one-node tasks. `distributed_test`
+prefers debug when feasible, otherwise multi-node interactive. Omit `task` to
+keep explicit walltime and QOS selection via `interactive`.
+
+Pass the approved shape to `submit_job(spec=..., dry_run=true)` with interactive
+QOS. The server uses [Slurm's test-only estimate](https://slurm.schedmd.com/srun.html#OPT_test-only).
+If the start is beyond the [six-minute window](https://docs.nersc.gov/jobs/interactive/),
+`wait` tells the agent to defer allocation and refresh the preview at
+`estimated_start` (UTC). Otherwise `allocate_now` advises one request.
+`try_once` warns that the estimate is unavailable. Verify the shape before
+proceeding. No request is queued by the preview. Check accounting after a timeout.
 
 ## Bare registration fallback
 

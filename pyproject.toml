@@ -1,6 +1,6 @@
 [project]
 name = "nersc-mcp"
-version = "0.2.4"
+version = "0.2.5"
 description = "MCP server that runs natively on NERSC Perlmutter: safe, knowledge-encoded SLURM/storage tools for Claude Code and Codex"
 requires-python = ">=3.10"
 authors = [

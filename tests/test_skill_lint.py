@@ -87,6 +87,10 @@ def test_codex_discovery_and_allocation_reuse():
     assert "srun --jobid=" in text and "Skip the interview" in text
     assert 'constraint="gpu"' in text and "exclude_nodes" in text
     assert "gpu&hbm40g" in text and "gpu&hbm80g" in text
+    assert "one-node step" in text and "Partial GPU use" in text
+    assert "estimated_start" in text and "Refresh only the dry run" in text
+    for task in ("workflow", "iterative", "standalone", "distributed_test"):
+        assert f"`{task}`" in text
 
 
 def test_skill_bans_login_node_filesystem_scans():
