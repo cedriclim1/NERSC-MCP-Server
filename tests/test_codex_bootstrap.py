@@ -248,3 +248,30 @@ exec(sys.argv.pop(1))' "$HOME" "$3" "$4"
     else:
         assert result.returncode == 0, result.stderr
         assert result.stdout.strip() == "served"
+
+
+@pytest.mark.parametrize("same", [True, False])
+def test_serving_interpreter_checks_its_own_version(tmp_path, same):
+    data = _healthy_data(tmp_path / "runtime")
+    bindir = data / "venv/bin"
+    (data / "venv/pyvenv.cfg").touch()
+    _write_executable(bindir / "nersc-mcp", f"#!{bindir}/python3\nexit 1\n")
+    probe = tmp_path / "python"
+    shim = """#!/bin/sh
+if test "$2" = "-c"; then
+    echo "$3" | grep -F 'sys.version_info < (3, 10)' >/dev/null || exit 1
+    echo served
+else
+    echo probed >> "$HOME/probes"
+fi
+"""
+    _write_executable(bindir / "python3", shim)
+    if same:
+        probe.symlink_to(bindir / "python3")
+    else:
+        _write_executable(probe, shim)
+    (data / "build-stamp").write_text(f"root={ROOT}\npython={probe}\n")
+    result = _run({"NERSC_MCP_DATA": str(data), "NERSC_MCP_PYTHON": str(probe)}, tmp_path)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "served"
+    assert (tmp_path / "probes").exists() != same
