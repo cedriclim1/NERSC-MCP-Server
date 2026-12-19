@@ -90,5 +90,10 @@ def test_session_context_script_outputs_compact_context(root_var, tmp_path):
         return
     assert result.returncode == 0, result.stderr
     assert len(result.stdout) <= 1200
+    assert ("ALL_TOOLS" in result.stdout) == (root_var == "PLUGIN_ROOT")
+    if root_var == "PLUGIN_ROOT":
+        hint = subprocess.check_output(["sh", HOOK_SCRIPT, "--codex-discovery"], text=True)
+        assert result.stdout.startswith(hint)
+        assert "ONE exec" in hint and "read-only" in hint
     assert "check_storage" in result.stdout
     assert "login node" in result.stdout.lower()

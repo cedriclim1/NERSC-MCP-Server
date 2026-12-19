@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'root=$PLUGIN_ROOT; [ -n \"$root\" ] || root=$CLAUDE_PLUGIN_ROOT; [ -n \"$root\" ] || exit 1; exec \"$root/hooks/session-context.sh\"'"
+            "command": "sh -c 'root=$PLUGIN_ROOT; [ -n \"$root\" ] || root=$CLAUDE_PLUGIN_ROOT; [ -n \"$root\" ] || exit 1; [ -n \"$CLAUDE_PLUGIN_ROOT\" ] || set -- --codex; exec \"$root/hooks/session-context.sh\" \"$@\"'"
           }
         ]
       }
