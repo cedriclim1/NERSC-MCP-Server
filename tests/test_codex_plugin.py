@@ -1,5 +1,5 @@
+import asyncio
 import json
-import re
 from pathlib import Path
 
 
@@ -8,12 +8,12 @@ CODEX_MANIFEST = ROOT / ".codex-plugin" / "plugin.json"
 CLAUDE_MANIFEST = ROOT / ".claude-plugin" / "plugin.json"
 MCP_CONFIG = ROOT / ".mcp.json"
 SHARED_HOOKS = ROOT / "hooks" / "hooks.json"
-SERVER = ROOT / "src" / "nersc_mcp" / "server.py"
 
 
 def _registered_tools():
-    text = SERVER.read_text(encoding="utf-8")
-    return set(re.findall(r"@app\.tool\(\)\s*\ndef\s+([a-z_]+)\(", text))
+    from nersc_mcp.server import app
+
+    return {tool.name for tool in asyncio.run(app.list_tools())}
 
 
 def test_codex_manifest_has_required_components_and_matching_version():

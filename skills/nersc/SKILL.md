@@ -7,34 +7,32 @@ description: Use NERSC MCP for Perlmutter Slurm jobs, debugging, queues, quotas,
 
 ## Read-only questions
 
-Use the narrowest registered NERSC tool that answers the question. For `job_status` and
-`job_postmortem` the exact input is `{"jobid":"12345"}`. Keep the user's output field names
-separate from tool arguments.
+For both job tools pass `{"jobid":"12345"}`, even when the output key differs.
 
 - One job, age or timeout → `job_status` once. It includes live `submitted`
-  and checks accounting if absent. Treat `not_found` as unknown. Investigate
+  and checks accounting if absent. Stop on `not_found` and report unknown. Investigate
   `unverified` before reuse or retry. After confirmed cancellation refresh the
   preview before a new request.
 - Steps, exit codes or failure → `job_postmortem` directly. Inspect its rows.
 - Multiple jobs → `nersc_status()`.
 - Quotas or placement → `check_storage()` first. Check bytes and inodes.
-- Wait history → `queue_wait_stats` once for both windows. GPU sizes share
-  history. An empty sample has count 0 and no mean.
-- Accounts only → `get_job_context(script_path="")`. For an estimate also
-  call `queue_advise` with total GPUs. Use `task="production"` for regular QOS.
+- Wait history → `queue_wait_stats(constraint, qos, hours, nodes)` returns both
+  windows. GPU sizes share history. Empty sample means count 0 and no mean.
+- Accounts only → `get_job_context(script_path="")`. Batch with
+  `queue_advise(nodes, time_minutes, gpus, task="production")` for regular
+  estimates. Use total GPUs.
 
-In Codex resolve names from ALL_TOOLS and call `tools[name](args)` in the same exec
-when clear. Batch independent reads. Return only relevant fields, warnings and
-hints. Only hosts with deferred tools need ToolSearch. In Claude Code select
-all needed tools in one search, then call independent tools together.
-Never duplicate MCP checks in the shell. In Antigravity use `call_mcp_tool` for lazy tools, reading
-their cached schemas as needed. Call eager tools directly.
+In Codex use one exec for independent reads. Match `mcp__nersc__<tool>` in
+ALL_TOOLS by name and await the calls in that same exec. Avoid printing
+the catalog. Return relevant fields, warnings and hints once.
+In Claude Code call visible tools directly. Only hosts with deferred tools
+need ToolSearch. Select just the missing tools in one search.
+In Antigravity use `call_mcp_tool` for lazy tools and call eager tools directly.
 
-Reuse results. Stop when the evidence answers the question. Check schemas if
-uncertain and retry authorized reads as needed. Never inspect private jobs outside
-the approved scope. If tools are missing, check startup errors and `codex mcp get nersc`
+Stop once answered. Inspect schemas or retry authorized reads if needed.
+Respect job privacy. For missing tools check startup errors, `codex mcp get nersc`
 or `agy plugin list` and `agy mcp list`. Try configured stdio, then report errors.
-No raw scheduler fallback, ad hoc installs or shared environment changes.
+No duplicate shell checks, raw scheduler fallback, installs or shared env changes.
 
 NEVER run `du`, `df`, `find`, or other filesystem scans on a login node. Directory sizes
 and quota come from `check_storage`. Size large trees with an xfer-queue job.

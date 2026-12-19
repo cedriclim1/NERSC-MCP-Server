@@ -1,3 +1,4 @@
+import asyncio
 import re
 from pathlib import Path
 
@@ -5,7 +6,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "nersc" / "SKILL.md"
 JOBS = SKILL.parent / "references" / "jobs.md"
-SERVER = ROOT / "src" / "nersc_mcp" / "server.py"
 
 REQUIRED_MARKERS = [
     "submit anyway",
@@ -39,6 +39,9 @@ def test_read_path_has_tool_syntax_and_links_job_safety_procedures():
     assert "Require explicit approval for batch submission" in main
     assert 'get_job_context(script_path="")' in main
     assert "unverified" in main
+    assert "same exec" in main and "ALL_TOOLS" in main
+    assert "call visible tools directly" in main
+    assert "queue_wait_stats(constraint, qos, hours, nodes)" in main
     assert "## Batch submission" not in main
     jobs = JOBS.read_text(encoding="utf-8")
     for task in ("test", "production"):
@@ -66,8 +69,9 @@ def _frontmatter(text):
 
 
 def _registered_tools():
-    server = SERVER.read_text(encoding="utf-8")
-    return set(re.findall(r"@app\.tool\(\)\s*\ndef\s+([a-z_]+)\(", server))
+    from nersc_mcp.server import app
+
+    return {tool.name for tool in asyncio.run(app.list_tools())}
 
 
 def test_skill_frontmatter_has_name_and_description():

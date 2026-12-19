@@ -1,4 +1,6 @@
+import asyncio
 import json
+from inspect import signature
 from pathlib import Path
 
 from nersc_mcp import server
@@ -25,3 +27,14 @@ def test_safety_contract_remains_encoded_in_docs_and_server():
     by_name = {tool.name: tool for tool in server.app._tool_manager.list_tools()}
     assert "dry_run=true" in by_name["submit_job"].description
     assert "Requires confirm=true" in by_name["cancel_job"].description
+
+
+def test_only_frequent_reads_are_marked_for_upfront_loading():
+    tools = asyncio.run(server.app.list_tools())
+    expected = {"job_status", "job_postmortem", "check_storage"}
+    marked = set()
+    for tool in tools:
+        wire = tool.model_dump(by_alias=True, exclude_none=True)
+        if wire.get("_meta", {}).get("anthropic/alwaysLoad") is True:
+            marked.add(tool.name)
+    assert marked == (expected if "meta" in signature(server.app.tool).parameters else set())

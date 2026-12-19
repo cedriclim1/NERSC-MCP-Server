@@ -7,6 +7,7 @@ Transport: stdio.
 from __future__ import annotations
 
 import json
+from inspect import signature
 from typing import Optional
 
 from mcp.server.fastmcp import FastMCP
@@ -22,7 +23,7 @@ from .tools.status import nersc_status as _status
 from .tools.storage import check_storage as _storage
 from .tools.submit import submit_job as _submit
 
-NERSC_SERVER_INSTRUCTIONS = f"""Use NERSC tools directly. Discover once via ALL_TOOLS or one batched ToolSearch call. If tools are missing, diagnose startup because raw shell is not a fallback. Pass jobid as a string. Stop when evidence suffices.
+NERSC_SERVER_INSTRUCTIONS = f"""Call visible NERSC tools directly. For missing schemas use ALL_TOOLS or one batched ToolSearch call. If tools are missing, diagnose startup because raw shell is not a fallback. Pass jobid as a string. Stop when evidence suffices.
 
 Reuse your compatible allocation via srun --jobid. Before allocating, check storage, queue_advise, queue_wait_stats and submit_job(dry_run=true). On wait, refresh only the preview at estimated_start. Require explicit batch approval.
 
@@ -31,6 +32,12 @@ Reuse your compatible allocation via srun --jobid. Before allocating, check stor
 Use check_storage first for storage questions. Never run du, df, find, scans or compute on login nodes. Size large trees via xfer. Never poll."""
 
 app = FastMCP("nersc", instructions=NERSC_SERVER_INSTRUCTIONS)
+
+# Older FastMCP versions have no tool metadata parameter.
+_PRELOAD = (
+    {"meta": {"anthropic/alwaysLoad": True}}
+    if "meta" in signature(app.tool).parameters else {}
+)
 
 
 def _j(payload: dict) -> str:
@@ -54,13 +61,13 @@ def submit_job(
     return _j(_submit(spec=spec, script_body=script_body, dry_run=dry_run))
 
 
-@app.tool()
+@app.tool(**_PRELOAD)
 def job_status(jobid: str) -> str:
     """job_status(jobid="12345") checks the live queue (including submitted, reason, start estimate) then accounting if absent. Unverified means investigate before reuse or retry."""
     return _j(_job_status(jobid))
 
 
-@app.tool()
+@app.tool(**_PRELOAD)
 def job_postmortem(jobid: str) -> str:
     """job_postmortem(jobid="12345") returns accounting for the job and steps, exit codes, failure category and fix. Call directly for step checks."""
     return _j(_postmortem(jobid))
@@ -94,7 +101,7 @@ def allocate_interactive(account: str, nodes: int = 1, time: str = "04:00:00",
                         exclude_nodes=exclude_nodes))
 
 
-@app.tool()
+@app.tool(**_PRELOAD)
 def check_storage(need: str = "") -> str:
     """Get user and available project quotas together, including space and inodes. Optional need (software, job_io, shared_data or archive) adds placement advice. Call before filesystem probes."""
     return _j(_storage(need))
