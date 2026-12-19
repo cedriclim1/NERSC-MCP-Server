@@ -1,11 +1,22 @@
 """Site policy and system facts for NERSC tools (DESIGN.md §3)."""
 
+# https://slurm.schedmd.com/job_state_codes.html
+# PREEMPTED can transition again, so require verification before reuse or retry.
+TERMINAL_STATES = {
+    "BOOT_FAIL", "CANCELLED", "COMPLETED", "DEADLINE", "FAILED",
+    "NODE_FAIL", "OUT_OF_MEMORY", "TIMEOUT",
+}
+
+# https://docs.nersc.gov/jobs/policy/#big-job-discount
+REGULAR_DISCOUNT_NODES = {"gpu": 128, "cpu": 256}
+REGULAR_DISCOUNT_FACTOR = 0.75
+
 # QOS limits and charges from https://docs.nersc.gov/jobs/policy/
 # max_nodes None = unlimited; times in minutes; charge_factor per node-hour.
 QOS = {
     "regular": {"max_nodes": None, "max_minutes": 48 * 60, "min_minutes": 0,
                 "submit_limit": 5000, "run_limit": None, "charge_factor": 1.0,
-                "note": "50% discount at >=128 GPU nodes / >=256 CPU nodes"},
+                "note": "standard production batch queue"},
     "debug": {"max_nodes": 8, "max_minutes": 30, "min_minutes": 0,
               "submit_limit": 5, "run_limit": 2, "charge_factor": 1.0,
               "note": "the silent DEFAULT when --qos is omitted"},

@@ -1,6 +1,8 @@
 """ACs for job_status (DESIGN.md §4.3): pending, running, and finished jobs all
 return a decoded state_explained."""
 
+import pytest
+
 from nersc_mcp.tools import jobinfo
 
 
@@ -15,6 +17,8 @@ def test_pending_job_decodes_reason(monkeypatch):
     _mock(monkeypatch, squeue=(0, line, ""))
     res = jobinfo.job_status("55123")
     assert res["ok"] and res["data"]["phase"] == "queued/running"
+    assert res["data"]["submitted"] == "2026-07-03T05:00:00"
+    assert res["data"]["source"] == "squeue"
     assert "per-user run limit" in res["data"]["state_explained"]
     assert res["data"]["start_estimate"] == "2026-07-03T09:00:00"
 
@@ -43,3 +47,31 @@ def test_unknown_job(monkeypatch):
 
 def test_rejects_non_numeric():
     assert not jobinfo.job_status("all; rm -rf /")["ok"]
+
+
+@pytest.mark.parametrize("state", ["RUNNING", "PENDING", "COMPLETING", "SUSPENDED", "PREEMPTED", "UNKNOWN", ""])
+def test_accounting_alone_cannot_confirm_activity(monkeypatch, state):
+    _mock(monkeypatch, sacct=(0, f"JobID|State\n55123|{state}\n", ""))
+    res = jobinfo.job_status("55123")
+    assert res["ok"] and res["data"]["phase"] == "unverified"
+    assert res["data"]["source"] == "sacct"
+    assert res["data"]["state"] == (state or "UNKNOWN")
+    assert "finished" not in res["data"]["state_explained"]
+    assert any("before reuse" in w for w in res["warnings"])
+
+
+def test_accounting_requires_matching_id_and_recognizes_cancellation(monkeypatch):
+    rows = "JobID|State\n55123.0|RUNNING\n55123|CANCELLED by 9001\n"
+    _mock(monkeypatch, sacct=(0, rows, ""))
+    assert jobinfo.job_status("55123")["data"]["phase"] == "finished"
+    assert not jobinfo.job_status("55124")["ok"]
+
+
+def test_queue_failure_is_not_an_empty_queue(monkeypatch):
+    _mock(monkeypatch, squeue=(1, "", "controller unavailable"))
+    assert jobinfo.job_status("55123")["error"]["kind"] == "squeue_failed"
+    _mock(monkeypatch, squeue=(1, "", "controller unavailable"),
+          sacct=(0, "JobID|State\n55123|RUNNING\n", ""))
+    res = jobinfo.job_status("55123")
+    assert res["data"]["phase"] == "unverified"
+    assert "failed" in res["warnings"][0]
