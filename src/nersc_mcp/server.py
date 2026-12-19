@@ -19,7 +19,7 @@ from .tools.queue_advise import queue_advise as _queue_advise
 from .tools.queue_wait import queue_wait_stats as _queue_wait_stats
 from .tools.storage import check_storage as _storage
 
-NERSC_SERVER_INSTRUCTIONS = f"""Call visible tools directly. Resolve missing schemas via ALL_TOOLS or one batched ToolSearch call. Diagnose missing tools. A raw shell is not a fallback. Use string jobid.
+NERSC_SERVER_INSTRUCTIONS = f"""Call visible tools. For schemas use ALL_TOOLS or one batched ToolSearch call. For missing tools diagnose startup. A raw shell is not a fallback. Use string jobid.
 For storage call check_storage first. Never run du, df, find or compute on login nodes. Size trees via xfer. Never poll.
 Reuse owned jobs via srun --jobid. Before allocating check storage, queue_advise, queue_wait_stats and submit_job(dry_run=true). On wait refresh only the preview at estimated_start. Require explicit batch approval.
 {RELEASE_GUIDANCE}"""
@@ -39,7 +39,7 @@ def _j(payload: dict) -> str:
 
 @app.tool()
 def nersc_status(diagnostics: bool = False) -> str:
-    """List your jobs and recent accounting. For one job including queue age use job_status. diagnostics=true is a shared hourly summary only for GPU scheduling failures or live interactive GPU estimates beyond six minutes. Never infer live state from it."""
+    """Your jobs and recent accounting. Use job_status for one job. diagnostics=true adds an hourly snapshot only for GPU scheduling failures or interactive GPU estimates over six minutes. Never infer live state from it."""
     from .tools.status import nersc_status as _status
 
     return _j(_status(diagnostics=diagnostics))
@@ -60,13 +60,13 @@ def submit_job(
 
 @app.tool(**_PRELOAD)
 def job_status(jobid: str) -> str:
-    """job_status(jobid="12345") checks the live queue (including submitted, reason, start estimate) then accounting if absent. Unverified means investigate before reuse or retry."""
+    """job_status(jobid="12345") checks submission time, reason and estimated start, then accounting if absent. Stop on not_found. Investigate unverified jobs before retry or reuse."""
     return _j(_job_status(jobid))
 
 
 @app.tool(**_PRELOAD)
 def job_postmortem(jobid: str) -> str:
-    """job_postmortem(jobid="12345") covers parent and steps, exit codes, category and fix. No separate status lookup needed for completed jobs."""
+    """job_postmortem(jobid="12345") includes parent, steps, exits and fix. Add status only for live details."""
     return _j(_postmortem(jobid))
 
 
@@ -81,14 +81,14 @@ def cancel_job(jobid: str, confirm: bool = False, force: bool = False) -> str:
 @app.tool(**_PRELOAD)
 def queue_advise(nodes: int, time_minutes: int, gpus: int = 0,
                  interactive: bool = False, task: Optional[str] = None) -> str:
-    """QOS and charge for total gpus. task='production' uses exact regular minutes. 'test' adds 25% for batch validation. For hands-on sizing use 'workflow', 'standalone', 'distributed_test' or 'iterative' (0 if uncertain). Omit task for fixed minutes."""
+    """QOS and charge using total GPUs. Omit task for fixed minutes. task='production' uses exact regular minutes, 'test' adds 25%. For hands-on sizing use workflow, standalone, distributed_test or iterative (0 if uncertain)."""
     return _j(_queue_advise(nodes, time_minutes, gpus=gpus, interactive=interactive, task=task))
 
 
 @app.tool(**_PRELOAD)
 def queue_wait_stats(constraint: str, qos: str, hours: float, nodes: int = 1,
                      window_days: int = 30) -> str:
-    """Iris waits for both windows. Preserve gpu&hbm40g or gpu&hbm80g when specified. GPU sizes share history. Empty sample means count 0 and mean null."""
+    """Both Iris windows. Keep gpu&hbm40g or gpu&hbm80g despite shared GPU history. Empty gives 0 jobs, null mean."""
     return _j(_queue_wait_stats(constraint, qos, hours, nodes=nodes, window_days=window_days))
 
 
@@ -104,13 +104,13 @@ def allocate_interactive(account: str, nodes: int = 1, time: str = "04:00:00",
 
 @app.tool(**_PRELOAD)
 def check_storage(need: str = "") -> str:
-    """Get user and available project quotas together, including space and inodes. Optional need (software, job_io, shared_data or archive) adds placement advice. Call before filesystem probes."""
+    """Check user and available project quotas first, both bytes and inodes. For placement set need to software, job_io, shared_data or archive."""
     return _j(_storage(need))
 
 
 @app.tool(**_PRELOAD)
 def get_job_context(script_path: str) -> str:
-    """Use script_path="" for account associations only. A real path adds profile, history, hash and CUDA checks. Never auto-apply an account."""
+    """script_path="" lists accounts. A path adds history, profile, hash and CUDA checks. Never auto-apply accounts."""
     from .tools.context import get_job_context as _context
 
     return _j(_context(script_path))

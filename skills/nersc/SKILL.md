@@ -9,11 +9,12 @@ description: Use NERSC MCP for Perlmutter Slurm jobs, debugging, queues, quotas,
 
 Use `{"jobid":"12345"}` for both job tools.
 
-- Status, age, timeout → `job_status` once. Includes submitted time and checks
-  accounting if absent. Report unknown on `not_found`. Investigate `unverified`
-  before reuse or retry. Refresh the preview after confirmed cancellation.
-- Failure or steps → `job_postmortem` includes parent and steps. Add status only
-  for live details. For job lists use `nersc_status()`.
+- Status, age, timeout or missing job → `job_status` once. Includes
+  submission time and checks accounting if absent. On `not_found` stop.
+  State and cause are unknown. Investigate `unverified` before retry or reuse.
+  Refresh the preview after confirmed cancellation.
+- Known failure, steps or exit codes → `job_postmortem` alone covers parent
+  and steps. Add status only for live details. List jobs with `nersc_status()`.
 - Quotas or placement → `check_storage()` first. Check bytes and inodes.
 - Waits → `queue_wait_stats(constraint, qos, hours, nodes)` covers both windows.
   Preserve `gpu&hbm40g` or `gpu&hbm80g` despite shared GPU history. Empty means

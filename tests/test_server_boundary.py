@@ -80,6 +80,8 @@ def test_compact_json_preserves_complete_response():
 
 def test_read_descriptions_use_the_registered_jobid_argument():
     tools = {t.name: t for t in server.app._tool_manager.list_tools()}
+    assert "Stop on not_found" in tools["job_status"].description
+    assert "only for live details" in tools["job_postmortem"].description
     for name in ("job_status", "job_postmortem"):
         assert 'jobid="12345"' in tools[name].description
         assert tools[name].parameters["required"] == ["jobid"]
