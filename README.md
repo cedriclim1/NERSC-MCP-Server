@@ -4,12 +4,15 @@ NERSC MCP v0.4.0 gives Claude Code, Codex, and Antigravity 11 tools to plan,
 submit and diagnose Slurm jobs and check storage on Perlmutter. Each plugin
 bundles the same MCP server, guided skill and session hook.
 
-![After an interactive request timed out, Neon made four shell calls without MCP. With NERSC MCP it read the schema and called job_status once. Both paths showed that job 79146 was running and could be reused.](docs/benchmarks/interactive.svg)
+![Interactive workflow with and without NERSC MCP. The agent checks resources, previews the request, obtains an approved allocation, runs analysis.py on the compute node with srun and releases the same job when finished.](docs/benchmarks/interactive.svg)
 
-In this simulation, `job_status("79146")` confirmed that the allocation was
-running even though the request had timed out. The server checks `squeue`
-first and falls back to `sacct` if the job is absent. This lookup is read-only.
-A [new allocation](#interactive-routing) still requires a preview and approval.
+For a [new interactive allocation](#interactive-routing), the agent checks
+the account, quotas and queue, then previews the request without reserving
+nodes. With your approval, it follows the preview advice and requests the
+allocation. Once Slurm grants it, `allocate_interactive` returns a job ID
+and an `srun` template. The agent runs the script through the shell, reuses
+the ID for retries and calls `cancel_job` when the work is complete.
+Job ID `12345` is an example.
 
 ## Perlmutter benchmarks
 
@@ -63,9 +66,8 @@ establish live scheduler load or predict speedups for individual requests.
 | Opus | 34 | 22 | 22 |
 | Astra | 19 | 20 | 20 |
 
-Calls include discovery and retries. In the timeout diagram, each numbered
-step is one agent call. The simulated `sstat` command was unavailable and
-is excluded from the scheduler counts.
+Agent tool calls include discovery and retries. The simulation did not
+support `sstat`, so scheduler counts exclude it.
 
 Five native Opus sessions encountered recoverable permission denials.
 On the five remaining tasks, Opus made ten calls in each condition and

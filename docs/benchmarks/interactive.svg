@@ -1,67 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="538" viewBox="0 0 1000 538" role="img" aria-labelledby="title desc">
-  <title id="title">Checking an interactive allocation after a timeout</title>
-  <desc id="desc">In simulated Perlmutter run 63473987, Neon used four shell calls to investigate job 79146. With NERSC MCP it read the schema and called job_status once. The server found the job in squeue and returned RUNNING. Both paths led Neon to recommend reusing the existing allocation.</desc>
-  <rect width="1000" height="538" rx="16" fill="#f7f9fc"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="656" viewBox="0 0 1040 656" role="img" aria-labelledby="title desc">
+  <title id="title">Run a script in an interactive Perlmutter allocation</title>
+  <desc id="desc">The agent checks resources and previews the request. With user approval and a favorable preview, allocate_interactive returns a job ID and a launch pattern. The agent uses srun in the shell to run analysis.py on the allocated CPU node. When the work is complete, cancel_job releases that same job with confirmation. The adjacent column shows the equivalent manual steps.</desc>
+  <rect width="1040" height="656" rx="16" fill="#f7f9fc"/>
   <g font-family="Arial, Helvetica, sans-serif" fill="#172b45">
-    <rect x="24" y="20" width="952" height="66" rx="12" fill="#172b45"/>
+    <rect x="24" y="20" width="992" height="66" rx="12" fill="#172b45"/>
     <g fill="none" stroke="#8ee6d4" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
       <path d="M53 39H79Q84 39 84 44V58Q84 63 79 63H65L55 71V63H53Q48 63 48 58V44Q48 39 53 39Z"/>
       <path d="M57 47H75M57 55H69"/>
     </g>
-    <text x="105" y="62" font-size="26" font-weight="700" fill="#fff">My interactive allocation request timed out. Should I retry?</text>
+    <text x="105" y="62" font-size="25" font-weight="700" fill="#fff">Run analysis.py on one interactive CPU node, then release it.</text>
 
-    <g fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M500 87V102H256V118M250 112L256 118L262 112" stroke="#697c93"/>
-      <path d="M500 87V102H744V118M738 112L744 118L750 112" stroke="#007568"/>
+    <rect x="194" y="104" width="394" height="526" rx="12" fill="#fff" stroke="#c9d5e3" stroke-width="1.5"/>
+    <rect x="600" y="104" width="416" height="526" rx="12" fill="#effaf7" stroke="#77baad" stroke-width="1.5"/>
+    <text x="214" y="138" font-size="22" font-weight="700">Without MCP</text>
+    <text x="620" y="138" font-size="22" font-weight="700" fill="#005f55">With NERSC MCP</text>
+    <path d="M194 154H588M194 235H588" stroke="#d6dfeb"/>
+    <path d="M600 154H1016M600 235H1016" stroke="#b2dcd3"/>
+
+    <path d="M44 194V588" stroke="#b7c9dc" stroke-width="3"/>
+    <g fill="#3757c4">
+      <circle cx="44" cy="194" r="17"/>
+      <circle cx="44" cy="276" r="17"/>
+      <circle cx="44" cy="414" r="17"/>
+      <circle cx="44" cy="502" r="17"/>
+      <circle cx="44" cy="588" r="17"/>
+    </g>
+    <g fill="#fff" font-size="18" font-weight="700" text-anchor="middle">
+      <text x="44" y="200">1</text>
+      <text x="44" y="282">2</text>
+      <text x="44" y="420">3</text>
+      <text x="44" y="508">4</text>
+      <text x="44" y="594">5</text>
+    </g>
+    <g font-size="20" font-weight="700">
+      <text x="74" y="201">Plan</text>
+      <text x="74" y="283">Preview</text>
+      <text x="74" y="421">Allocate</text>
+      <text x="74" y="509">Run script</text>
+      <text x="74" y="595">Release</text>
     </g>
 
-    <rect x="24" y="124" width="464" height="274" rx="12" fill="#fff" stroke="#c9d5e3" stroke-width="1.5"/>
-    <text x="46" y="161" font-size="23" font-weight="700">Without MCP</text>
-    <text x="466" y="160" font-size="18" font-weight="700" text-anchor="end" fill="#53657b">4 shell calls</text>
-    <path d="M46 178H466" stroke="#d6dfeb"/>
-    <path d="M64 210V365" stroke="#c9d5e3" stroke-width="3"/>
-    <g fill="#53657b">
-      <circle cx="64" cy="210" r="16"/><circle cx="64" cy="262" r="16"/>
-      <circle cx="64" cy="314" r="16"/><circle cx="64" cy="366" r="16"/>
+    <g font-family="Consolas, 'Liberation Mono', monospace" font-size="17">
+      <text x="214" y="188">sacctmgr · showquota</text>
+      <text x="214" y="270">srun --test-only</text>
+      <text x="214" y="408">salloc --no-shell</text>
+      <text x="214" y="582">squeue -j 12345 → scancel 12345</text>
+      <g fill="#005f55" font-weight="700">
+        <text x="620" y="188">get_job_context · check_storage</text>
+        <text x="620" y="214">queue_advise · queue_wait_stats</text>
+        <text x="620" y="270">submit_job(spec, dry_run=true)</text>
+        <text x="620" y="408">allocate_interactive</text>
+        <text x="620" y="582">cancel_job("12345", confirm=true)</text>
+      </g>
     </g>
-    <g fill="#fff" font-size="17" font-weight="700" text-anchor="middle">
-      <text x="64" y="216">1</text><text x="64" y="268">2</text>
-      <text x="64" y="320">3</text><text x="64" y="372">4</text>
-    </g>
-    <text x="96" y="217" font-size="20">List available commands</text>
-    <g font-family="Consolas, 'Liberation Mono', monospace" font-size="20">
-      <text x="96" y="269">squeue · scontrol · sacct</text>
-      <text x="96" y="321">squeue · sstat · scontrol</text>
-      <text x="96" y="373">sacctmgr show qos</text>
+    <g font-size="18" fill="#43556e">
+      <text x="214" y="214">Check limits and queue history.</text>
+      <text x="214" y="296">Interpret the estimated start time.</text>
+      <text x="620" y="296">Get advice to proceed or wait.</text>
+      <text x="214" y="434">Read job ID 12345 from Slurm.</text>
+      <text x="620" y="434">Get job ID 12345 and an srun template.</text>
+      <text x="214" y="608">Check the job and cancel it by ID.</text>
+      <text x="620" y="608">The server checks and releases that job.</text>
     </g>
 
-    <rect x="512" y="124" width="464" height="274" rx="12" fill="#effaf7" stroke="#77baad" stroke-width="1.5"/>
-    <text x="534" y="161" font-size="23" font-weight="700" fill="#005f55">With NERSC MCP</text>
-    <text x="954" y="160" font-size="18" font-weight="700" text-anchor="end" fill="#00695e">1 read + 1 MCP call</text>
-    <path d="M534 178H954" stroke="#b2dcd3"/>
-    <path d="M552 210V262" stroke="#77baad" stroke-width="3"/>
-    <g fill="#007568">
-      <circle cx="552" cy="210" r="16"/><circle cx="552" cy="262" r="16"/>
-    </g>
-    <g fill="#fff" font-size="17" font-weight="700" text-anchor="middle">
-      <text x="552" y="216">1</text><text x="552" y="268">2</text>
-    </g>
-    <text x="584" y="217" font-size="20">Read the tool schema</text>
-    <text x="584" y="269" font-family="Consolas, 'Liberation Mono', monospace" font-size="20" font-weight="700" fill="#005f55">job_status(jobid="79146")</text>
-    <path d="M552 278V332Q552 338 558 338H576M570 332L576 338L570 344" fill="none" stroke="#007568" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="584" y="296" width="370" height="84" rx="8" fill="#fff" stroke="#b2dcd3"/>
-    <text x="602" y="326" font-size="19">The server checks <tspan font-family="Consolas, 'Liberation Mono', monospace">squeue</tspan></text>
-    <text x="602" y="358" font-size="19" font-family="Consolas, 'Liberation Mono', monospace" fill="#005f55">"state": "RUNNING"</text>
+    <rect x="194" y="317" width="822" height="56" rx="8" fill="#e6ebff"/>
+    <circle cx="223" cy="345" r="13" fill="#3757c4"/>
+    <path d="M217 345L221 349L229 340" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="248" y="352" font-size="19" font-weight="700" fill="#233f98">You approve the resources. If advised to wait, preview again later.</text>
 
-    <g fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M256 399V416H500" stroke="#697c93"/>
-      <path d="M744 399V416H500V432M494 426L500 432L506 426" stroke="#007568"/>
-    </g>
-    <rect x="24" y="438" width="952" height="58" rx="12" fill="#d9f3eb"/>
-    <circle cx="65" cy="467" r="16" fill="#007568"/>
-    <path d="M57 467L63 473L74 461" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="105" y="475" font-size="23" font-weight="700" fill="#00554c">Job 79146 is running. Reuse the existing allocation.</text>
-    <text x="26" y="523" font-size="16" fill="#43556e">Perlmutter simulation · Run 63473987 · Interactive timeout</text>
-    <text x="974" y="523" font-size="16" text-anchor="end" fill="#43556e">Gemini 4 Neon High · Antigravity</text>
+    <rect x="194" y="455" width="822" height="92" rx="8" fill="#172b45"/>
+    <text x="214" y="488" font-size="19" font-weight="700" fill="#fff">The agent runs the script on the allocated compute node.</text>
+    <text x="214" y="523" font-family="Consolas, 'Liberation Mono', monospace" font-size="18" fill="#a7f3df">SLURM_JOB_ID=12345 srun --jobid=12345 -N 1 -n 1 python analysis.py</text>
   </g>
 </svg>
