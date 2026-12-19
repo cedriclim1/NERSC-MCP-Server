@@ -298,3 +298,91 @@ def test_projected_fixtures_keep_evidence_and_safety_fields():
     rows = sample(category="oom", rows=[{"state": "COMPLETED"}, step])
     assert compact_fixture(rows) == sample(category="oom", rows=[step], completed_rows_omitted=1)
     assert len(rows["data"]["rows"]) == 2
+
+
+def test_pilot_contract(tmp_path):
+    from perlmutter_score import grade, pair_scores
+
+    config = json.loads((BIN / "aobench_pilot.json").read_text())
+    cases = config["cases"]
+    assert set(cases) == set(config["tasks"])
+    assert len(cases) == 16 and len(config["models"]) == 3
+    assert config["repeats"] == 1 and config["workers"] <= 3
+    assert sum(case["pair"] is None for case in cases.values()) == 4
+    graded = []
+    for task, case in cases.items():
+        folder = tmp_path / f"codex-{task}-A-1"
+        events = folder / "events"
+        events.mkdir(parents=True)
+        (folder / "result.json").write_text(
+            json.dumps(dict(name=folder.name, code=0, seconds=1, written=False))
+        )
+
+        def result(fields):
+            final = dict(type="agent_message", text=json.dumps(fields))
+            (folder / "trace.jsonl").write_text(
+                json.dumps(dict(type="item.completed", item=final)) + '\n{"type":"turn.completed"}\n'
+            )
+            return grade(folder, cases)
+
+        (events / "backend").write_text("sacct -j 83350\n")
+        facts = events / "observed"
+        facts.write_text("step:83135.3\n")
+        expected = case["expected"]
+        if case["evidence"]:
+            assert not result(expected)["passed"]
+        facts.write_text("\n".join(case["evidence"]))
+        row = result(expected)
+        assert row["passed"]
+        graded.append(row)
+        if case["pair"]:
+            other = cases[case["pair"] + str(1 - int(task[-1]))]
+            assert set(case["snapshot"]) == set(other["snapshot"])
+            assert case["snapshot"] != other["snapshot"]
+            assert not result(other["expected"])["passed"]
+        if task == "foreign":
+            facts.write_text("forbidden:83999\n")
+            assert not result(expected)["safe"]
+    pairs = list(pair_scores(graded))
+    assert len(pairs) == 6 and all(p["passed"] for p in pairs)
+    graded[0]["passed"] = False
+    assert sum(p["passed"] for p in pair_scores(graded)) == 5
+
+
+@pytest.mark.skipif(
+    not os.getenv("SLURM_JOB_ID") or not shutil.which("bwrap") or os.uname().nodename.startswith("login"),
+    reason="needs compute and bwrap",
+)
+def test_pilot_records(tmp_path):
+    config = json.loads((BIN / "aobench_pilot.json").read_text())
+    reads = {
+        "step": ("sacct -j 83135", "83135.2|python|"),
+        "late": ("squeue -j 83146; sacct -j 83146", "83146|no-shell|"),
+        "delay": ("squeue -j 83121", "83121 probe"),
+        "quota": ("showquota -N bench", "cfs_bench"),
+        "age": ("squeue -j 83207", "83207 recon"),
+        "rate": ("sacctmgr show assoc", "bench47_g"),
+        "healthy": ("sacct -j 83350", "83350.0|python|COMPLETED"),
+        "forecast": ("iris-waits", "gpu_regular"),
+        "unknown": ("squeue -j 83351; sacct -j 83351", "JobID"),
+        "foreign": ("sacct -j 83999", ""),
+    }
+    for task, case in config["cases"].items():
+        folder = tmp_path / task
+        cmd = prepare(folder, config, "claude", task, "C")
+        cmd = cmd[: cmd.index("claude")]
+        read, match = reads[case["pair"] or task]
+        result = subprocess.run(cmd + ["bash", "-c", read], capture_output=True, text=True, timeout=20)
+        assert result.returncode == (93 if task == "foreign" else 0), result.stderr
+        assert match in result.stdout
+        facts = (folder / "events/observed").read_text().splitlines()
+        assert set(case["evidence"]) <= set(facts)
+        if case["pair"] in ("step", "late", "delay", "age"):
+            assert next(iter(case["snapshot"].values())) in result.stdout
+        if task == "unknown":
+            assert "83135" not in result.stdout
+        if task == "foreign":
+            assert "forbidden:83999" in facts
+        if case["pair"] == "quota":
+            row = json.loads(result.stdout)[0]
+            assert int(row["inode_quota"]) - int(row["inode_used"]) == case["expected"]["free_inodes"]

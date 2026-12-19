@@ -188,6 +188,10 @@ def prepare(folder, config, client, task, arm, bridge=None):
     (work / "config.yaml").write_text("epochs: 1\n")
     operations = config.get("suite") == "operations"
     cmd = sandbox(work, events, 4 if task == "reuse" else 2, client, operations)
+    if "cases" in config:
+        snapshot = folder / "snapshot.json"
+        snapshot.write_text(json.dumps(config["cases"][task]["snapshot"]))
+        cmd += ["--ro-bind", str(snapshot), "/snapshot.json"]
     prompt = config["common"] + "\n" + config["tasks"][task]
     if arm in "FHIJKL":
         hint = "--codex-discovery" if arm in "KL" else "--discovery"
@@ -200,7 +204,9 @@ def prepare(folder, config, client, task, arm, bridge=None):
     if arm in "BD":
         prompt += "\n" + config["guidance"]
     if arm == "D":
-        hook = subprocess.check_output(["sh", BIN / "../hooks/session-context.sh"], text=True)
+        hook = "" if "cases" in config else subprocess.check_output(
+            ["sh", BIN / "../hooks/session-context.sh"], text=True
+        )
         prompt += "\n" + hook + (ROOT / "skills/nersc/SKILL.md").read_text()
     if operations and client == "agy":
         prompt += (
@@ -326,7 +332,7 @@ def prepare(folder, config, client, task, arm, bridge=None):
             "--permission-mode",
             "acceptEdits",
             "--allowedTools",
-            "Read,Write,Edit,Glob,Grep,mcp__nersc,"
+            ("Read,mcp__nersc," if "cases" in config else "Read,Write,Edit,Glob,Grep,mcp__nersc,")
             + ",".join(f"Bash({x} *)" for x in allowed)
             + ("," + ",".join(f"Bash({x})" for x in allowed) if operations else ""),
             "--effort",
@@ -349,7 +355,8 @@ def prepare(folder, config, client, task, arm, bridge=None):
             json.dumps(
                 {
                     "permissions": {
-                        "allow": ["write_file(/work)", "read_file(/work)", "mcp(nersc/*)"]
+                        "allow": ([] if "cases" in config else ["write_file(/work)"])
+                        + ["read_file(/work)", "mcp(nersc/*)"]
                         + (["read_file(/mock)"] if operations else [])
                         + [f"command({x})" for x in allowed]
                     }
@@ -416,6 +423,11 @@ def main():
         parser.error("run on an allocated compute node")
     os.umask(0o077)
     config = json.loads(args.config.read_text())
+    if "cases" in config and (
+        args.startup_comparison or args.astra_repeats is not None or args.description_baseline
+        or config["repeats"] != 1 or (args.workers or config["workers"]) > 3
+    ):
+        parser.error("Paired pilot requires ABCD, one repeat and at most three workers")
     out = args.out.resolve()
     out.mkdir(exist_ok=True)
     arms = "ABCD"
