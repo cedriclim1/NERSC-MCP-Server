@@ -87,6 +87,12 @@ def history_flags(history: Iterable[dict], current_hash: str) -> dict:
 
 def get_job_context(script_path: str) -> dict:
     """Report script submit context; account/profile choices are informational only."""
+    if script_path == "":
+        accounts, warnings = _accounts()
+        if warnings:
+            return err("accounts_failed", warnings[0])
+        return result(True, {"accounts": accounts}, warnings,
+                      ["Confirm the account before applying it."])
     warnings: List[str] = []
     path = store.normalize_script_path(script_path)
     state, store_warnings = store.load_state()

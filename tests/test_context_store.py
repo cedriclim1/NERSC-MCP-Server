@@ -113,3 +113,24 @@ def test_save_job_profile_sets_default(monkeypatch, tmp_path):
     assert not warnings
     assert state["defaults"]["account"] == "m5020"
     assert state["scripts"][str(script.resolve())]["profile"]["account"] == "m5020"
+
+
+def test_accounts_only_skips_script_and_module_reads(monkeypatch):
+    calls = []
+
+    def run(argv, timeout=30, stdin_text=None):
+        calls.append(argv[0])
+        return 0, "sample_g|\nsample|\n", ""
+
+    monkeypatch.setattr(context.slurm, "run", run)
+    monkeypatch.setattr(store, "load_state", lambda: pytest.fail("unexpected profile read"))
+    res = context.get_job_context("")
+    assert res["ok"] and res["data"] == {"accounts": ["sample", "sample_g"]}
+    assert calls == ["sacctmgr"]
+
+
+
+def test_accounts_only_surfaces_failed_lookup(monkeypatch):
+    monkeypatch.setattr(context.slurm, "run", lambda argv: (1, "", "unavailable"))
+    res = context.get_job_context("")
+    assert not res["ok"] and res["error"]["kind"] == "accounts_failed"

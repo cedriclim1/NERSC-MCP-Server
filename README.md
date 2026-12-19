@@ -380,15 +380,29 @@ or `"gpu&hbm80g"` for 80 GB per GPU. Pass the same value to `allocate_interactiv
 |---|---|
 | `nersc_status` | Personal queue and recent completions by default. Optional compact GPU diagnostics after scheduling trouble. |
 | `submit_job` | Validated SLURM submission with required account/time/constraint/QOS, GPU requests, env exports, dry-run, and storage/history warnings. |
-| `job_status` | `squeue` + `sacct` state, reason, start estimate, elapsed time, and plain-English explanation. |
+| `job_status` | Live state, submission time, reason and start estimate. Accounting-only activity is `unverified` and requires investigation before reuse or retry. |
 | `job_postmortem` | Failure classification: OOM, time limit, node fail, cancelled, quota, script error, or unknown, with fix hints. |
 | `cancel_job` | Confirm-gated `scancel` with an aged-pending-job guard. |
 | `queue_advise` | QOS, optional whole-task walltime sizing, node-hour cost and policy warnings. |
 | `allocate_interactive` | One `salloc --no-shell` with the native pending timeout and a reusable `SLURM_JOB_ID=<JID> srun --jobid=<JID>` pattern. |
 | `check_storage` | Quotas and placement advice for `$SCRATCH`, CFS, `/global/common`, and `$HOME`, including CFS/flock warnings. |
 | `queue_wait_stats` | Iris queue-wait history for a requested constraint, QOS, hours, and node count. |
-| `get_job_context` | Accounts, remembered defaults/profile, per-script history, current hash flags, and CUDA module versions. |
+| `get_job_context` | Use `script_path=""` for accounts alone. A script path adds defaults, profile, history, hash checks and CUDA versions. |
 | `save_job_profile` | Persists a confirmed per-script submit profile and optional default account in `~/.nersc-mcp/state.json`. |
+
+## Choosing a queue
+
+| Work | `queue_advise` task | Recommendation |
+|---|---|---|
+| Exploratory prototype or tuning with feedback | `workflow` or `iterative` | Reuse a compatible interactive allocation or preview a new one. |
+| Unattended validation | `test` | Add 25% to estimated minutes. Use debug if it fits, otherwise reduce the test or seek regular approval. |
+| Production, even a short run | `production` | Use regular and the supplied walltime including margin. |
+
+For a new large workload, validate a representative input in debug or interactive
+and use its timing to size production. Obtain separate approval for regular.
+[NERSC's discount](https://docs.nersc.gov/jobs/policy/#big-job-discount) reduces
+regular charges to 0.75× from 128 GPU nodes or 256 CPU nodes. For example, two
+hours on 128 GPU nodes costs an estimated 192 GPU node-hours.
 
 ## Interactive routing
 

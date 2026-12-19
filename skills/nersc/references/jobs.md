@@ -1,5 +1,26 @@
 # Perlmutter job procedures
 
+## Choose the queue by the work
+
+Reuse a compatible allocation you started before requesting resources.
+Choose by the next decision the user needs to make.
+
+- For a proof of concept, tuning session or investigation with feedback,
+  use interactive `workflow` or `iterative` sizing. Keep one allocation for retries.
+- For an unattended validation such as a build check, small input or timing run,
+  pass `task="test"` and estimated minutes to `queue_advise`. It adds 25% and
+  recommends debug when it fits. If it exceeds debug limits, offer a smaller
+  representative test or seek approval for regular. Never silently promote.
+- For repeatable production, including a short scheduled run, pass
+  `task="production"` with the planned walltime including margin. This selects
+  regular. Use the returned charge factor, which includes any large-job discount.
+- For a new pipeline or large training run, separate validation from production.
+  Check correctness and throughput in debug or interactive, then size regular
+  from measurements. A request to validate authorizes no production submission.
+
+For explicit fixed test walltime omit `task`. Always check the recommended
+queue against user constraints and follow the approval steps below.
+
 ## GPU memory
 
 Default to `constraint="gpu"` for either size. To select a specific size, use
@@ -137,7 +158,7 @@ an explicit `#SBATCH --chdir` and check it in the dry run.
    approval. Require explicit regular-QOS approval. Report the jobid and start_estimate, then use
    `job_status` for monitoring.
 
-7. After a debug timing run completes, offer one-confirm promotion to production. Read
+7. Only when production is in scope, offer promotion after a debug timing run. Read
    the run's elapsed time from `get_job_context` history, extrapolate with margin,
    pre-fill the production spec, confirm it, and submit. Persist the confirmed spec with
    `save_job_profile` so resubmissions skip the interview entirely. Re-ask only when the

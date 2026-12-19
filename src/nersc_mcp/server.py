@@ -39,7 +39,7 @@ def _j(payload: dict) -> str:
 
 @app.tool()
 def nersc_status(diagnostics: bool = False) -> str:
-    """List your jobs, submission times, reasons and recent accounting. Use for queue age. diagnostics=true is a shared hourly summary only for GPU scheduling failures or live interactive GPU estimates beyond six minutes. Never infer live state from it."""
+    """List your jobs and recent accounting. For one job including queue age use job_status. diagnostics=true is a shared hourly summary only for GPU scheduling failures or live interactive GPU estimates beyond six minutes. Never infer live state from it."""
     return _j(_status(diagnostics=diagnostics))
 
 
@@ -56,7 +56,7 @@ def submit_job(
 
 @app.tool()
 def job_status(jobid: str) -> str:
-    """job_status(jobid="12345") checks one job, including request timeouts. Returns live state, reason and start estimate or falls back to accounting. For steps use job_postmortem."""
+    """job_status(jobid="12345") checks the live queue (including submitted, reason, start estimate) then accounting if absent. Unverified means investigate before reuse or retry."""
     return _j(_job_status(jobid))
 
 
@@ -75,7 +75,7 @@ def cancel_job(jobid: str, confirm: bool = False, force: bool = False) -> str:
 @app.tool()
 def queue_advise(nodes: int, time_minutes: int, gpus: int = 0,
                  interactive: bool = False, task: Optional[str] = None) -> str:
-    """Estimate QOS, walltime and node-hours. Pass total gpus across nodes. For fixed batch minutes omit task. For automatic sizing give unpadded minutes and task='workflow', 'standalone', 'distributed_test' or 'iterative' (0 if uncertain)."""
+    """QOS and charge for total gpus. task='production' uses exact regular minutes. 'test' adds 25% for batch validation. For hands-on sizing use 'workflow', 'standalone', 'distributed_test' or 'iterative' (0 if uncertain). Omit task for fixed minutes."""
     return _j(_queue_advise(nodes, time_minutes, gpus=gpus, interactive=interactive, task=task))
 
 
@@ -102,7 +102,7 @@ def check_storage(need: str = "") -> str:
 
 @app.tool()
 def get_job_context(script_path: str) -> str:
-    """Find account associations by script path. Includes profile, job history, hash checks and available cudatoolkit versions. Respect approved scope and never auto-apply an account."""
+    """Use script_path="" for account associations only. A real path adds profile, history, hash and CUDA checks. Never auto-apply an account."""
     return _j(_context(script_path))
 
 

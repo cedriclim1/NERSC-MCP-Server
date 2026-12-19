@@ -11,23 +11,23 @@ Use the narrowest registered NERSC tool that answers the question. For `job_stat
 `job_postmortem` the exact input is `{"jobid":"12345"}`. Keep the user's output field names
 separate from tool arguments.
 
-- One job, pending reason or allocation timeout → `job_status`. It checks the
-  live queue and falls back to accounting. After a timeout never auto-retry.
-  Reuse only a verified active allocation you started. If records conflict,
-  report the uncertainty and verify before acting. If confirmed cancelled,
-  refresh the preview before any new request.
-- Job steps, exit codes or failure → `job_postmortem` directly. Inspect its rows.
-- Job list, submission time or queue age → `nersc_status()`.
+- One job, age or timeout → `job_status` once. It includes live `submitted`
+  and checks accounting if absent. Treat `not_found` as unknown. Investigate
+  `unverified` before reuse or retry. After confirmed cancellation refresh the
+  preview before a new request.
+- Steps, exit codes or failure → `job_postmortem` directly. Inspect its rows.
+- Multiple jobs → `nersc_status()`.
 - Quotas or placement → `check_storage()` first. Check bytes and inodes.
-- Historical waits → `queue_wait_stats` once for both windows. GPU memory sizes
-  share history. An empty sample has count 0 and no mean wait.
-- Account associations → `get_job_context(script_path)` with the actual path.
-  Cost and QOS → `queue_advise` with total GPUs across all nodes.
+- Wait history → `queue_wait_stats` once for both windows. GPU sizes share
+  history. An empty sample has count 0 and no mean.
+- Accounts only → `get_job_context(script_path="")`. For an estimate also
+  call `queue_advise` with total GPUs. Use `task="production"` for regular QOS.
 
 In Codex resolve names from ALL_TOOLS and call `tools[name](args)` in the same exec
 when clear. Batch independent reads. Return only relevant fields, warnings and
-hints. In Claude Code select the needed NERSC tools together. Only hosts with deferred
-tools need ToolSearch. In Antigravity use `call_mcp_tool` for lazy tools, reading
+hints. Only hosts with deferred tools need ToolSearch. In Claude Code select
+all needed tools in one search, then call independent tools together.
+Never duplicate MCP checks in the shell. In Antigravity use `call_mcp_tool` for lazy tools, reading
 their cached schemas as needed. Call eager tools directly.
 
 Reuse results. Stop when the evidence answers the question. Check schemas if

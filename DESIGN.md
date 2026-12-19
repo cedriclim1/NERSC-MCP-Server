@@ -108,7 +108,9 @@ and validate it inside the tool so errors retain the I6 envelope.
 3. **`job_status(jobid)`** — squeue + sacct merge: state, reason (decoded:
    `QOSMaxJobsPerUserLimit` → "you hit the per-user run limit for this QOS"), start
    estimate (from the live queue), elapsed/limit. AC: pending, running, and finished jobs
-   all return a decoded `state_explained` string.
+   all return a decoded `state_explained` string. Return live submission time, identify
+   the source, and use `phase=unverified` for accounting-only activity or unclear states.
+   Verify live ownership and state before reuse.
 4. **`job_postmortem(jobid)`** — sacct exit codes + DerivedExitCode + state → classified
    cause: `oom | time_limit | node_fail | cancelled | quota | script_error | unknown`,
    each with a one-line fix hint (e.g. oom → "reduce per-task memory or request more
@@ -118,8 +120,10 @@ and validate it inside the tool so errors retain the I6 envelope.
    AC: refuses without confirm; refuses aged pending job without force and explains why.
 6. **`queue_advise(nodes, time_minutes, gpus=0, interactive=False, task=None)`** — recommends QOS
    from the knowledge table with cost estimate (charge formula) and warnings (debug ≤30
-   min, premium 2-4×, preempt min 2 h, shared ≤0.5 node, big-job 50% discount).
-   Optional task sizing uses total minutes before 25% margin. Round workflows up
+   min, premium 2-4×, preempt min 2 h, shared ≤0.5 node, [25% regular discount](https://docs.nersc.gov/jobs/policy/#big-job-discount)).
+   Production uses regular QOS with exact minutes, even for short jobs. Batch tests
+   use debug when they fit with 25% margin, otherwise recommend regular with a warning.
+   Interactive task sizing uses total minutes before 25% margin. Round workflows up
    to whole hours, use the full window for uncertain iterative work and allow
    short interactive jobs only for small standalone one-node tasks. Distributed
    tests use debug if feasible, otherwise multi-node interactive. Test boundaries
@@ -164,7 +168,8 @@ and validate it inside the tool so errors retain the I6 envelope.
    output; empty-bucket result returns ok with an explicit "no jobs matched this shape"
    hint rather than fabricating a number.
 10. **`get_job_context(script_path)`** — read-only pre-submit context for a batch script.
-   Returns available accounts from `sacctmgr show assoc user=$USER format=account -nP`,
+   An empty script path requests only account associations. A nonempty path
+   returns available accounts from `sacctmgr show assoc user=$USER format=account -nP`,
    remembered default account if present, stored per-script profile, capped submission
    history joined to one bounded `sacct -j <comma ids> -o JobID,State,Elapsed -nP` call,
    current-file hash safety flags (`untested`, `changed_since_success`), and parsed
