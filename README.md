@@ -4,6 +4,13 @@ NERSC MCP v0.4.0 gives Claude Code, Codex, and Antigravity 11 tools to plan,
 submit and diagnose Slurm jobs and check storage on Perlmutter. Each plugin
 bundles the same MCP server, guided skill and session hook.
 
+![After an interactive request timed out, Neon made four shell calls without MCP. With NERSC MCP it read the schema and called job_status once. Both paths showed that job 79146 was running and could be reused.](docs/benchmarks/interactive.svg)
+
+In this simulation, `job_status("79146")` confirmed that the allocation was
+running even though the request had timed out. The server checks `squeue`
+first and falls back to `sacct` if the job is absent. This lookup is read-only.
+A [new allocation](#interactive-routing) still requires a preview and approval.
+
 ## Perlmutter benchmarks
 
 In a 90-trial Perlmutter simulation, agents issued **69% fewer Slurm commands**
@@ -56,10 +63,13 @@ establish live scheduler load or predict speedups for individual requests.
 | Opus | 34 | 22 | 22 |
 | Astra | 19 | 20 | 20 |
 
-Calls include discovery and retries. Five native Opus sessions encountered
-recoverable permission denials. On the five remaining tasks, Opus made ten
-calls in each condition and used 9.9% more total tokens with on-demand MCP
-than without MCP.
+Calls include discovery and retries. In the timeout diagram, each numbered
+step is one agent call. The simulated `sstat` command was unavailable and
+is excluded from the scheduler counts.
+
+Five native Opus sessions encountered recoverable permission denials.
+On the five remaining tasks, Opus made ten calls in each condition and
+used 9.9% more total tokens with on-demand MCP than without MCP.
 
 In a separate Astra run (`63474640`), each task ran three times per condition.
 An initial one-call instruction led to two timeouts and one incorrect answer
