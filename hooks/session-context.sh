@@ -7,7 +7,7 @@ EOF
 
 codex_reads() {
     cat <<'EOF'
-In Codex, use ONE exec for read-only lookups. In that first exec, resolve the needed NERSC names from ALL_TOOLS and immediately await tools[name](args). Batch independent reads. Return relevant fields and warnings, skipping a separate catalog printout. Pause if a tool or argument is unclear.
+In Codex, aim to resolve NERSC names from ALL_TOOLS and await tools[name](args) in the same exec. Batch independent reads. Pass jobid as a string. Use as many exec calls as needed for authorized reads and retries. Return relevant fields, warnings and hints.
 EOF
 }
 
