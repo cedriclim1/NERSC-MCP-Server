@@ -1,13 +1,13 @@
 #!/bin/sh
 discovery() {
     cat <<'EOF'
-Call visible NERSC tools directly. Batch deferred ToolSearch. Use job_status(jobid) for one job, job_postmortem(jobid) for failures, get_job_context(script_path) for accounts. Stop when answered.
+Use nersc directly. Batch deferred ToolSearch. Use job_status(jobid) for one job, job_postmortem(jobid) for failures, get_job_context(script_path) for accounts. Stop when answered.
 EOF
 }
 
 codex_reads() {
     cat <<'EOF'
-Resolve ALL_TOOLS names and await tools[name](args) in the same exec. Batch independent calls. Pass jobid as a string. Allow authorized reads and retries.
+In Codex resolve ALL_TOOLS names and await tools[name](args) in the same exec. Batch independent calls. Pass jobid as a string. Allow authorized reads and retries.
 EOF
 }
 
