@@ -85,7 +85,8 @@ def test_codex_discovery_and_allocation_reuse():
     assert "ALL_TOOLS" in text and "Only hosts with deferred" in text
     assert "codex mcp get nersc" in text
     assert "srun --jobid=" in text and "Skip the interview" in text
-    assert "gpu&hbm40g" in text and "exclude_nodes" in text
+    assert 'constraint="gpu"' in text and "exclude_nodes" in text
+    assert "gpu&hbm40g" in text and "gpu&hbm80g" in text
 
 
 def test_skill_bans_login_node_filesystem_scans():

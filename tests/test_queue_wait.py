@@ -115,8 +115,10 @@ def test_network_failure_returns_structured_error(monkeypatch):
     assert "network down" in res["error"]["raw"]
 
 
-def test_memory_constraint_uses_gpu_queue_with_caveat(monkeypatch):
+@pytest.mark.parametrize("constraint", ["gpu&hbm40g", "gpu&hbm80g"])
+def test_memory_constraint_uses_gpu_queue_with_caveat(monkeypatch, constraint):
     monkeypatch.setattr(queue_wait, "_post_graphql", lambda *args: _fixture_payload())
-    response = queue_wait.queue_wait_stats("gpu&hbm40g", "interactive", hours=1)
+    response = queue_wait.queue_wait_stats(constraint, "interactive", hours=1)
+    assert response["data"]["constraint"] == constraint
     assert response["data"]["iris_qos"] == "gpu_interactive"
     assert "whole GPU queue" in response["hints"][0]

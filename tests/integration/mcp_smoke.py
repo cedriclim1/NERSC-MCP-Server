@@ -83,13 +83,13 @@ def main(argv):
         print("queue_advise ok (debug)")
 
         dry = send("tools/call", {"name": "submit_job", "arguments": {
-            "spec": {"nodes": 1, "time": "00:05:00", "constraint": "gpu&hbm40g", "exclude_nodes": ["nid000001"],
+            "spec": {"nodes": 1, "time": "00:05:00", "constraint": "gpu&hbm80g", "exclude_nodes": ["nid000001"],
                      "qos": "debug", "account": os.environ.get("ACCT", "test"), "gpus": 1,
                      "command": "hostname"},
             "dry_run": True}})
         body = json.loads(dry["content"][0]["text"])
         script = body["data"]["script"]
-        if ("--constraint=gpu&hbm40g" not in script or "--exclude=nid000001" not in script
+        if ("--constraint=gpu&hbm80g" not in script or "--exclude=nid000001" not in script
                 or body["data"]["submitted"]):
             failures.append(f"submit_job dry_run wrong: {body}")
         print("submit_job dry_run ok")

@@ -148,6 +148,10 @@ registration, checked-in manifests, a shared Python environment, or user data in
 
 ## Tools
 
+Use `constraint="gpu"` for either memory size, `"gpu&hbm40g"` for 40 GB per GPU
+or `"gpu&hbm80g"` for 80 GB per GPU. Pass the same value to `allocate_interactive`,
+`queue_wait_stats` and `submit_job` (inside `spec`). Both sizes share the GPU queue forecast.
+
 | tool | what it encodes |
 |---|---|
 | `nersc_status` | Your queue, recent completions, and decoded reason codes. |

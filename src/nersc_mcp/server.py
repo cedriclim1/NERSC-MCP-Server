@@ -50,7 +50,7 @@ def submit_job(
                # The docstring surfaces the schema; tools/submit.py validates it.
                spec: Optional[dict] = None, script_body: Optional[str] = None,
                dry_run: bool = False) -> str:
-    """Build and submit a validated sbatch job. Pass spec={nodes,time,constraint:'cpu'|'gpu'|'gpu&hbm40g',qos,account,command,exclude_nodes?:[hostname],gpus?,ntasks_per_node?,cpus_per_task?,gpu_bind?,env_lines?,script_path?,job_name?} to have the script generated with all mandatory flags and known-good GPU env exports, or script_body to validate+submit your own. dry_run=true returns the exact script without submitting — use it to review first."""
+    """Build and submit a validated sbatch job. Pass spec={nodes,time,constraint:'cpu'|'gpu'|'gpu&hbm40g'|'gpu&hbm80g',qos,account,command,exclude_nodes?:[hostname],gpus?,ntasks_per_node?,cpus_per_task?,gpu_bind?,env_lines?,script_path?,job_name?} or script_body. Use 'gpu' for either size, 'gpu&hbm40g' for 40 GB per GPU or 'gpu&hbm80g' for 80 GB per GPU. Review the exact script first with dry_run=true."""
     return _j(_submit(spec=spec, script_body=script_body, dry_run=dry_run))
 
 
@@ -82,14 +82,14 @@ def queue_advise(nodes: int, time_minutes: int, gpus: int = 0,
 @app.tool()
 def queue_wait_stats(constraint: str, qos: str, hours: float, nodes: int = 1,
                      window_days: int = 30) -> str:
-    """Forecast queue wait for a Perlmutter job shape using Iris queue-wait history: returns long-term and previous-day stats plus a plain recommendation. Advice only; failures are structured and should not block submission."""
+    """Forecast queue wait from Iris history. Match the job constraint ('cpu', 'gpu', 'gpu&hbm40g' or 'gpu&hbm80g'). Both memory sizes share the whole GPU queue forecast. Forecast failures should not block submission."""
     return _j(_queue_wait_stats(constraint, qos, hours, nodes=nodes, window_days=window_days))
 
 
 @app.tool()
 def allocate_interactive(account: str, nodes: int = 1, time: str = "04:00:00",
                          constraint: str = "gpu", exclude_nodes: Optional[list[str]] = None) -> str:
-    """Create a persistent salloc --no-shell allocation for cpu, gpu or gpu&hbm40g, optionally excluding individual hostnames. Reuse the returned srun --jobid pattern."""
+    """Create a persistent salloc --no-shell allocation. Use constraint='gpu' (default) for either size, 'gpu&hbm40g' for 40 GB per GPU, 'gpu&hbm80g' for 80 GB per GPU or 'cpu' for CPU only. Optionally exclude individual hostnames. Reuse the returned srun --jobid pattern."""
     return _j(_allocate(account, nodes=nodes, time=time, constraint=constraint,
                         exclude_nodes=exclude_nodes))
 

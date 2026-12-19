@@ -124,7 +124,8 @@ def test_rejects_bad_constraint_and_missing_account():
     assert not allocate.allocate_interactive("")["ok"]
 
 
-def test_memory_constraint_and_exclusions_match_dry_run(monkeypatch):
+@pytest.mark.parametrize("constraint", ["gpu", "gpu&hbm40g", "gpu&hbm80g"])
+def test_memory_constraint_and_exclusions_match_dry_run(monkeypatch, constraint):
     from nersc_mcp.tools.submit import submit_job
 
     calls = []
@@ -134,16 +135,16 @@ def test_memory_constraint_and_exclusions_match_dry_run(monkeypatch):
         return 0, "", "salloc: Granted job allocation 12345"
 
     monkeypatch.setattr(allocate.slurm, "run", fake)
-    shape = dict(account="test", nodes=2, time="00:05:00", constraint="gpu&hbm40g",
+    shape = dict(account="test", nodes=2, time="00:05:00", constraint=constraint,
                  exclude_nodes=["nid000001", "nid000002"])
     preview = submit_job(spec=dict(shape, qos="interactive", command="hostname"), dry_run=True)
     assert preview["ok"] and not preview["data"]["submitted"]
     script = preview["data"]["script"]
-    assert "#SBATCH --constraint=gpu&hbm40g\n" in script
+    assert f"#SBATCH --constraint={constraint}\n" in script
     assert "#SBATCH --exclude=nid000001,nid000002\n" in script
     assert "#SBATCH --gpus=8\n" in script and "-G 8" in script
     assert allocate.allocate_interactive(**shape)["ok"]
-    assert calls == [["salloc", "-A", "test", "-C", "gpu&hbm40g", "-q", "interactive",
+    assert calls == [["salloc", "-A", "test", "-C", constraint, "-q", "interactive",
                       "-t", "00:05:00", "-N", "2", "--no-shell", "--exclude=nid000001,nid000002"]]
 
 

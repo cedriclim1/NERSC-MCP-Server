@@ -95,8 +95,10 @@ IRIS_QOS = {
 }
 
 # --- Node specs (wiki: slurm-jobs; docs.nersc.gov/systems/perlmutter/architecture/)
+# GPU memory constraints (wiki: qos-policy, https://docs.nersc.gov/jobs/policy/)
 GPU_40GB = "gpu&hbm40g"
-NODE_CONSTRAINTS = {"gpu": "gpu", GPU_40GB: "gpu", "cpu": "cpu"}
+GPU_80GB = "gpu&hbm80g"
+NODE_CONSTRAINTS = {"gpu": "gpu", GPU_40GB: "gpu", GPU_80GB: "gpu", "cpu": "cpu"}
 
 NODES = {
     "gpu": {"cores": 64, "gpus": 4, "usable_cpu_mem_gb": 246, "usable_gpu_mem_gb": 150,

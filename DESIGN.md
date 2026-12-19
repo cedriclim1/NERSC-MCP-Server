@@ -172,8 +172,9 @@ criteria (AC) are testable; a tool's ticket is not done until its ACs pass.
    (`SLURM_JOB_ID=<JID> srun --jobid=<JID> ...`) — the agent-shell ergonomics fix
    (friction-points §2). AC: returns the granted JID; the response includes the srun
    pattern verbatim. The allocation and generated batch script accept the same
-   `cpu`, `gpu` and `gpu&hbm40g` constraints and optional list of excluded hostnames.
-   Iris forecasts for the 40 GB constraint use the whole GPU queue.
+   `cpu`, `gpu`, `gpu&hbm40g` and `gpu&hbm80g` constraints and optional list of excluded
+   hostnames. Default to `gpu` for either GPU size. Iris forecasts for both memory
+   constraints use the whole GPU queue.
    If still waiting after three minutes, query the pending job's Slurm start estimate
    once and keep the same `salloc` process until that time plus 15 minutes. Without
    a usable estimate, allow 15 minutes from submission. Reserve the last minute of

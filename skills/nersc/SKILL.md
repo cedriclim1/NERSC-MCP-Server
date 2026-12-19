@@ -31,6 +31,14 @@ NEVER run `du`, `df`, `find`, or other filesystem scans on a login node. Directo
 and quota come from `check_storage`; sizing a large tree is an xfer-queue job, not a
 login-node command.
 
+## GPU memory
+
+Default to `constraint="gpu"` for either size. To select a specific size, use
+`constraint="gpu&hbm40g"` for 40 GB per GPU or `constraint="gpu&hbm80g"` for 80 GB
+per GPU. Use the same value in `queue_wait_stats`, `submit_job` (`spec.constraint`
+for both preview and submission) and `allocate_interactive`. Iris forecasts cover
+the whole GPU queue for both sizes.
+
 ## Interactive work
 
 1. Reuse an active allocation you started within the approved scope. Source the
@@ -43,10 +51,9 @@ login-node command.
    Treat an approved plan covering these settings as confirmation.
 3. Run `check_storage`, `queue_advise` (interactive=true), `queue_wait_stats` and
    `submit_job` (dry_run=true, qos=interactive) once for the requested shape.
-   Review the cost and warnings before allocation. For memory-sensitive GPU runs use
-   `constraint="gpu&hbm40g"`. Pass `exclude_nodes` as a list of individual hostnames
-   in both the dry-run spec and `allocate_interactive`. Iris estimates cover the GPU
-   queue as a whole. Do not submit the batch preview.
+   Review the cost and warnings before allocation. Pass `exclude_nodes` as a list of
+   individual hostnames in both the dry-run spec and `allocate_interactive`. Do not
+   submit the batch preview.
 4. Call `allocate_interactive` once with the approved settings and keep the returned
    ID. On timeout, check `job_status` or `nersc_status` and confirm accounting before
    retrying. Use `job_postmortem` first for failures. Release only your exact job ID
