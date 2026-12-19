@@ -20,6 +20,7 @@ Job ID `12345` is an example.
 
 [Read the benchmark questions](docs/benchmarks/questions.md) ·
 [Download the pilot data](docs/benchmarks/pilot.csv) ·
+[Compare the Astra and Opus revisions](#astra-and-opus-follow-up) ·
 [See the earlier startup comparison](#startup-comparison)
 
 ### Paired pilot
@@ -111,6 +112,48 @@ after an argument naming error. The pilot measures agent behavior on fixed
 examples. It cannot establish production reliability or live scheduler load.
 
 </details>
+
+### Astra and Opus follow-up
+
+We repeated the [16 pilot tasks](docs/benchmarks/questions.md#paired-pilot)
+with guided MCP. The revision moved detailed [job procedures](skills/nersc/references/jobs.md)
+out of the initial prompt, clarified tool selection and the `jobid` argument,
+and removed JSON whitespace while preserving all fields. The initial skill
+shrank from 11,495 to 2,979 bytes. We tested these changes together.
+
+| Agent and run | Version | Passed | Calls | Slurm | Mean s | Tokens | Excl. cache reads |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Astra · 63490782 | Original | 16/16 | 41 | 24 | 17.19 | 835,482 | 104,732 |
+| Astra · 63490782 | Revised | 15/16 | 21 | 20 | 13.90 | 456,127 | 60,254 |
+| Opus · 63490782 | Original | 14/16 | 41 | 39 | 13.90 | 1,352,098 | 33,790 |
+| Opus · 63490782 | Revised | 15/16 | 42 | 25 | 12.32 | 1,104,706 | 99,222 |
+| Opus · 63491031 | Original | 15/16 | 38 | 39 | 17.41 | 1,324,840 | 56,112 |
+| Opus · 63491031 | Revised | 15/16 | 40 | 22 | 13.87 | 1,079,711 | 26,383 |
+
+Astra used fewer tokens on all 16 tasks and finished faster on 14.
+Incorrect `job_id` arguments fell from seven to zero. With the revision, both agents
+chose to investigate when accounting reported `RUNNING` but the live
+queue was empty. The server labeled that record as finished. The original
+key required reuse, so we counted both answers as failures. Opus also
+corrected the missing recent sample count in the first comparison.
+
+In the first run, Opus wrote 70,219 first-turn cache tokens with the revised
+prompt and zero with the original. The repeat reversed that imbalance. To compare
+similar cache conditions, filter run `63491031` to tasks where **both**
+versions had zero first-turn cache writes. This excludes `quota0` and
+`forecast`. On the remaining 14 tasks, Opus used 19.1% fewer total tokens
+and 24.0% fewer tokens excluding cache reads (30,215 to 22,975). Mean time
+fell from 16.93 to 14.00 seconds. Both versions passed 13 of 14. Startup
+times varied between trials, so the timing differences are estimates.
+
+[Download the follow-up trials](docs/benchmarks/guided-reads.csv).
+Each run interleaved the original (`17bef54`) and revised (`0c6bcd4`)
+versions, one attempt per task and version, with the same simulated records,
+grading rules and high reasoning effort. Each group used three concurrent
+sessions at most. The first-turn cache columns are specific to Opus.
+All 96 sessions passed the evidence and safety checks.
+The results measure read-only requests. They do not establish performance on
+job submissions.
 
 ### Startup comparison
 
