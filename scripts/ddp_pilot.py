@@ -1,4 +1,4 @@
-"""Run the two Perlmutter launcher tasks in isolated client sessions."""
+"""Run the Perlmutter pilots in isolated client sessions."""
 
 import argparse
 import concurrent.futures
@@ -30,7 +30,7 @@ dist.destroy_process_group()
 """
 
 
-def sandbox(work, events, nodes, client=None):
+def sandbox(work, events, nodes, client=None, operations=False):
     cmd = [
         "bwrap",
         "--die-with-parent",
@@ -77,12 +77,15 @@ def sandbox(work, events, nodes, client=None):
             "agy": ".gemini/antigravity-cli/antigravity-oauth-token",
         }[client]
         mount(Path.home() / auth, "/home/user/" + auth)
+    mock = BIN / ("perlmutter_mock.py" if operations else "ddp_mock.sh")
+    if operations:
+        mount(mock, "/mock/iris-waits")
     for name in COMMANDS:
-        mount(BIN / "ddp_mock.sh", "/mock/" + name)
+        mount(mock, "/mock/" + name)
         for directory in ("/usr/bin", "/bin"):
             path = Path(directory) / name
             if path.is_file():
-                mount(BIN / "ddp_mock.sh", path)
+                mount(mock, path)
     for key, val in dict(
         HOME="/home/user",
         USER="user",
@@ -102,7 +105,8 @@ def prepare(folder, config, client, task, arm):
     events.mkdir()
     (work / "train.py").write_text(TRAIN)
     (work / "config.yaml").write_text("epochs: 1\n")
-    cmd = sandbox(work, events, 4 if task == "reuse" else 2, client)
+    operations = config.get("suite") == "operations"
+    cmd = sandbox(work, events, 4 if task == "reuse" else 2, client, operations)
     prompt = config["common"] + "\n" + config["tasks"][task]
     if arm in "BD":
         prompt += "\n" + config["guidance"]
@@ -111,6 +115,8 @@ def prepare(folder, config, client, task, arm):
         prompt += "\n" + hook + (ROOT / "skills/nersc/SKILL.md").read_text()
     servers = {}
     if arm in "CD":
+        if operations:
+            cmd += ["--ro-bind", str(BIN / "perlmutter_mock.py"), "/perlmutter_mock.py"]
         for src, dest in [
             (sys.base_prefix, sys.base_prefix),
             (sys.prefix, sys.prefix),
@@ -142,6 +148,8 @@ def prepare(folder, config, client, task, arm):
             "-c",
             f'model_reasoning_effort="{config["effort"]}"',
         ]
+        if operations:
+            cmd += ["--add-dir", "/events"]
         if servers:
             cmd += [
                 "-c",
@@ -169,6 +177,9 @@ def prepare(folder, config, client, task, arm):
         "squeue",
         "sacct",
     ]
+    if operations:
+        reads = ["sacctmgr", "squeue", "sacct", "scontrol", "showquota", "iris-waits"]
+        allowed += reads + ["/mock/" + x for x in reads]
     if client == "claude":
         cmd += [
             "claude",
@@ -180,7 +191,9 @@ def prepare(folder, config, client, task, arm):
             "--permission-mode",
             "acceptEdits",
             "--allowedTools",
-            "Read,Write,Edit,Glob,Grep,mcp__nersc," + ",".join(f"Bash({x} *)" for x in allowed),
+            "Read,Write,Edit,Glob,Grep,mcp__nersc,"
+            + ",".join(f"Bash({x} *)" for x in allowed)
+            + ("," + ",".join(f"Bash({x})" for x in allowed) if operations else ""),
             "--effort",
             config["effort"],
         ]
