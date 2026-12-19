@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 576" width="1080" height="576" role="img" aria-labelledby="title desc">
+  <title id="title">Astra and Opus on the same 16 questions · Job 63494221</title>
+  <desc id="desc">Token totals and median seconds for each model across 16 scored sessions in each condition. Exact values follow in the table.</desc>
+  <rect width="1080" height="576" rx="14" fill="#f7f9fc"/>
+  <g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+    <text x="28" y="42" font-size="29" font-weight="700" fill="#172b45" text-anchor="start">Astra and Opus on the same 16 questions</text>
+    <text x="1052" y="40" font-size="16" font-weight="700" fill="#435b74" text-anchor="end">Job 63494221</text>
+    <text x="28" y="74" font-size="19" font-weight="400" fill="#435b74" text-anchor="start">Original and final revisions interleaved on one CPU node. Bars start at zero within each pair.</text>
+    <text x="28" y="128" font-size="24" font-weight="700" fill="#172b45" text-anchor="start">Astra</text>
+    <text x="523" y="128" font-size="17" font-weight="600" fill="#435b74" text-anchor="end">16 / 16 → 16 / 16 passed</text>
+    <text x="28" y="167" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">Uncached input</text>
+    <text x="523" y="167" font-size="19" font-weight="700" fill="#a14e0b" text-anchor="end">+16.4%</text>
+    <text x="28" y="190" font-size="16" font-weight="500" fill="#435b74" text-anchor="start">Original</text>
+    <rect x="103" y="178" width="296" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="103" y="178" width="254.33" height="12" rx="3" fill="#607895"/>
+    <text x="523" y="190" font-size="17" font-weight="600" fill="#172b45" text-anchor="end">48,829</text>
+    <text x="28" y="212" font-size="16" font-weight="500" fill="#435b74" text-anchor="start">Final</text>
+    <rect x="103" y="200" width="296" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="103" y="200" width="296" height="12" rx="3" fill="#00766b"/>
+    <text x="523" y="212" font-size="17" font-weight="600" fill="#172b45" text-anchor="end">56,829</text>
+    <text x="28" y="251" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">Total tokens</text>
+    <text x="523" y="251" font-size="19" font-weight="700" fill="#00766b" text-anchor="end">−2.7%</text>
+    <text x="28" y="274" font-size="16" font-weight="500" fill="#435b74" text-anchor="start">Original</text>
+    <rect x="103" y="262" width="296" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="103" y="262" width="296" height="12" rx="3" fill="#607895"/>
+    <text x="523" y="274" font-size="17" font-weight="600" fill="#172b45" text-anchor="end">380,527</text>
+    <text x="28" y="296" font-size="16" font-weight="500" fill="#435b74" text-anchor="start">Final</text>
+    <rect x="103" y="284" width="296" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="103" y="284" width="288.13" height="12" rx="3" fill="#00766b"/>
+    <text x="523" y="296" font-size="17" font-weight="600" fill="#172b45" text-anchor="end">370,408</text>
+    <text x="28" y="335" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">Time to catalog</text>
+    <text x="523" y="335" font-size="19" font-weight="700" fill="#00766b" text-anchor="end">−1.0%</text>
+    <text x="28" y="358" font-size="16" font-weight="500" fill="#435b74" text-anchor="start">Original</text>
+    <rect x="103" y="346" width="296" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="103" y="346" width="296" height="12" rx="3" fill="#607895"/>
+    <text x="523" y="358" font-size="17" font-weight="600" fill="#172b45" text-anchor="end">3.37 s</text>
+    <text x="28" y="380" font-size="16" font-weight="500" fill="#435b74" text-anchor="start">Final</text>
+    <rect x="103" y="368" width="296" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="103" y="368" width="292.95" height="12" rx="3" fill="#00766b"/>
+    <text x="523" y="380" font-size="17" font-weight="600" fill="#172b45" text-anchor="end">3.33 s</text>
+    <text x="28" y="419" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">Full session</text>
+    <text x="523" y="419" font-size="19" font-weight="700" fill="#00766b" text-anchor="end">−5.7%</text>
+    <text x="28" y="442" font-size="16" font-weight="500" fill="#435b74" text-anchor="start">Original</text>
+    <rect x="103" y="430" width="296" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="103" y="430" width="296" height="12" rx="3" fill="#607895"/>
+    <text x="523" y="442" font-size="17" font-weight="600" fill="#172b45" text-anchor="end">12.47 s</text>
+    <text x="28" y="464" font-size="16" font-weight="500" fill="#435b74" text-anchor="start">Final</text>
+    <rect x="103" y="452" width="296" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="103" y="452" width="279.03" height="12" rx="3" fill="#00766b"/>
+    <text x="523" y="464" font-size="17" font-weight="600" fill="#172b45" text-anchor="end">11.76 s</text>
+    <text x="554" y="128" font-size="24" font-weight="700" fill="#172b45" text-anchor="start">Opus</text>
+    <text x="1049" y="128" font-size="17" font-weight="600" fill="#435b74" text-anchor="end">16 / 16 → 16 / 16 passed</text>
+    <text x="554" y="167" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">Uncached input</text>
+    <text x="1049" y="167" font-size="19" font-weight="700" fill="#a14e0b" text-anchor="end">+20.3%</text>
+    <text x="554" y="190" font-size="16" font-weight="500" fill="#435b74" text-anchor="start">Original</text>
+    <rect x="629" y="178" width="296" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="629" y="178" width="246.09" height="12" rx="3" fill="#607895"/>
+    <text x="1049" y="190" font-size="17" font-weight="600" fill="#172b45" text-anchor="end">83,652</text>
+    <text x="554" y="212" font-size="16" font-weight="500" fill="#435b74" text-anchor="start">Final</text>
+    <rect x="629" y="200" width="296" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="629" y="200" width="296" height="12" rx="3" fill="#00766b"/>
+    <text x="1049" y="212" font-size="17" font-weight="600" fill="#172b45" text-anchor="end">100,618</text>
+    <text x="554" y="251" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">Total tokens</text>
+    <text x="1049" y="251" font-size="19" font-weight="700" fill="#00766b" text-anchor="end">−5.6%</text>
+    <text x="554" y="274" font-size="16" font-weight="500" fill="#435b74" text-anchor="start">Original</text>
+    <rect x="629" y="262" width="296" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="629" y="262" width="296" height="12" rx="3" fill="#607895"/>
+    <text x="1049" y="274" font-size="17" font-weight="600" fill="#172b45" text-anchor="end">717,370</text>
+    <text x="554" y="296" font-size="16" font-weight="500" fill="#435b74" text-anchor="start">Final</text>
+    <rect x="629" y="284" width="296" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="629" y="284" width="279.39" height="12" rx="3" fill="#00766b"/>
+    <text x="1049" y="296" font-size="17" font-weight="600" fill="#172b45" text-anchor="end">677,125</text>
+    <text x="554" y="335" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">Time to catalog</text>
+    <text x="1049" y="335" font-size="19" font-weight="700" fill="#a14e0b" text-anchor="end">+4.8%</text>
+    <text x="554" y="358" font-size="16" font-weight="500" fill="#435b74" text-anchor="start">Original</text>
+    <rect x="629" y="346" width="296" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="629" y="346" width="282.57" height="12" rx="3" fill="#607895"/>
+    <text x="1049" y="358" font-size="17" font-weight="600" fill="#172b45" text-anchor="end">3.21 s</text>
+    <text x="554" y="380" font-size="16" font-weight="500" fill="#435b74" text-anchor="start">Final</text>
+    <rect x="629" y="368" width="296" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="629" y="368" width="296" height="12" rx="3" fill="#00766b"/>
+    <text x="1049" y="380" font-size="17" font-weight="600" fill="#172b45" text-anchor="end">3.36 s</text>
+    <text x="554" y="419" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">Full session</text>
+    <text x="1049" y="419" font-size="19" font-weight="700" fill="#a14e0b" text-anchor="end">+4.2%</text>
+    <text x="554" y="442" font-size="16" font-weight="500" fill="#435b74" text-anchor="start">Original</text>
+    <rect x="629" y="430" width="296" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="629" y="430" width="284.03" height="12" rx="3" fill="#607895"/>
+    <text x="1049" y="442" font-size="17" font-weight="600" fill="#172b45" text-anchor="end">7.72 s</text>
+    <text x="554" y="464" font-size="16" font-weight="500" fill="#435b74" text-anchor="start">Final</text>
+    <rect x="629" y="452" width="296" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="629" y="452" width="296" height="12" rx="3" fill="#00766b"/>
+    <text x="1049" y="464" font-size="17" font-weight="600" fill="#172b45" text-anchor="end">8.04 s</text>
+    <rect x="28" y="92" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <rect x="28" y="500" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="530" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Uncached input includes cache writes. Total tokens count all input and output, including cached input once.</text>
+    <text x="28" y="555" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Times are medians from client launch. The extra exact replay is excluded from all four comparisons.</text>
+  </g>
+</svg>

@@ -1,310 +1,82 @@
 # NERSC MCP for Perlmutter
 
-NERSC MCP v0.4.0 gives Claude Code, Codex, and Antigravity 11 tools to plan,
-submit and diagnose Slurm jobs and check storage on Perlmutter. Each plugin
-bundles the same MCP server, guided skill and session hook.
+Use Claude Code, Codex or Antigravity to check quotas, diagnose Slurm jobs,
+estimate queue waits and preview submissions. Each plugin bundles the same
+[11 tools](docs/guide.md#tools), NERSC skill and session hook.
 
-## Run an interactive job
+![Compared with shell alone, guided MCP reduced simulated Slurm commands from 111 to 34, 158 to 102 and 131 to 64. Both setups passed 30/30 in the first pilot. Pass counts rose from 44 to 46 and 59 to 63 in the next two.](docs/benchmarks/with-and-without-mcp.svg)
 
-![Interactive workflow with and without NERSC MCP. The agent checks resources, previews the request, obtains an approved allocation, runs analysis.py on the compute node with srun and releases the same job when finished.](docs/benchmarks/interactive-workflow.svg)
+In the [latest pilot](docs/benchmarks/README.md#with-and-without-mcp),
+**MCP alone** passed **64/64** tasks with **77** simulated Slurm commands.
+Shell alone passed **59/64** with **131** commands.
 
-For a [new interactive allocation](#interactive-routing), the agent checks
-the account, quotas and queue, then previews the request without reserving
-nodes. With your approval, it follows the preview advice and requests the
-allocation. Once Slurm grants it, `allocate_interactive` returns a job ID
-and an `srun` template. The agent runs the script through the shell, reuses
-the ID for retries and calls `cancel_job` when the work is complete.
-Job ID `12345` is an example.
+## Install
 
-## Perlmutter benchmarks
+Run the command for your client in a Perlmutter login shell. The first
+launch builds a private Python environment.
 
-In a 90-trial Perlmutter simulation, agents issued **69% fewer Slurm commands**
-with on-demand MCP. All 90 answers passed.
-
-When a job fails, `job_postmortem` can return the failing step, exit code
-and likely cause in one call. On the out-of-memory task, Neon identified
-the same failing step with **one simulated Slurm command instead of six**.
-
-Across ten tasks per agent, on-demand MCP cut simulated Slurm command
-attempts from **111 to 34** and top-level agent tool calls from **103 to 81**.
-One agent call can issue several commands. All three agents made fewer
-Slurm requests, including unsuccessful attempts.
-
-![Simulated Slurm commands without MCP, on demand and prestarted. Neon used 59, 16 and 14. Opus used 24, 9 and 9. Astra used 28, 9 and 9.](docs/benchmarks/commands.svg)
-
-**Startup matters.** With startup included, Neon took 36% less time on
-average, while Opus and Astra took longer. When the server was ready before
-the client launched, MCP was faster in **25 of 30** matched comparisons,
-up from **15 of 30** on demand. Prestarting moves server setup outside the
-timed request. The client still connects and discovers tools.
-
-![Mean seconds without MCP, on demand and prestarted. Neon took 53.73, 34.12 and 30.98. Opus took 12.55, 13.13 and 8.15. Astra took 14.33, 19.16 and 12.18.](docs/benchmarks/time.svg)
-
-**Token use varied by agent.** Across ten tasks, on-demand MCP reduced total
-tokens by **27.7% for Neon** and **24.6% for Opus**. Astra used **11.5% more**
-in this run, before the Codex guidance update described below. Excluding
-cache reads, Astra used 8.3% fewer tokens.
-
-![Total tokens without MCP, on demand and prestarted. Neon used 747,825, 540,898 and 499,109. Opus used 867,147, 653,934 and 652,448. Astra used 321,077, 358,113 and 343,692.](docs/benchmarks/tokens.svg)
-
-The bars count input and output, including cached input. The last column
-subtracts cache reads. Compare each agent with its own baseline because
-clients account for tokens differently. Token counts alone cannot predict cost.
-
-<details>
-<summary>Trial design, tool counts and the Astra follow-up</summary>
-
-Run `63473987` used fresh sessions for each combination of three clients,
-ten [read-only tasks](scripts/perlmutter.json) and three startup conditions.
-Each combination ran once in randomized order. All 90 trials passed the
-answer, evidence and safety checks. Both MCP conditions included tool
-selection guidance. Native tools could read the same simulated records.
-These results measure agent behavior on fixed examples. They cannot
-establish live scheduler load or predict speedups for individual requests.
-
-| Agent tool calls across ten tasks | No MCP | On demand | Prestarted |
-|---|---:|---:|---:|
-| Neon | 50 | 39 | 36 |
-| Opus | 34 | 22 | 22 |
-| Astra | 19 | 20 | 20 |
-
-Agent tool calls include discovery and retries. The simulation did not
-support `sstat`, so scheduler counts exclude it.
-
-Five native Opus sessions encountered recoverable permission denials.
-On the five remaining tasks, Opus made ten calls in each condition and
-used 9.9% more total tokens with on-demand MCP than without MCP.
-
-In a separate Astra run (`63474640`), each task ran three times per condition.
-An initial one-call instruction led to two timeouts and one incorrect answer
-across 60 trials. Revised guidance encourages batching and explicitly permits
-retries. All 60 revised trials passed, including 30 with experimental compact
-responses. With standard responses, Astra used **42 calls and 866,657 tokens**
-versus **52 calls and 904,261 tokens** without MCP. Totals include all input
-(including cache reads) and output. Token use fell in 11 of 30 pairs. Median time rose from
-10.73 to 16.92 seconds with startup included. The controls ran in the earlier
-pass. Compact responses remain confined to the benchmark.
-
-[Trial data](docs/benchmarks/perlmutter.csv) ·
-[Runner](scripts/ddp_pilot.py) · [Scoring rules](scripts/perlmutter_score.py)
-
-</details>
-
-## Install from GitHub
-
-In a **Perlmutter login shell**, choose one setup per client. You need your
-own NERSC account, Git, and access to Python package downloads. The first
-launch builds a private environment. The examples use Codex CLI 0.179.0,
-Claude Code 2.1.347, and Antigravity CLI 1.6.1.
-
-### Codex
+**Codex**
 
 ```bash
-codex plugin marketplace add cedriclim1/nersc-claude-plugin
+codex plugin marketplace add cedriclim1/NERSC-MCP-Server
 codex plugin add nersc@nersc
 ```
 
-If you used the old staged marketplace, first remove its registration with
-`codex plugin remove nersc@nersc-local` and
-`codex plugin marketplace remove nersc-local`. Keep your previous snapshot
-until the new installation works.
-
-### Claude Code
+**Claude Code**
 
 ```bash
-claude plugin install nersc --marketplace cedriclim1/nersc-claude-plugin
+claude plugin install nersc --marketplace cedriclim1/NERSC-MCP-Server
 ```
 
-The interpreter and data directory options are optional. If your CLI lacks
-`--marketplace`, use these commands inside Claude Code.
-
-```text
-/plugin marketplace add cedriclim1/nersc-claude-plugin
-/plugin install nersc@nersc-claude-plugin
-```
-
-### Antigravity
+**Antigravity**
 
 ```bash
 agy plugin install https://github.com/cedriclim1/NERSC-MCP-Server
 ```
 
-Antigravity discovers the plugin manifest at `.antigravity-plugin/plugin.json`,
-the MCP server in `mcp_config.json`, the `SessionStart` hook in `hooks.json`,
-and the shared `/nersc` skill under `skills/nersc/`.
+Start a new session and ask **“Use NERSC to show my queue.”** This checks
+the connection without requesting resources. Review the session hook before
+granting hook trust. The tools and skill work without it.
 
-### Verify the installation
+[Verify or update](docs/guide.md#verify-the-installation) ·
+[Standalone server](docs/guide.md#standalone-mcp-server) ·
+[Troubleshooting](docs/guide.md#runtime-and-troubleshooting)
 
-Start a new session in a project you trust. Ask “Use NERSC to show my queue.”
-This reads scheduler state without allocating nodes. To check registration,
-run `codex mcp get nersc`, open `/mcp` in Claude Code, or run
-`agy plugin list` and `agy mcp list` (or open `/mcp`) in Antigravity. Review
-the bundled session hook before granting hook trust. The tools and skill work
-without it.
+## Run a job
 
-The server runs with your NERSC permissions. Submissions can consume your
-allocation. Review the account, resources, paths and script in a dry run
-before approving a job. Use absolute paths. The MCP working directory can be
-the plugin cache, so specify `#SBATCH --chdir` for scripts that rely on
-a particular working directory.
+Ask for a [queue recommendation](docs/guide.md#choosing-a-queue) and a dry
+run. Check the account, resources, script and cost before approving. Jobs
+run with your NERSC permissions and can consume your allocation.
 
-### Update or uninstall
-
-For Codex, refresh the Git source with `codex plugin marketplace upgrade nersc`.
-For Claude Code, use `claude plugin marketplace update nersc-claude-plugin`
-followed by `claude plugin update nersc@nersc-claude-plugin`. For Antigravity,
-reinstall from GitHub with
-`agy plugin install https://github.com/cedriclim1/NERSC-MCP-Server`. Start a
-fresh session after an update.
-
-To uninstall, run `codex plugin remove nersc@nersc` and
-`codex plugin marketplace remove nersc`,
-`claude plugin uninstall nersc@nersc-claude-plugin` and
-`claude plugin marketplace remove nersc-claude-plugin`, or
-`agy plugin uninstall nersc`. These registrations
-are separate from user data in `~/.nersc-mcp/`.
-
-## Standalone MCP server
-
-For tools alone, register the bootstrap from the repository root in your
-preferred client. This setup omits the bundled skill and hook.
-
-```bash
-module load python
-codex mcp add nersc --env NERSC_MCP_PYTHON="$(command -v python3)" -- "$PWD/bin/plugin-bootstrap.sh"
-```
-
-For Claude Code, use the following command instead.
-
-```bash
-module load python
-claude mcp add nersc -- "$PWD/bin/plugin-bootstrap.sh"
-```
-
-For Antigravity, register the bootstrap with `agy mcp add` and set
-`"timeoutSeconds": 480` on the `nersc` entry in
-`~/.gemini/config/mcp_config.json` so `allocate_interactive` can wait out
-Slurm's six-minute interactive timeout.
-
-```bash
-module load python
-agy mcp add -e NERSC_MCP_PYTHON="$(command -v python3)" nersc "$PWD/bin/plugin-bootstrap.sh"
-```
-
-## Runtime and troubleshooting
-
-- The bootstrap uses `NERSC_MCP_PYTHON` or the configured Claude interpreter
-  when set. Otherwise it tries `python3` and versioned interpreters on `PATH`
-  for Python 3.10 or newer with `venv` and `ensurepip`. If detection fails,
-  run `module load python` before starting your client. Explicit invalid
-  settings produce an error.
-- All clients launch the installed bootstrap. The launcher checks
-  `PLUGIN_ROOT` and `CLAUDE_PLUGIN_ROOT`. Codex also resolves the working
-  directory from the installed package, and Antigravity expands `${PLUGIN_ROOT}`
-  in `mcp_config.json`. If tools are missing, check for an older local
-  marketplace or a duplicate standalone registration.
-- The bootstrap checks `NERSC_MCP_DATA`, `PLUGIN_DATA`, `CLAUDE_PLUGIN_DATA`,
-  the configured Claude data directory and then `~/.local/share/nersc-mcp`.
-  Use a dedicated private directory. The installer can replace its `venv/`.
-- If the first launch times out, check quota, write permissions and package
-  download access. For Claude Code, allow more time with `MCP_TIMEOUT=120000 claude`.
-  For a standalone checkout, run `bin/plugin-bootstrap.sh --refresh --prepare`
-  with the same environment.
-- Keep `~/.nersc-mcp/state.json` private. It can contain script paths,
-  account choices and submission history. Redact these from bug reports.
-
-## What you can say
-
-| prompt | what happens |
+| Your goal | Suggested workflow |
 |---|---|
-| "Submit my train.py as a job" | The skill reads the script first, asks only walltime/nodes when needed, always confirms your account, nudges untested code to a debug timing run, and shows a full pre-submit summary with cost and queue-wait forecast before anything is submitted. |
-| "Why did job 55391394 die?" | `job_postmortem` runs first and classifies the failure before guessing from symptoms. |
-| "How long will a 4-node GPU job wait right now?" | `queue_wait_stats` queries Iris history for the requested shape and contrasts recent vs. long-window waits. |
-| "Give me an interactive GPU node for 2 hours" | After approval and a live preview, `allocate_interactive` returns a persistent job ID to reuse with `srun --jobid`. |
-| "Where should this checkpoint directory live?" | `check_storage` explains scratch, CFS, common, and HOME placement with quota and parallel-I/O warnings. |
+| Try a change and adjust it | Reuse an owned [interactive allocation](docs/guide.md#interactive-routing) and release it when done. |
+| Validate a script unattended | Run a short debug job. |
+| Run a production workload | Use the measured runtime to preview a regular job and approve it separately. |
 
-## Guardrails
+## Perlmutter benchmarks
 
-- Untested or changed scripts get a debug-first nudge; if you decline, the readiness review calls out fatal, likely-waste, and cosmetic findings, and fatal findings require an explicit `submit anyway`.
-- Accounts are never auto-applied; the remembered or detected account is always confirmed.
-- Job history is remembered per script, so unchanged successful scripts can skip the submit interview.
-- CFS job I/O warnings are surfaced: parallel output belongs on `$SCRATCH`, not CFS or `$HOME`, and CFS flock hazards are called out.
-- Aged pending jobs are protected; `cancel_job` refuses to throw away queue-age priority unless you force it.
+Codex loads the full NERSC skill at session start. Claude Code loads short
+lookup guidance. Both require the [job procedures](skills/nersc/references/jobs.md)
+before job operations. These defaults apply when the session hook is enabled.
 
-## Tools
+![On the privacy question, MCP alone added 521 tokens for Astra, 1,608 for Opus and 427 for Neon. With guidance the increases were 1,231, 1,816 and 3,225 respectively. Neon used the earlier skill.](docs/benchmarks/guidance-context.svg)
 
-Use `constraint="gpu"` for either memory size, `"gpu&hbm40g"` for 40 GB per GPU
-or `"gpu&hbm80g"` for 80 GB per GPU. Pass the same value to `allocate_interactive`,
-`queue_wait_stats` and `submit_job` (inside `spec`). Both sizes share the GPU queue forecast.
+![With guidance, Astra passed 32/32, Opus 31/32 and Neon 15/16. The earlier Neon run recorded calls and passes without reply-token counts.](docs/benchmarks/guidance-replies.svg)
 
-| tool | what it encodes |
-|---|---|
-| `nersc_status` | Personal queue and recent completions by default. Optional compact GPU diagnostics after scheduling trouble. |
-| `submit_job` | Validated SLURM submission with required account/time/constraint/QOS, GPU requests, env exports, dry-run, and storage/history warnings. |
-| `job_status` | `squeue` + `sacct` state, reason, start estimate, elapsed time, and plain-English explanation. |
-| `job_postmortem` | Failure classification: OOM, time limit, node fail, cancelled, quota, script error, or unknown, with fix hints. |
-| `cancel_job` | Confirm-gated `scancel` with an aged-pending-job guard. |
-| `queue_advise` | QOS, optional whole-task walltime sizing, node-hour cost and policy warnings. |
-| `allocate_interactive` | One `salloc --no-shell` with the native pending timeout and a reusable `SLURM_JOB_ID=<JID> srun --jobid=<JID>` pattern. |
-| `check_storage` | Quotas and placement advice for `$SCRATCH`, CFS, `/global/common`, and `$HOME`, including CFS/flock warnings. |
-| `queue_wait_stats` | Iris queue-wait history for a requested constraint, QOS, hours, and node count. |
-| `get_job_context` | Accounts, remembered defaults/profile, per-script history, current hash flags, and CUDA module versions. |
-| `save_job_profile` | Persists a confirmed per-script submit profile and optional default account in `~/.nersc-mcp/state.json`. |
+Astra and Opus ran twice. We clarified the short guidance after Opus missed
+one charge estimate. Neon (Antigravity) ran once in an [earlier pilot](docs/benchmarks/history.md#paired-pilot)
+with different guidance and scoring.
 
-## Interactive routing
-
-Reuse an owned allocation through analysis and retries. For example, use
-`srun --jobid=<JID> -N 1 -n 1 -G 1` for single-GPU scoring inside a four-node job.
-Release immediately when the overall goal is complete or the user asks to release.
-When the user is deciding what to analyze next or needs to approve a step, hold
-any interactive CPU or GPU allocation for up to 15 minutes within its walltime.
-Announce the job ID and deadline, resume on direction, or release the still-idle
-job at the deadline. The agent manages this wait. The MCP server has no background
-timer, so a disconnected agent can leave the allocation running until walltime.
-
-For new work, `queue_advise(nodes=4, gpus=16, time_minutes=85, task="workflow")`
-adds 25% to the estimated total and rounds up to two hours (8 node-hours).
-`iterative` with zero minutes recommends four hours for uncertain work.
-`standalone` allows 15 or 30 minutes for light one-node tasks. `distributed_test`
-prefers debug when feasible, otherwise multi-node interactive. Omit `task` to
-keep explicit walltime and QOS selection via `interactive`.
-
-Pass the approved shape to `submit_job(spec=..., dry_run=true)` with interactive
-QOS. The server uses [Slurm's test-only estimate](https://slurm.schedmd.com/srun.html#OPT_test-only).
-If the start is beyond the [six-minute window](https://docs.nersc.gov/jobs/interactive/),
-`wait` tells the agent to defer allocation and refresh the preview at
-`estimated_start` (UTC). Otherwise `allocate_now` advises one request.
-`try_once` warns that the estimate is unavailable. Verify the shape before
-proceeding. No request is queued by the preview. Check accounting after a timeout.
-
-## GPU queue diagnostics
-
-Use `nersc_status(diagnostics=true)` only after a GPU scheduling failure or a
-live interactive GPU estimate over six minutes, when the cause is still unclear.
-Ordinary status, batch waits and Iris forecasts never trigger a refresh.
-
-The first diagnostic call collects partition counts, dedicated interactive
-demand by node count, pending reasons and reservation windows. The private
-`~/.nersc-mcp/gpu-diagnostics-v1.json` cache is shared across sessions. Each
-hour permits at most one filtered queue read, one node summary and one
-reservation read. Failures count. There is no automatic refresh or bypass.
-The response omits individual jobs, accounts, node lists and raw output.
-
-Interactive GPU previews read the local calendar for active and upcoming windows
-within four hours, even after the hourly counts expire. They show the largest
-active and upcoming GPU reservations and unscoped maintenance separately.
-For maintenance with no partition specified, the summary uses a 1,000-node
-cutoff to exclude small standing reservations that may cover unrelated nodes.
-Use the observation time to judge freshness. Overlapping partitions and
-reservations cannot be added together or used to guarantee a start.
+[Results and failure review](docs/benchmarks/README.md) ·
+[Questions](docs/benchmarks/questions.md#paired-pilot) ·
+[Earlier pilots](docs/benchmarks/history.md)
 
 ## Development
 
-Read [AGENTS.md](AGENTS.md) and [DESIGN.md](DESIGN.md) before changing a
-tool. The [schema fixture](tests/fixtures/tool_schemas.json) covers the public
-API. From a clean checkout on a development machine or allocated compute
-node, use an isolated Python environment for the mocked unit suite.
-Never run pytest on a Perlmutter login node.
+Read [AGENTS.md](AGENTS.md), [DESIGN.md](DESIGN.md) and the
+[development checks](docs/guide.md#development). Run tests in a private
+environment on a development machine or compute node.
 
 ```bash
 python3 -m venv .venv
@@ -312,17 +84,18 @@ python3 -m venv .venv
 .venv/bin/python -m pytest -q
 ```
 
-For plugin changes, check the manifests with `claude plugin validate .` and
-`agy plugin validate .` (multi-tool warnings on `.mcp.json`, `AGENTS.md`, and
-`hooks/hooks.json` are expected in Antigravity), and verify discovery with
-`codex plugin list --marketplace nersc`, `codex mcp list`, `agy plugin list`,
-and `agy mcp list` in the relevant clients. On Perlmutter, run the read-only
-smoke check from the checkout with the development environment.
+<details>
+<summary>Plugin registration and removal</summary>
 
-```bash
-.venv/bin/python tests/integration/mcp_smoke.py .venv/bin/nersc-mcp
-```
+- Codex uses `PLUGIN_ROOT` and `PLUGIN_DATA`. Remove it with
+  `codex plugin remove nersc@nersc`. Registration is separate from user data
+  in `~/.nersc-mcp/`.
+- Claude Code uses the [shared launcher](bin/plugin-bootstrap.sh).
+  See [update or uninstall](docs/guide.md#update-or-uninstall).
+- Antigravity reads `.antigravity-plugin/plugin.json`. Validate a checkout
+  with `agy plugin validate .` and uninstall with `agy plugin uninstall nersc`.
+- For a standalone checkout, use the [registration commands](docs/guide.md#standalone-mcp-server)
+  for `codex mcp add`, `claude mcp add` or `agy mcp add`. Set Antigravity’s
+  `timeoutSeconds` to 480. Keep one registration per client.
 
-The smoke check exercises all 11 tool registrations, storage, job status,
-queue advice and a dry run. It requires access to Perlmutter services.
-Actual job submission requires separate approval.
+</details>

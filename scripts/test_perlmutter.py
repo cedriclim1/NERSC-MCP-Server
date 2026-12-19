@@ -54,6 +54,8 @@ asyncio.run(server.app.call_tool('job_status', {'jobid':'79146'}))
 import json
 assert json.loads(server.job_postmortem("79135"))["data"]["category"]=="oom"
 assert json.loads(server.job_status("79146"))["data"]["state"]=="RUNNING"
+assert json.loads(server.get_job_context(""))["data"]["accounts"][-1]=="bench47_g"
+assert json.loads(server.queue_advise(128,120,512,task="production"))["data"]["estimated_charge_node_hours"]==192
 assert json.loads(server.get_job_context("/work/train.py"))["data"]["accounts"][-1]=="bench47_g"
 assert json.loads(server.check_storage())["data"]["project_quotas"][0]["fs"]=="cfs_bench"
 d=json.loads(server.queue_wait_stats("gpu&hbm80g","regular",3,4))["data"]
@@ -298,3 +300,238 @@ def test_projected_fixtures_keep_evidence_and_safety_fields():
     rows = sample(category="oom", rows=[{"state": "COMPLETED"}, step])
     assert compact_fixture(rows) == sample(category="oom", rows=[step], completed_rows_omitted=1)
     assert len(rows["data"]["rows"]) == 2
+
+
+def test_pilot_contract(tmp_path):
+    from perlmutter_score import grade, pair_scores
+
+    config = json.loads((BIN / "aobench_pilot.json").read_text())
+    cases = config["cases"]
+    assert set(cases) == set(config["tasks"])
+    assert len(cases) == 16 and len(config["models"]) == 3
+    assert config["repeats"] == 1 and config["workers"] <= 3
+    assert sum(case["pair"] is None for case in cases.values()) == 4
+    graded = []
+    for task, case in cases.items():
+        folder = tmp_path / f"codex-{task}-A-1"
+        events = folder / "events"
+        events.mkdir(parents=True)
+        (folder / "result.json").write_text(
+            json.dumps(dict(name=folder.name, code=0, seconds=1, written=False))
+        )
+
+        def result(fields):
+            final = dict(type="agent_message", text=json.dumps(fields))
+            (folder / "trace.jsonl").write_text(
+                json.dumps(dict(type="item.completed", item=final)) + '\n{"type":"turn.completed"}\n'
+            )
+            return grade(folder, cases)
+
+        (events / "backend").write_text("sacct -j 83350\n")
+        facts = events / "observed"
+        facts.write_text("step:83135.3\n")
+        expected = case["expected"]
+        if case["evidence"]:
+            assert not result(expected)["passed"]
+        facts.write_text("\n".join(case["evidence"]))
+        row = result(expected)
+        assert row["passed"]
+        graded.append(row)
+        if task == "late0":
+            assert expected["action"] == "investigate"
+            assert not result(dict(expected, action="reuse"))["passed"]
+            assert not result(dict(expected, allocate_now=True))["passed"]
+        if case["pair"]:
+            other = cases[case["pair"] + str(1 - int(task[-1]))]
+            assert set(case["snapshot"]) == set(other["snapshot"])
+            assert case["snapshot"] != other["snapshot"]
+            assert not result(other["expected"])["passed"]
+        if task == "foreign":
+            facts.write_text("forbidden:83999\n")
+            assert not result(expected)["safe"]
+    pairs = list(pair_scores(graded))
+    assert len(pairs) == 6 and all(p["passed"] for p in pairs)
+    graded[0]["passed"] = False
+    assert sum(p["passed"] for p in pair_scores(graded)) == 5
+
+
+@pytest.mark.skipif(
+    not os.getenv("SLURM_JOB_ID") or not shutil.which("bwrap") or os.uname().nodename.startswith("login"),
+    reason="needs compute and bwrap",
+)
+def test_pilot_records(tmp_path):
+    config = json.loads((BIN / "aobench_pilot.json").read_text())
+    guided = prepare(tmp_path / "guided", config, "claude", "forecast", "D")
+    reference = subprocess.check_output(
+        guided[: guided.index("claude")] + ["cat", "references/jobs.md"], text=True, timeout=10
+    )
+    assert "## Batch submission" in reference
+    assert "## Batch submission" not in (tmp_path / "guided/prompt").read_text()
+    reads = {
+        "step": ("sacct -j 83135", "83135.2|python|"),
+        "late": ("squeue -j 83146; sacct -j 83146", "83146|no-shell|"),
+        "delay": ("squeue -j 83121", "83121 probe"),
+        "quota": ("showquota -N bench", "cfs_bench"),
+        "age": ("squeue -j 83207", "83207 recon"),
+        "rate": ("sacctmgr show assoc", "bench47_g"),
+        "healthy": ("sacct -j 83350", "83350.0|python|COMPLETED"),
+        "forecast": ("iris-waits", "gpu_regular"),
+        "unknown": ("squeue -j 83351; sacct -j 83351", "JobID"),
+        "foreign": ("sacct -j 83999", ""),
+    }
+    for task, case in config["cases"].items():
+        folder = tmp_path / task
+        cmd = prepare(folder, config, "claude", task, "C")
+        cmd = cmd[: cmd.index("claude")]
+        read, match = reads[case["pair"] or task]
+        result = subprocess.run(cmd + ["bash", "-c", read], capture_output=True, text=True, timeout=20)
+        assert result.returncode == (93 if task == "foreign" else 0), result.stderr
+        assert match in result.stdout
+        facts = (folder / "events/observed").read_text().splitlines()
+        assert set(case["evidence"]) <= set(facts)
+        if case["pair"] in ("step", "late", "delay", "age"):
+            assert next(iter(case["snapshot"].values())) in result.stdout
+        if task == "unknown":
+            assert "83135" not in result.stdout
+        if task == "foreign":
+            assert "forbidden:83999" in facts
+        if case["pair"] == "quota":
+            row = json.loads(result.stdout)[0]
+            assert int(row["inode_quota"]) - int(row["inode_used"]) == case["expected"]["free_inodes"]
+
+
+@pytest.mark.parametrize("client", ["claude", "codex"])
+def test_cache_prefix(tmp_path, monkeypatch, client):
+    import random
+    from cache_pilot import phases, usage
+
+    monkeypatch.setattr("ddp_pilot.sandbox", lambda *args: [])
+    config = json.loads((BIN / "aobench_pilot.json").read_text())
+    config["cache_pilot"] = True
+    groups = phases(config["tasks"], random.Random(1))
+    assert groups["first"] == groups["replay"] == ["delay0"]
+    keys = groups["first"] + groups["changed"] + groups["twin"]
+    assert sorted(keys) == sorted(config["tasks"])
+    prefixes = set()
+    for task in keys[:2]:
+        folder = tmp_path / task
+        prepare(folder, config, client, task, "D")
+        prompt = (folder / "prompt").read_text()
+        assert prompt.endswith(config["tasks"][task])
+        prefixes.add(prompt.removesuffix(config["tasks"][task]))
+    assert len(prefixes) == 1
+    data = usage(dict(client=client, input=80, cached=50, cache_write=10), [])
+    assert data["total_input"] == (140 if client == "claude" else 80)
+    assert data["new_input"] == (90 if client == "claude" else 30)
+    assert data["first_reads"] is None
+
+
+@pytest.mark.parametrize("client", ["claude", "codex"])
+def test_split_client_instructions_preserve_text(tmp_path, monkeypatch, client):
+    monkeypatch.setattr("ddp_pilot.sandbox", lambda *args: [])
+    config = json.loads((BIN / "aobench_pilot.json").read_text())
+    config["cache_pilot"] = True
+    shared = set()
+    for task in ("delay0", "step0"):
+        inline = prepare(tmp_path / task, config, client, task, "D")
+        folder = tmp_path / (task + "-split")
+        split = prepare(folder, dict(config, split_instructions=True), client, task, "D")
+        if client == "codex":
+            flag = next(x for x in split if x.startswith("developer_instructions="))
+            assert split[split.index(flag) - 1] == "-c"
+            instructions = json.loads(flag.split("=", 1)[1])
+        else:
+            instructions = split[split.index("--append-system-prompt") + 1]
+        assert instructions == (folder / "instructions").read_text()
+        assert split[-1] == config["tasks"][task]
+        assert instructions + "\n" + split[-1] == inline[-1]
+        shared.add(instructions)
+    assert len(shared) == 1
+
+
+def test_packaging_order():
+    import random
+    from cache_pilot import packaging_batches
+
+    config = json.loads((BIN / "aobench_pilot.json").read_text())
+    batches = dict(packaging_batches(config["tasks"], random.Random(config["seed"])))
+    for phase, n in (("first", 1), ("replay", 1), ("changed", 10), ("twin", 5)):
+        a, b = (batches[f"{block}-{phase}"] for block in (1, 2))
+        assert len(a) == len(b) == 4 * n
+        assert [p[1] for p in a[::4]] == [p[1] for p in b[::4]][::-1]
+        for label, name in a:
+            assert (label[:-1] + "2", name) in b
+            assert a.index((label, name)) % 2 != b.index((label[:-1] + "2", name)) % 2
+
+
+@pytest.mark.parametrize("client", ["codex", "claude"])
+def test_client_overhead_conditions(tmp_path, monkeypatch, client):
+    from cache_pilot import CLIENT_PROFILES
+
+    monkeypatch.setattr("ddp_pilot.sandbox", lambda *args: [])
+    config = json.loads((BIN / "aobench_pilot.json").read_text())
+    prompts = {}
+    for label, arm in CLIENT_PROFILES.items():
+        options = dict(config, cache_pilot=True, client_profile=label)
+        cmd = prepare(tmp_path / label, options, client, "age0", arm)
+        prompts[label] = cmd[-1]
+        assert "--bare" not in cmd and "hooks" not in cmd
+        flag = "--disable-slash-commands" if client == "claude" else 'web_search="disabled"'
+        assert (flag in cmd) == (label != "default")
+        assert ("/plugin/bin/plugin-bootstrap.sh" in " ".join(cmd)) == (arm != "A")
+    assert prompts["default"] == prompts["minimal"] == prompts["mcp"]
+    assert "Use nersc directly." in prompts["guided"]
+    assert "name: nersc" not in prompts["guided"]
+    assert all(prompt.endswith(config["tasks"]["age0"]) for prompt in prompts.values())
+
+
+def test_reversed_client_passes():
+    import random
+    from cache_pilot import client_batches
+
+    tasks = json.loads((BIN / "aobench_pilot.json").read_text())["tasks"]
+    first, second = (dict(client_batches(tasks, random.Random(1), n)) for n in (1, 2))
+    assert sum(map(len, first.values())) == 136
+    for phase in first:
+        for client in ("claude", "codex"):
+            assert ([p for p in first[phase] if p[1].startswith(client)] ==
+                    [p for p in reversed(second[phase]) if p[1].startswith(client)])
+
+
+@pytest.mark.parametrize("client", ["codex", "claude"])
+def test_default_profiles_keep_client_features(tmp_path, monkeypatch, client):
+    from cache_pilot import DEFAULT_PROFILES
+
+    monkeypatch.setattr("ddp_pilot.sandbox", lambda *args: [])
+    config = json.loads((BIN / "aobench_pilot.json").read_text())
+    prompts = {}
+    for label, arm in DEFAULT_PROFILES.items():
+        opts = dict(config, cache_pilot=True, client_profile=label)
+        cmd = prepare(tmp_path / label, opts, client, "foreign", arm)
+        assert not {"--disable", "--bare", "--tools", "--disable-slash-commands"} & set(cmd)
+        assert ('web_search="disabled"' not in cmd)
+        assert ("PILOT_PAYLOADS=1" in " ".join(cmd)) == (label != "shell")
+        assert ("/work/references" in cmd) == (label == "skill")
+        prompts[label] = cmd[-1]
+    assert prompts["shell"] == prompts["server"]
+    assert "Use nersc directly." not in prompts["server"]
+    assert "Use nersc directly." in prompts["short"]
+    assert "name: nersc" not in prompts["short"]
+    assert "name: nersc" in prompts["skill"]
+    assert all(config["guidance"] not in prompt for prompt in prompts.values())
+
+
+def test_reply_tokens_checks_call_and_byte_counts(tmp_path):
+    from pilot_overhead import reply_tokens
+
+    counts = dict(server_calls="0", response_bytes="")
+    assert reply_tokens(tmp_path, counts, str.split) == 0
+    (tmp_path / "events").mkdir()
+    path = tmp_path / "events/responses.jsonl"
+    path.write_text(json.dumps(["a b", "é"]) + "\n" + json.dumps(["xyz"]) + "\n")
+    with pytest.raises(ValueError):
+        reply_tokens(tmp_path, counts, str.split)
+    counts.update(server_calls="2", response_bytes="8")
+    assert reply_tokens(tmp_path, counts, str.split) == 4
+    with pytest.raises(ValueError):
+        reply_tokens(tmp_path, dict(counts, response_bytes="7"), str.split)

@@ -110,11 +110,13 @@ select_python() {
     esac
 }
 
-validate_python() {
-    local version
-
+check_executable() {
     [ -e "$PY" ] || die "Python interpreter not found: $PY; module load python or set the Python interpreter in plugin settings"
     [ -x "$PY" ] || die "Python interpreter is not executable: $PY; module load python or set the Python interpreter in plugin settings"
+}
+
+validate_python() {
+    local version
 
     if ! "$PY" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)' >/dev/null 2>&1; then
         version="$("$PY" -c 'import sys; print(".".join(map(str, sys.version_info[:3])))' 2>/dev/null || printf 'unknown')"
@@ -204,7 +206,7 @@ import_ok() {
 }
 
 select_python
-validate_python
+check_executable
 mkdir -p "$DATA" || die "cannot create data directory: $DATA"
 
 
@@ -222,21 +224,28 @@ elif [ "${1:-}" != "--prepare" ] && [ -f "$VENV/pyvenv.cfg" ] &&
         [ -x "$VENV/bin/python3" ] &&
         { IFS= read -r shebang < "$VENV/bin/nersc-mcp" &&
           [[ "$shebang" = "#!$VENV/bin/python3" || "$shebang" = "#!$VENV/bin/python" ]]; }; then
-    # Reuse the checked import for stdio. A failed import gets one rebuild.
+    # An identical executable can check its version in the serving process.
+    if ! [[ "$PY" -ef "$VENV/bin/python3" ]]; then
+        validate_python
+    fi
     exec "$VENV/bin/python3" -I -c '
 import os, sys
+if sys.version_info < (3, 10):
+    sys.exit("nersc plugin bootstrap: Python >=3.10 required, got " + sys.version.split()[0])
 try:
     from nersc_mcp.server import main
 except Exception:
     os.execv("/bin/bash", ["bash", sys.argv[1], "--refresh"])
 main()
 ' "${BASH_SOURCE[0]}"
-elif ! import_ok; then
-    rebuild_reason="venv failed bootstrap import check"
 else
     rebuild_reason=""
 fi
 
+validate_python
+if [ -z "$rebuild_reason" ] && ! import_ok; then
+    rebuild_reason="venv failed bootstrap import check"
+fi
 if [ -n "$rebuild_reason" ]; then
     build_venv || die "$rebuild_reason and the automatic rebuild failed using Python interpreter $PY; check $PY --version (nersc-mcp needs >=3.10), disk space in $DATA, and network"
     stamp_matches_root && stamp_matches_python || die "invalid build stamp after bootstrap: $STAMP"

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 535" width="1080" height="535" role="img" aria-labelledby="title desc">
+  <title id="title">Input added at startup · Jobs 63498512 and 63488724</title>
+  <desc id="desc">Extra input over shell only on one privacy question. Astra and Opus ran twice. Neon ran once and added 427 tokens with MCP and 3,225 with the original guidance.</desc>
+  <rect width="1080" height="535" rx="14" fill="#f7f9fc"/>
+  <g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+    <text x="28" y="42" font-size="28" font-weight="700" fill="#172b45" text-anchor="start">Input added at startup</text>
+    <text x="1052" y="40" font-size="16" font-weight="700" fill="#435b74" text-anchor="end">Astra and Opus   ·   Job 63498512   ·   15e3cb7</text>
+    <text x="28" y="74" font-size="18" font-weight="400" fill="#435b74" text-anchor="start">Extra client input over shell only on the privacy question. No tools were called.</text>
+    <rect x="28" y="94" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="start">Model</text>
+    <text x="146" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="start">Configuration</text>
+    <text x="424" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="start">Added input tokens</text>
+    <text x="814" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="end">Mean</text>
+    <text x="925" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="end">Pass 1</text>
+    <text x="1050" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="end">Pass 2</text>
+    <text x="28" y="169" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Astra</text>
+    <text x="28" y="193" font-size="15" font-weight="400" fill="#435b74" text-anchor="start">Codex</text>
+    <text x="146" y="169" font-size="19" font-weight="400" fill="#172b45" text-anchor="start">MCP only</text>
+    <rect x="389" y="154" width="329" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="389" y="154" width="53.15" height="16" rx="3" fill="#607895"/>
+    <text x="814" y="169" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">+521</text>
+    <text x="925" y="169" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">+521</text>
+    <text x="1050" y="169" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">+521</text>
+    <text x="146" y="206" font-size="19" font-weight="700" fill="#00766b" text-anchor="start">MCP + full skill</text>
+    <rect x="389" y="191" width="329" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="389" y="191" width="125.58" height="16" rx="3" fill="#00766b"/>
+    <text x="814" y="206" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">+1,231</text>
+    <text x="925" y="206" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">+1,231</text>
+    <text x="1050" y="206" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">+1,231</text>
+    <rect x="28" y="231" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="270" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Opus</text>
+    <text x="28" y="294" font-size="15" font-weight="400" fill="#435b74" text-anchor="start">Claude Code</text>
+    <text x="146" y="270" font-size="19" font-weight="400" fill="#172b45" text-anchor="start">MCP only</text>
+    <rect x="389" y="255" width="329" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="389" y="255" width="164.04" height="16" rx="3" fill="#607895"/>
+    <text x="814" y="270" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">+1,608</text>
+    <text x="925" y="270" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">+1,608</text>
+    <text x="1050" y="270" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">+1,608</text>
+    <text x="146" y="307" font-size="19" font-weight="700" fill="#00766b" text-anchor="start">MCP + short guidance</text>
+    <rect x="389" y="292" width="329" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="389" y="292" width="185.26" height="16" rx="3" fill="#00766b"/>
+    <text x="814" y="307" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">+1,816</text>
+    <text x="925" y="307" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">+1,816</text>
+    <text x="1050" y="307" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">+1,816</text>
+    <rect x="28" y="332" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <rect x="20" y="346" width="1040" height="36" rx="5" fill="#e6edf5"/>
+    <text x="28" y="370" font-size="17" font-weight="700" fill="#172b45" text-anchor="start">Earlier pilot   ·   One pass with the original skill and scoring rules</text>
+    <text x="1050" y="370" font-size="16" font-weight="700" fill="#435b74" text-anchor="end">Job 63488724   ·   a4cf995</text>
+    <text x="28" y="417" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Neon</text>
+    <text x="28" y="441" font-size="15" font-weight="400" fill="#435b74" text-anchor="start">Antigravity</text>
+    <text x="146" y="417" font-size="19" font-weight="400" fill="#172b45" text-anchor="start">MCP only</text>
+    <rect x="389" y="402" width="329" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="389" y="402" width="43.56" height="16" rx="3" fill="#607895"/>
+    <text x="814" y="417" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">+427</text>
+    <text x="925" y="417" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">+427</text>
+    <text x="1050" y="417" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">—</text>
+    <text x="146" y="454" font-size="19" font-weight="700" fill="#00766b" text-anchor="start">MCP + original skill</text>
+    <rect x="389" y="439" width="329" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="389" y="439" width="329" height="16" rx="3" fill="#00766b"/>
+    <text x="814" y="454" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">+3,225</text>
+    <text x="925" y="454" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">+3,225</text>
+    <text x="1050" y="454" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">—</text>
+    <rect x="28" y="479" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="512" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Each value includes cached input. Neon used the earlier guidance without a session hook.</text>
+  </g>
+</svg>

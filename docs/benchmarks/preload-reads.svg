@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 620" width="1080" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">Tool discovery and token use · PERLMUTTER   /   PILOT</title>
+  <desc id="desc">Opus 63492114 Shell only, 14 of 16 passed. Mean 71,955 tokens, 5,191 excluding cache reads, 11.55 seconds. Opus 63492114 Previous MCP, 16 of 16 passed. Mean 60,087 tokens, 1,530 excluding cache reads, 10.03 seconds. Opus 63492114 3 preloaded, 16 of 16 passed. Mean 46,462 tokens, 6,294 excluding cache reads, 8.79 seconds. Astra 63492114 Shell only, 15 of 16 passed. Mean 26,518 tokens, 2,357 excluding cache reads, 9.33 seconds. Astra 63492114 Previous MCP, 16 of 16 passed. Mean 26,044 tokens, 3,669 excluding cache reads, 13.14 seconds. Astra 63492114 Revised guidance, 16 of 16 passed. Mean 23,913 tokens, 3,492 excluding cache reads, 12.20 seconds. Opus 63492452 Previous MCP, 16 of 16 passed. Mean 59,937 tokens, 1,415 excluding cache reads, 8.89 seconds. Opus 63492452 3 preloaded, 16 of 16 passed. Mean 46,567 tokens, 7,129 excluding cache reads, 8.01 seconds. Opus 63492452 6 preloaded, 16 of 16 passed. Mean 43,857 tokens, 6,732 excluding cache reads, 7.46 seconds. Astra 63492452 Previous MCP, 16 of 16 passed. Mean 26,212 tokens, 3,424 excluding cache reads, 11.94 seconds. Astra 63492452 Revised guidance, 16 of 16 passed. Mean 23,540 tokens, 3,288 excluding cache reads, 11.15 seconds.</desc>
+  <rect width="1080" height="620" rx="14" fill="#f7f9fc"/>
+  <g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+    <text x="28" y="42" font-size="29" font-weight="700" fill="#172b45" text-anchor="start">Tool discovery and token use</text>
+    <text x="1052" y="40" font-size="16" font-weight="700" fill="#435b74" text-anchor="end">PERLMUTTER   /   PILOT</text>
+    <text x="28" y="74" font-size="19" font-weight="400" fill="#435b74" text-anchor="start">16 read-only tasks per row. Each bar shows a per-task mean. Compare versions within the same run.</text>
+    <text x="28" y="116" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Agent and run</text>
+    <text x="191" y="116" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Version</text>
+    <text x="402" y="116" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Passed</text>
+    <text x="504" y="116" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">All tokens</text>
+    <text x="773" y="116" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Excl. cache reads</text>
+    <text x="985" y="116" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Time</text>
+    <rect x="28" y="129" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="168" font-size="20" font-weight="700" fill="#172b45" text-anchor="start">Opus</text>
+    <text x="28" y="191" font-size="16" font-weight="400" fill="#435b74" text-anchor="start">63492114</text>
+    <text x="191" y="164" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">Shell only</text>
+    <text x="453" y="164" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">14/16</text>
+    <rect x="504" y="151" width="153" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="504" y="151" width="137.61" height="13" rx="3" fill="#8a5a19"/>
+    <text x="732" y="164" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">71,955</text>
+    <rect x="773" y="151" width="114" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="773" y="151" width="73.97" height="13" rx="3" fill="#8a5a19"/>
+    <text x="962" y="164" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">5,191</text>
+    <text x="1052" y="164" font-size="18" font-weight="500" fill="#172b45" text-anchor="end">11.55 s</text>
+    <text x="191" y="198" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">Previous MCP</text>
+    <text x="453" y="198" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">16/16</text>
+    <rect x="504" y="185" width="153" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="504" y="185" width="114.92" height="13" rx="3" fill="#607895"/>
+    <text x="732" y="198" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">60,087</text>
+    <rect x="773" y="185" width="114" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="773" y="185" width="21.8" height="13" rx="3" fill="#607895"/>
+    <text x="962" y="198" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">1,530</text>
+    <text x="1052" y="198" font-size="18" font-weight="500" fill="#172b45" text-anchor="end">10.03 s</text>
+    <text x="191" y="232" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">3 preloaded</text>
+    <text x="453" y="232" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">16/16</text>
+    <rect x="504" y="219" width="153" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="504" y="219" width="88.86" height="13" rx="3" fill="#30669b"/>
+    <text x="732" y="232" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">46,462</text>
+    <rect x="773" y="219" width="114" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="773" y="219" width="89.69" height="13" rx="3" fill="#30669b"/>
+    <text x="962" y="232" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">6,294</text>
+    <text x="1052" y="232" font-size="18" font-weight="500" fill="#172b45" text-anchor="end">8.79 s</text>
+    <rect x="28" y="248" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="284" font-size="20" font-weight="700" fill="#172b45" text-anchor="start">Astra</text>
+    <text x="28" y="307" font-size="16" font-weight="400" fill="#435b74" text-anchor="start">63492114</text>
+    <text x="191" y="280" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">Shell only</text>
+    <text x="453" y="280" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">15/16</text>
+    <rect x="504" y="267" width="153" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="504" y="267" width="50.72" height="13" rx="3" fill="#8a5a19"/>
+    <text x="732" y="280" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">26,518</text>
+    <rect x="773" y="267" width="114" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="773" y="267" width="33.59" height="13" rx="3" fill="#8a5a19"/>
+    <text x="962" y="280" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">2,357</text>
+    <text x="1052" y="280" font-size="18" font-weight="500" fill="#172b45" text-anchor="end">9.33 s</text>
+    <text x="191" y="314" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">Previous MCP</text>
+    <text x="453" y="314" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">16/16</text>
+    <rect x="504" y="301" width="153" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="504" y="301" width="49.81" height="13" rx="3" fill="#607895"/>
+    <text x="732" y="314" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">26,044</text>
+    <rect x="773" y="301" width="114" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="773" y="301" width="52.28" height="13" rx="3" fill="#607895"/>
+    <text x="962" y="314" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">3,669</text>
+    <text x="1052" y="314" font-size="18" font-weight="500" fill="#172b45" text-anchor="end">13.14 s</text>
+    <text x="191" y="348" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">Revised guidance</text>
+    <text x="453" y="348" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">16/16</text>
+    <rect x="504" y="335" width="153" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="504" y="335" width="45.73" height="13" rx="3" fill="#00766b"/>
+    <text x="732" y="348" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">23,913</text>
+    <rect x="773" y="335" width="114" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="773" y="335" width="49.76" height="13" rx="3" fill="#00766b"/>
+    <text x="962" y="348" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">3,492</text>
+    <text x="1052" y="348" font-size="18" font-weight="500" fill="#172b45" text-anchor="end">12.20 s</text>
+    <rect x="28" y="364" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="400" font-size="20" font-weight="700" fill="#172b45" text-anchor="start">Opus</text>
+    <text x="28" y="423" font-size="16" font-weight="400" fill="#435b74" text-anchor="start">63492452</text>
+    <text x="191" y="396" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">Previous MCP</text>
+    <text x="453" y="396" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">16/16</text>
+    <rect x="504" y="383" width="153" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="504" y="383" width="114.63" height="13" rx="3" fill="#607895"/>
+    <text x="732" y="396" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">59,937</text>
+    <rect x="773" y="383" width="114" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="773" y="383" width="20.16" height="13" rx="3" fill="#607895"/>
+    <text x="962" y="396" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">1,415</text>
+    <text x="1052" y="396" font-size="18" font-weight="500" fill="#172b45" text-anchor="end">8.89 s</text>
+    <text x="191" y="430" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">3 preloaded</text>
+    <text x="453" y="430" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">16/16</text>
+    <rect x="504" y="417" width="153" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="504" y="417" width="89.06" height="13" rx="3" fill="#30669b"/>
+    <text x="732" y="430" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">46,567</text>
+    <rect x="773" y="417" width="114" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="773" y="417" width="101.59" height="13" rx="3" fill="#30669b"/>
+    <text x="962" y="430" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">7,129</text>
+    <text x="1052" y="430" font-size="18" font-weight="500" fill="#172b45" text-anchor="end">8.01 s</text>
+    <text x="191" y="464" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">6 preloaded</text>
+    <text x="453" y="464" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">16/16</text>
+    <rect x="504" y="451" width="153" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="504" y="451" width="83.88" height="13" rx="3" fill="#00766b"/>
+    <text x="732" y="464" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">43,857</text>
+    <rect x="773" y="451" width="114" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="773" y="451" width="95.93" height="13" rx="3" fill="#00766b"/>
+    <text x="962" y="464" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">6,732</text>
+    <text x="1052" y="464" font-size="18" font-weight="500" fill="#172b45" text-anchor="end">7.46 s</text>
+    <rect x="28" y="480" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="516" font-size="20" font-weight="700" fill="#172b45" text-anchor="start">Astra</text>
+    <text x="28" y="539" font-size="16" font-weight="400" fill="#435b74" text-anchor="start">63492452</text>
+    <text x="191" y="512" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">Previous MCP</text>
+    <text x="453" y="512" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">16/16</text>
+    <rect x="504" y="499" width="153" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="504" y="499" width="50.13" height="13" rx="3" fill="#607895"/>
+    <text x="732" y="512" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">26,212</text>
+    <rect x="773" y="499" width="114" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="773" y="499" width="48.79" height="13" rx="3" fill="#607895"/>
+    <text x="962" y="512" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">3,424</text>
+    <text x="1052" y="512" font-size="18" font-weight="500" fill="#172b45" text-anchor="end">11.94 s</text>
+    <text x="191" y="546" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">Revised guidance</text>
+    <text x="453" y="546" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">16/16</text>
+    <rect x="504" y="533" width="153" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="504" y="533" width="45.02" height="13" rx="3" fill="#00766b"/>
+    <text x="732" y="546" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">23,540</text>
+    <rect x="773" y="533" width="114" height="13" rx="3" fill="#e1e9f2"/>
+    <rect x="773" y="533" width="46.85" height="13" rx="3" fill="#00766b"/>
+    <text x="962" y="546" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">3,288</text>
+    <text x="1052" y="546" font-size="18" font-weight="500" fill="#172b45" text-anchor="end">11.15 s</text>
+    <rect x="28" y="563" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="594" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Cache writes count in both columns. The amount of cached input differed between runs.</text>
+  </g>
+</svg>

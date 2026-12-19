@@ -7,8 +7,7 @@ from math import ceil
 from .. import knowledge
 from ..util import err, result
 
-# Regular QOS discount thresholds from https://docs.nersc.gov/jobs/policy/
-DISCOUNT_NODES = {"gpu": 128, "cpu": 256}
+TASKS = ("standalone", "distributed_test", "workflow", "iterative", "test", "production")
 
 
 def queue_advise(nodes: int, time_minutes: int, gpus: int = 0,
@@ -24,9 +23,15 @@ def queue_advise(nodes: int, time_minutes: int, gpus: int = 0,
     inter_q = knowledge.QOS["interactive"]
     preempt_q = knowledge.QOS["preempt"]
 
-    if task is not None:
-        if task not in ("standalone", "distributed_test", "workflow", "iterative"):
-            return err("bad_args", "task must be standalone, distributed_test, workflow or iterative")
+    if task is not None and task not in TASKS:
+        return err("bad_args", f"task must be one of {', '.join(TASKS)}")
+    if task in ("test", "production"):
+        if interactive:
+            return err("bad_args", f"{task} is a batch task. Use workflow for hands-on work.")
+        if task == "test":
+            time_minutes += ceil(time_minutes / 4)
+        hints.append("Preview the batch job and obtain approval before submitting.")
+    elif task is not None:
         padded = time_minutes + ceil(time_minutes / 4)
         debug_fit = padded <= debug_q["max_minutes"] and nodes <= debug_q["max_nodes"]
         interactive = not (task == "distributed_test" and debug_fit)
@@ -55,7 +60,8 @@ def queue_advise(nodes: int, time_minutes: int, gpus: int = 0,
             warnings.append(f"interactive caps at {inter_q['max_minutes'] // 60} h — time clipped")
             time_minutes = inter_q["max_minutes"]
         hints.append("Check live start advice in the interactive submit_job dry run before allocating.")
-    elif time_minutes <= debug_q["max_minutes"] and nodes <= debug_q["max_nodes"]:
+    elif (task != "production" and time_minutes <= debug_q["max_minutes"]
+          and nodes <= debug_q["max_nodes"]):
         qos = "debug"
         hints.append(f"debug fits (<= {debug_q['max_nodes']} nodes, "
                      f"<= {debug_q['max_minutes']} min) but allows only "
@@ -67,11 +73,9 @@ def queue_advise(nodes: int, time_minutes: int, gpus: int = 0,
             return err("no_fit", "no QOS allows more than "
                                  f"{knowledge.QOS[qos]['max_minutes'] // 60} h — "
                                  "checkpoint and chain jobs")
-        threshold = DISCOUNT_NODES[partition]
-        if nodes >= threshold:
-            hints.append(f"big-job discount: >= {threshold} {partition} nodes in regular "
-                         f"QOS is charged at 50%")
-        if time_minutes >= preempt_q["min_minutes"]:
+        if task == "test":
+            warnings.append("Test exceeds debug limits. Reduce the test or obtain regular QOS approval.")
+        if time_minutes >= preempt_q["min_minutes"] and nodes <= preempt_q["max_nodes"]:
             hints.append("preempt QOS charges factor 0.25 (GPU) / 0.5 (CPU) after the "
                          "first 2 h if your job tolerates preemption")
         if nodes == 1:
@@ -82,6 +86,11 @@ def queue_advise(nodes: int, time_minutes: int, gpus: int = 0,
                      f"4x after 20% of the allocation is spent on premium")
 
     factor = knowledge.QOS[qos]["charge_factor"]
+    threshold = knowledge.REGULAR_DISCOUNT_NODES[partition]
+    if qos == "regular" and nodes >= threshold:
+        factor = knowledge.REGULAR_DISCOUNT_FACTOR
+        hints.append(f"Regular QOS applies a {(1 - factor):.0%} discount from "
+                     f"{threshold} {partition} nodes.")
     node_hours = nodes * time_minutes / 60.0
     return result(True, {
         "qos": qos, "partition": partition,

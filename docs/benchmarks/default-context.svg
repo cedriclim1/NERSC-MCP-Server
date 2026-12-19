@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 500" width="1080" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">Input added to a default client · Jobs 63497423 and 63497819</title>
+  <desc id="desc">Change in client-reported input from shell only. Each row gives both observations on a question that used no tools.</desc>
+  <rect width="1080" height="500" rx="14" fill="#f7f9fc"/>
+  <g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+    <text x="28" y="42" font-size="28" font-weight="700" fill="#172b45" text-anchor="start">Input added to a default client</text>
+    <text x="1052" y="40" font-size="16" font-weight="700" fill="#435b74" text-anchor="end">63497423 / 63497819</text>
+    <text x="28" y="74" font-size="18" font-weight="400" fill="#435b74" text-anchor="start">Change from shell only on the same privacy question. No tools were called. Values include cached input.</text>
+    <rect x="28" y="94" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Model</text>
+    <text x="142" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Configuration</text>
+    <text x="427" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Added input tokens</text>
+    <text x="827" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="end">Mean</text>
+    <text x="934" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="end">Pass 1</text>
+    <text x="1050" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="end">Pass 2</text>
+    <text x="28" y="172" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Astra</text>
+    <text x="142" y="172" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">MCP only</text>
+    <rect x="375" y="157" width="352" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="375" y="157" width="68.4" height="16" rx="3" fill="#00766b"/>
+    <text x="827" y="172" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">+521</text>
+    <text x="934" y="172" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">+521</text>
+    <text x="1050" y="172" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">+521</text>
+    <text x="142" y="210" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">MCP + short guidance</text>
+    <rect x="375" y="195" width="352" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="375" y="195" width="24.42" height="16" rx="3" fill="#607895"/>
+    <text x="827" y="210" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">+186</text>
+    <text x="934" y="210" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">+186</text>
+    <text x="1050" y="210" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">+186</text>
+    <text x="142" y="248" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">MCP + full skill</text>
+    <rect x="375" y="233" width="352" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="375" y="233" width="159.13" height="16" rx="3" fill="#607895"/>
+    <text x="827" y="248" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">+1,212</text>
+    <text x="934" y="248" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">+1,212</text>
+    <text x="1050" y="248" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">+1,212</text>
+    <rect x="28" y="275" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="317" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Opus</text>
+    <text x="142" y="317" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">MCP only</text>
+    <rect x="375" y="302" width="352" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="375" y="302" width="211.12" height="16" rx="3" fill="#00766b"/>
+    <text x="827" y="317" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">+1,608</text>
+    <text x="934" y="317" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">+1,608</text>
+    <text x="1050" y="317" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">+1,608</text>
+    <text x="142" y="355" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">MCP + short guidance</text>
+    <rect x="375" y="340" width="352" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="375" y="340" width="161.82" height="16" rx="3" fill="#607895"/>
+    <text x="827" y="355" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">+1,233</text>
+    <text x="934" y="355" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">+1,774</text>
+    <text x="1050" y="355" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">+691</text>
+    <text x="142" y="393" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">MCP + full skill</text>
+    <rect x="375" y="378" width="352" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="375" y="378" width="352" height="16" rx="3" fill="#607895"/>
+    <text x="827" y="393" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">+2,681</text>
+    <text x="934" y="393" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">+2,681</text>
+    <text x="1050" y="393" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">+2,681</text>
+    <rect x="28" y="420" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="452" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">MCP only measures the observed startup difference. The other two rows include the extra guidance.</text>
+    <text x="28" y="478" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">The client controls tool visibility and formatting. Each pair uses the same model, question and pass.</text>
+  </g>
+</svg>

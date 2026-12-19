@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 539" width="1080" height="539" role="img" aria-labelledby="title desc">
+  <title id="title">Opus cache use on the first model call · Job 63494221</title>
+  <desc id="desc">First-call Opus reads and writes by prompt group. The original had a partial cache hit on the first question. The final revision wrote its entire first prompt.</desc>
+  <rect width="1080" height="539" rx="14" fill="#f7f9fc"/>
+  <g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+    <text x="28" y="42" font-size="29" font-weight="700" fill="#172b45" text-anchor="start">Opus cache use on the first model call</text>
+    <text x="1052" y="40" font-size="16" font-weight="700" fill="#435b74" text-anchor="end">Job 63494221</text>
+    <text x="28" y="74" font-size="19" font-weight="400" fill="#435b74" text-anchor="start">Mean input tokens per session reported as cache reads and writes. Both revisions ran in fresh sessions.</text>
+    <rect x="28" y="94" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="126" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Prompt group</text>
+    <text x="215" y="126" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Revision</text>
+    <text x="911" y="126" font-size="17" font-weight="700" fill="#00766b" text-anchor="end">Reads</text>
+    <text x="1052" y="126" font-size="17" font-weight="700" fill="#a14e0b" text-anchor="end">Writes</text>
+    <text x="28" y="160" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">First question</text>
+    <text x="28" y="185" font-size="16" font-weight="400" fill="#435b74" text-anchor="start">1 per revision</text>
+    <text x="215" y="160" font-size="17" font-weight="500" fill="#435b74" text-anchor="start">Original</text>
+    <rect x="309" y="145" width="331.44" height="18" rx="0" fill="#00766b"/>
+    <rect x="640.44" y="145" width="148.53" height="18" rx="0" fill="#a14e0b"/>
+    <text x="911" y="160" font-size="19" font-weight="600" fill="#00766b" text-anchor="end">15,125</text>
+    <text x="1052" y="160" font-size="19" font-weight="600" fill="#a14e0b" text-anchor="end">6,778</text>
+    <text x="215" y="188" font-size="17" font-weight="500" fill="#435b74" text-anchor="start">Final</text>
+    <rect x="309" y="173" width="468.33" height="18" rx="0" fill="#a14e0b"/>
+    <text x="911" y="188" font-size="19" font-weight="600" fill="#00766b" text-anchor="end">0</text>
+    <text x="1052" y="188" font-size="19" font-weight="600" fill="#a14e0b" text-anchor="end">21,372</text>
+    <rect x="28" y="206" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="240" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">Exact replay</text>
+    <text x="28" y="265" font-size="16" font-weight="400" fill="#435b74" text-anchor="start">1 per revision</text>
+    <text x="215" y="240" font-size="17" font-weight="500" fill="#435b74" text-anchor="start">Original</text>
+    <rect x="309" y="225" width="479.97" height="18" rx="0" fill="#00766b"/>
+    <text x="911" y="240" font-size="19" font-weight="600" fill="#00766b" text-anchor="end">21,903</text>
+    <text x="1052" y="240" font-size="19" font-weight="600" fill="#a14e0b" text-anchor="end">0</text>
+    <text x="215" y="268" font-size="17" font-weight="500" fill="#435b74" text-anchor="start">Final</text>
+    <rect x="309" y="253" width="468.33" height="18" rx="0" fill="#00766b"/>
+    <text x="911" y="268" font-size="19" font-weight="600" fill="#00766b" text-anchor="end">21,372</text>
+    <text x="1052" y="268" font-size="19" font-weight="600" fill="#a14e0b" text-anchor="end">0</text>
+    <rect x="28" y="286" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="320" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">New wording</text>
+    <text x="28" y="345" font-size="16" font-weight="400" fill="#435b74" text-anchor="start">10 per revision</text>
+    <text x="215" y="320" font-size="17" font-weight="500" fill="#435b74" text-anchor="start">Original</text>
+    <rect x="309" y="305" width="331.44" height="18" rx="0" fill="#00766b"/>
+    <rect x="640.44" y="305" width="148.54" height="18" rx="0" fill="#a14e0b"/>
+    <text x="911" y="320" font-size="19" font-weight="600" fill="#00766b" text-anchor="end">15,125</text>
+    <text x="1052" y="320" font-size="19" font-weight="600" fill="#a14e0b" text-anchor="end">6,779</text>
+    <text x="215" y="348" font-size="17" font-weight="500" fill="#435b74" text-anchor="start">Final</text>
+    <rect x="309" y="333" width="330.48" height="18" rx="0" fill="#00766b"/>
+    <rect x="639.48" y="333" width="137.87" height="18" rx="0" fill="#a14e0b"/>
+    <text x="911" y="348" font-size="19" font-weight="600" fill="#00766b" text-anchor="end">15,081</text>
+    <text x="1052" y="348" font-size="19" font-weight="600" fill="#a14e0b" text-anchor="end">6,292</text>
+    <rect x="28" y="366" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="400" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">New record</text>
+    <text x="28" y="425" font-size="16" font-weight="400" fill="#435b74" text-anchor="start">5 per revision</text>
+    <text x="215" y="400" font-size="17" font-weight="500" fill="#435b74" text-anchor="start">Original</text>
+    <rect x="309" y="385" width="480" height="18" rx="0" fill="#00766b"/>
+    <text x="911" y="400" font-size="19" font-weight="600" fill="#00766b" text-anchor="end">21,904</text>
+    <text x="1052" y="400" font-size="19" font-weight="600" fill="#a14e0b" text-anchor="end">0</text>
+    <text x="215" y="428" font-size="17" font-weight="500" fill="#435b74" text-anchor="start">Final</text>
+    <rect x="309" y="413" width="431.9" height="18" rx="0" fill="#00766b"/>
+    <rect x="740.9" y="413" width="35.42" height="18" rx="0" fill="#a14e0b"/>
+    <text x="911" y="428" font-size="19" font-weight="600" fill="#00766b" text-anchor="end">19,709</text>
+    <text x="1052" y="428" font-size="19" font-weight="600" fill="#a14e0b" text-anchor="end">1,616</text>
+    <rect x="28" y="446" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="484" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Exact replay repeats the first question and record. Five other sessions change the underlying facts only.</text>
+    <text x="28" y="512" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Counts include the client’s own context. A new session can already have cached input.</text>
+  </g>
+</svg>

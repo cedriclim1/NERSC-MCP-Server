@@ -13,14 +13,6 @@ from .submit import interactive_args, node_exclusions, validate_time
 _GRANTED_RE = re.compile(r"Granted job allocation (\d+)")
 _PENDING_RE = re.compile(r"Pending job allocation (\d+)")
 
-RELEASE_GUIDANCE = (
-    "For every interactive job, release immediately on overall completion or explicit release. "
-    "While awaiting user input or next steps, announce the job ID and deadline, then wait "
-    "up to 15 minutes within remaining walltime using an interruptible host wait. "
-    "Reuse the job on direction, or release if still idle at the deadline. "
-    "Release only your exact job ID via cancel_job with confirm=true."
-)
-
 
 def allocate_interactive(account: str, nodes: int = 1, time: str = "04:00:00",
                          constraint: str = "gpu", exclude_nodes: list[str] | None = None) -> dict:
@@ -79,5 +71,5 @@ def allocate_interactive(account: str, nodes: int = 1, time: str = "04:00:00",
         f"the allocation persists across tool calls; run work with: {pattern}",
         "your shell does NOT inherit SLURM_JOB_ID — always pass --jobid explicitly",
         "use the same job for retries and one-node analysis (-N 1 -n 1, plus -G for GPU steps)",
-        RELEASE_GUIDANCE,
+        knowledge.RELEASE_GUIDANCE,
     ])

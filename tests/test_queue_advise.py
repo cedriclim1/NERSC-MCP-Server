@@ -6,6 +6,10 @@ from nersc_mcp.tools.queue_advise import queue_advise
 
 
 @pytest.mark.parametrize("task,nodes,minutes,qos,walltime", [
+    ("production", 1, 10, "regular", 10),
+    ("test", 8, 24, "debug", 30),
+    ("test", 9, 24, "regular", 30),
+    ("test", 1, 25, "regular", 32),
     ("standalone", 1, 12, "interactive", 15),
     ("standalone", 1, 13, "interactive", 30),
     ("standalone", 1, 25, "interactive", 60),
@@ -22,7 +26,7 @@ from nersc_mcp.tools.queue_advise import queue_advise
 def test_task_sizing(task, nodes, minutes, qos, walltime):
     data = queue_advise(nodes, minutes, gpus=4 * nodes, task=task)["data"]
     assert data["qos"] == qos and data["time_minutes"] == walltime
-    assert data["estimated_charge_node_hours"] == nodes * walltime / 60
+    assert data["estimated_charge_node_hours"] == round(nodes * walltime / 60, 2)
 
 
 def test_task_limits_and_explicit_override():
@@ -65,9 +69,26 @@ def test_over_48h_refused():
     assert not res["ok"]
 
 
-def test_big_gpu_job_discount_hint():
-    res = queue_advise(nodes=128, time_minutes=600, gpus=512)
-    assert any("50%" in h for h in res["hints"])
+@pytest.mark.parametrize("nodes,gpus,factor,charge", [
+    (127, 508, 1.0, 254), (128, 512, 0.75, 192), (129, 129, 0.75, 193.5),
+    (255, 0, 1.0, 510), (256, 0, 0.75, 384), (257, 0, 0.75, 385.5),
+])
+@pytest.mark.parametrize("task", [None, "production"])
+def test_regular_charge(nodes, gpus, factor, charge, task):
+    res = queue_advise(nodes, 120, gpus=gpus, task=task)
+    assert res["data"]["charge_factor"] == factor
+    assert res["data"]["estimated_charge_node_hours"] == charge
+    assert any("25% discount" in h for h in res["hints"]) == (factor == 0.75)
+    if nodes > 128:
+        assert not any("preempt" in h for h in res["hints"])
+
+
+def test_batch_intent_is_explicit():
+    assert not queue_advise(1, 10, interactive=True, task="production")["ok"]
+    assert not queue_advise(1, 10, interactive=True, task="test")["ok"]
+    assert queue_advise(1, 25, task="test")["warnings"]
+    assert queue_advise(1, 48 * 60, task="production")["ok"]
+    assert not queue_advise(1, 48 * 60, task="test")["ok"]
 
 
 def test_long_job_preempt_hint():

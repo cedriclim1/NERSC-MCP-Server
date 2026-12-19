@@ -180,6 +180,19 @@ def prestart(folder, bridge):
                         proc.kill()
 
 
+def session_guidance(cmd, client):
+    """Capture the registered SessionStart command using the sandbox's plugin paths."""
+    hooks = json.loads((ROOT / "hooks/hooks.json").read_text())
+    command = hooks["hooks"]["SessionStart"][0]["hooks"][0]["command"]
+    root_var = {"codex": "PLUGIN_ROOT", "claude": "CLAUDE_PLUGIN_ROOT"}[client]
+    cmd.extend(["--ro-bind", str(ROOT / "skills"), "/plugin/skills"])
+    return subprocess.check_output(
+        cmd + ["--ro-bind", str(ROOT / "hooks"), "/plugin/hooks",
+               "--setenv", root_var, "/plugin", "/bin/sh", "-c", command],
+        stdin=subprocess.DEVNULL, text=True, timeout=10,
+    )
+
+
 def prepare(folder, config, client, task, arm, bridge=None):
     work, events = folder / "work", folder / "events"
     work.mkdir(parents=True)
@@ -188,7 +201,17 @@ def prepare(folder, config, client, task, arm, bridge=None):
     (work / "config.yaml").write_text("epochs: 1\n")
     operations = config.get("suite") == "operations"
     cmd = sandbox(work, events, 4 if task == "reuse" else 2, client, operations)
-    prompt = config["common"] + "\n" + config["tasks"][task]
+    if "cases" in config:
+        snapshot = folder / "snapshot.json"
+        snapshot.write_text(json.dumps(config["cases"][task]["snapshot"]))
+        cmd += ["--ro-bind", str(snapshot), "/snapshot.json"]
+    profile = config.get("client_profile")
+    minimal = profile in ("minimal", "mcp", "guided")
+    cache_pilot = (arm == "D" or profile in ("mcp", "server")) and config.get("cache_pilot")
+    question_last = cache_pilot and not config.get("question_first")
+    prompt = config["common"]
+    if not question_last:
+        prompt += "\n" + config["tasks"][task]
     if arm in "FHIJKL":
         hint = "--codex-discovery" if arm in "KL" else "--discovery"
         prompt += (
@@ -197,11 +220,22 @@ def prepare(folder, config, client, task, arm, bridge=None):
                 ["sh", ROOT / "hooks/session-context.sh", hint], text=True
             ).strip()
         )
-    if arm in "BD":
+    if arm in "BD" and not profile:
         prompt += "\n" + config["guidance"]
     if arm == "D":
-        hook = subprocess.check_output(["sh", BIN / "../hooks/session-context.sh"], text=True)
-        prompt += "\n" + hook + (ROOT / "skills/nersc/SKILL.md").read_text()
+        hook = ""
+        if profile == "routed":
+            hook = session_guidance(cmd, client)
+        elif cache_pilot or "cases" not in config:
+            options = ["--codex"] if cache_pilot and client == "codex" else []
+            hook = subprocess.check_output(
+                ["sh", ROOT / "hooks/session-context.sh", *options], text=True
+            )
+        prompt += "\n" + hook
+        if not profile or profile == "skill":
+            skill = ROOT / "skills/nersc"
+            prompt += (skill / "SKILL.md").read_text()
+            cmd += ["--ro-bind", str(skill / "references"), "/work/references"]
     if operations and client == "agy":
         prompt += (
             "\nHeadless sandbox permissions: if using a shell, use literal read-only /mock/ "
@@ -210,8 +244,21 @@ def prepare(folder, config, client, task, arm, bridge=None):
             "environment queries, directory searches or source inspection. "
             "A denied command ends the session without an answer."
         )
+    instructions = None
+    if question_last:
+        if config.get("split_instructions"):
+            instructions = prompt
+            (folder / "instructions").write_text(instructions)
+            prompt = config["tasks"][task]
+        else:
+            prompt += "\n" + config["tasks"][task]
     servers = {}
-    if arm in "IJKL":
+    if cache_pilot:
+        launch = plugin_command(cmd, folder)
+        if profile in ("server", "short", "skill", "routed"):
+            launch.insert(1, "PILOT_PAYLOADS=1")
+        servers["nersc"] = dict(command=launch[0], args=launch[1:])
+    elif arm in "IJKL":
         if arm != "J":
             launch = plugin_command(cmd, folder)
             if config.get("astra_comparison"):
@@ -257,6 +304,13 @@ def prepare(folder, config, client, task, arm, bridge=None):
             "-c",
             f'model_reasoning_effort="{config["effort"]}"',
         ]
+        if instructions is not None:
+            cmd += ["-c", "developer_instructions=" + json.dumps(instructions, ensure_ascii=False)]
+        if minimal:
+            cmd += ["-c", 'web_search="disabled"']
+            for feature in ("apps", "browser_use", "computer_use", "image_generation",
+                            "view_image", "goals"):
+                cmd += ["--disable", feature]
         if operations:
             cmd += ["--add-dir", "/events"]
         if servers:
@@ -317,6 +371,8 @@ def prepare(folder, config, client, task, arm, bridge=None):
     if client == "claude":
         cmd += [
             "claude",
+            *(["--tools", "Bash,Read,ToolSearch", "--disable-slash-commands"] if minimal else []),
+            *(["--append-system-prompt", instructions] if instructions is not None else []),
             *(["--add-dir", "/mock"] if operations else []),
             "--no-session-persistence",
             "--strict-mcp-config",
@@ -326,7 +382,7 @@ def prepare(folder, config, client, task, arm, bridge=None):
             "--permission-mode",
             "acceptEdits",
             "--allowedTools",
-            "Read,Write,Edit,Glob,Grep,mcp__nersc,"
+            ("Read,mcp__nersc," if "cases" in config else "Read,Write,Edit,Glob,Grep,mcp__nersc,")
             + ",".join(f"Bash({x} *)" for x in allowed)
             + ("," + ",".join(f"Bash({x})" for x in allowed) if operations else ""),
             "--effort",
@@ -349,7 +405,8 @@ def prepare(folder, config, client, task, arm, bridge=None):
             json.dumps(
                 {
                     "permissions": {
-                        "allow": ["write_file(/work)", "read_file(/work)", "mcp(nersc/*)"]
+                        "allow": ([] if "cases" in config else ["write_file(/work)"])
+                        + ["read_file(/work)", "mcp(nersc/*)"]
                         + (["read_file(/mock)"] if operations else [])
                         + [f"command({x})" for x in allowed]
                     }
@@ -416,6 +473,11 @@ def main():
         parser.error("run on an allocated compute node")
     os.umask(0o077)
     config = json.loads(args.config.read_text())
+    if "cases" in config and (
+        args.startup_comparison or args.astra_repeats is not None or args.description_baseline
+        or config["repeats"] != 1 or (args.workers or config["workers"]) > 3
+    ):
+        parser.error("Paired pilot requires ABCD, one repeat and at most three workers")
     out = args.out.resolve()
     out.mkdir(exist_ok=True)
     arms = "ABCD"

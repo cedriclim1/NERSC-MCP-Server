@@ -1,13 +1,13 @@
 #!/bin/sh
 discovery() {
     cat <<'EOF'
-Use nersc directly. Load only needed schemas once. Batch deferred ToolSearch. Use job_status(jobid) for one job, job_postmortem(jobid) for failure, nersc_status() for lists, check_storage() for quotas, get_job_context(script_path) for accounts, queue_advise for QOS and queue_wait_stats for waits. Stop when answered.
+Use nersc directly. Batch deferred ToolSearch. Use job_status(jobid) for one job, job_postmortem(jobid) for failures, get_job_context(script_path) for accounts. Stop when answered.
 EOF
 }
 
 codex_reads() {
     cat <<'EOF'
-In Codex, aim to resolve NERSC names from ALL_TOOLS and await tools[name](args) in the same exec. Batch independent reads. Pass jobid as a string. Use as many exec calls as needed for authorized reads and retries. Return relevant fields, warnings and hints.
+In Codex resolve ALL_TOOLS names and await tools[name](args) in the same exec. Batch independent calls. Pass jobid as a string. Allow authorized reads and retries.
 EOF
 }
 
@@ -26,23 +26,10 @@ emit_text() {
     discovery
     if [ "${1:-}" = "--codex" ]; then
         codex_reads
-        cat <<'EOF'
-On Perlmutter use the nersc skill and verify MCP tools in the host catalog.
-For storage, quotas, disk usage, placement or moves call check_storage FIRST. Never compute or run du/df/find scans on a login node. Size large trees on xfer.
-EOF
-    else
-        cat <<'EOF'
-On NERSC Perlmutter, use the nersc skill and verify MCP tool availability in the host catalog.
-For ANY storage, quota, disk-usage, data-placement, or data-movement question ($SCRATCH vs CFS vs $HOME, migrating projects, I/O problems), call check_storage FIRST.
-check_storage reports quotas, placement advice, and purge policy.
-Never run raw du/df/find scans on a login node.
-Sizing a large tree is an xfer-queue job.
-For running, submitting, monitoring, or debugging SLURM jobs, load the /nersc skill and follow its workflow.
-EOF
     fi
     cat <<'EOF'
-Reuse an owned allocation via srun --jobid throughout the task, including one-node analysis. For new work use queue_advise with task, queue_wait_stats and submit_job dry-run. If advised to wait, defer allocation until estimated_start and refresh the preview then. Use job_postmortem for failures.
-No compute on login nodes.
+Use the nersc skill on Perlmutter. For storage or quotas call check_storage first. No login node compute or du/df/find scans. Size large trees on xfer.
+Reuse owned jobs via srun --jobid. Before new work follow the skill's queue and dry-run checks.
 EOF
 }
 
@@ -61,4 +48,20 @@ if [ "${1:-}" = "--antigravity" ]; then
     exit 0
 fi
 
-emit_text "${1:-}"
+case "${1:-}" in
+    --codex-full)
+        skill_dir=$(CDPATH='' cd -P "$(dirname "$0")/../skills/nersc" && pwd) || exit 1
+        [ -r "$skill_dir/SKILL.md" ] || exit 1
+        emit_text --codex
+        printf 'The nersc skill follows. Resolve its links under %s.\n' "$skill_dir"
+        cat "$skill_dir/SKILL.md"
+        ;;
+    --claude)
+        discovery
+        cat <<'EOF'
+Use visible tools directly for reads, including wait and cost estimates. For regular costs use queue_advise(task="production") with total GPUs. Check privacy. For quotas or placement call check_storage first. No raw scheduler fallback, login node compute or du/df/find scans.
+Before planning a run, running, releasing or diagnosing GPU congestion, read the nersc skill and references/jobs.md. Stop if unavailable. Reuse owned jobs via srun --jobid. Require dry-run and approval for batch.
+EOF
+        ;;
+    *) emit_text "${1:-}" ;;
+esac

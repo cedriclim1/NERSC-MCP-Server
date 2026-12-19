@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="624" viewBox="0 0 1080 624" role="img" aria-labelledby="title desc">
+  <title id="title">Accuracy and work per agent · Perlmutter pilot 63488724</title>
+  <desc id="desc">Neon, Shell, 15 passes, 69 calls, 100 Slurm attempts, 62.6 seconds. Neon, Shell + guidance, 14 passes, 67 calls, 91 Slurm attempts, 70.36 seconds. Neon, MCP, 15 passes, 128 calls, 55 Slurm attempts, 68.2 seconds. Neon, MCP + guidance, 15 passes, 69 calls, 44 Slurm attempts, 49.44 seconds. Opus, Shell, 14 passes, 47 calls, 42 Slurm attempts, 11.72 seconds. Opus, Shell + guidance, 13 passes, 47 calls, 47 Slurm attempts, 12.02 seconds. Opus, MCP, 13 passes, 37 calls, 31 Slurm attempts, 13.82 seconds. Opus, MCP + guidance, 15 passes, 40 calls, 35 Slurm attempts, 14.52 seconds. Astra, Shell, 15 passes, 22 calls, 16 Slurm attempts, 9.16 seconds. Astra, Shell + guidance, 16 passes, 23 calls, 17 Slurm attempts, 9.14 seconds. Astra, MCP, 16 passes, 56 calls, 19 Slurm attempts, 20.81 seconds. Astra, MCP + guidance, 16 passes, 39 calls, 23 Slurm attempts, 17.38 seconds.</desc>
+  <rect width="1080" height="624" rx="14" fill="#f7f9fc"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#172b45" style="font-variant-numeric:tabular-nums">
+    <text x="28" y="43" font-size="29" font-weight="700" text-anchor="start" fill="#172b45">Accuracy and work per agent</text>
+    <text x="1052" y="41" font-size="16" font-weight="700" text-anchor="end" fill="#42627b">PILOT   /   63488724</text>
+    <text x="28" y="74" font-size="18" font-weight="400" text-anchor="start" fill="#43556e">16 tasks per condition and agent. Counts and mean time include all attempts, even timeouts.</text>
+    <text x="28" y="114" font-size="17" font-weight="700" text-anchor="start" fill="#415973">Agent</text>
+    <text x="239" y="114" font-size="17" font-weight="700" text-anchor="start" fill="#415973">Condition</text>
+    <text x="448" y="114" font-size="17" font-weight="700" text-anchor="start" fill="#415973">Passed</text>
+    <text x="552" y="114" font-size="17" font-weight="700" text-anchor="start" fill="#415973">Agent calls</text>
+    <text x="734" y="114" font-size="17" font-weight="700" text-anchor="start" fill="#415973">Slurm attempts</text>
+    <text x="927" y="114" font-size="17" font-weight="700" text-anchor="start" fill="#415973">Mean time</text>
+    <rect x="28" y="129" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="174" font-size="19" font-weight="700" text-anchor="start" fill="#172b45">Gemini 4 Neon High</text>
+    <text x="28" y="199" font-size="17" font-weight="400" text-anchor="start" fill="#425b73">Antigravity</text>
+    <rect x="239" y="147" width="10" height="13" rx="2" fill="#566983"/>
+    <text x="259" y="160" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">Shell</text>
+    <text x="519" y="160" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">15 / 16</text>
+    <rect x="552" y="148" width="107" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="552" y="148" width="56.79" height="11" rx="3" fill="#566983"/>
+    <text x="704" y="160" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">69</text>
+    <rect x="734" y="148" width="117" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="734" y="148" width="117" height="11" rx="3" fill="#566983"/>
+    <text x="896" y="160" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">100</text>
+    <rect x="927" y="148" width="49" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="927" y="148" width="40.9" height="11" rx="3" fill="#566983"/>
+    <text x="1050" y="160" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">62.6 s</text>
+    <rect x="239" y="178" width="10" height="13" rx="2" fill="#8b5718"/>
+    <text x="259" y="191" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">Shell + guidance</text>
+    <text x="519" y="191" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">14 / 16</text>
+    <rect x="552" y="179" width="107" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="552" y="179" width="55.15" height="11" rx="3" fill="#8b5718"/>
+    <text x="704" y="191" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">67</text>
+    <rect x="734" y="179" width="117" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="734" y="179" width="106.47" height="11" rx="3" fill="#8b5718"/>
+    <text x="896" y="191" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">91</text>
+    <rect x="927" y="179" width="49" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="927" y="179" width="45.97" height="11" rx="3" fill="#8b5718"/>
+    <text x="1050" y="191" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">70.4 s</text>
+    <rect x="239" y="209" width="10" height="13" rx="2" fill="#4357b6"/>
+    <text x="259" y="222" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">MCP</text>
+    <text x="519" y="222" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">15 / 16</text>
+    <rect x="552" y="210" width="107" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="552" y="210" width="105.35" height="11" rx="3" fill="#4357b6"/>
+    <text x="704" y="222" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">128</text>
+    <rect x="734" y="210" width="117" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="734" y="210" width="64.35" height="11" rx="3" fill="#4357b6"/>
+    <text x="896" y="222" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">55</text>
+    <rect x="927" y="210" width="49" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="927" y="210" width="44.56" height="11" rx="3" fill="#4357b6"/>
+    <text x="1050" y="222" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">68.2 s</text>
+    <rect x="239" y="240" width="10" height="13" rx="2" fill="#007767"/>
+    <text x="259" y="253" font-size="17" font-weight="700" text-anchor="start" fill="#172b45">MCP + guidance</text>
+    <text x="519" y="253" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">15 / 16</text>
+    <rect x="552" y="241" width="107" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="552" y="241" width="56.79" height="11" rx="3" fill="#007767"/>
+    <text x="704" y="253" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">69</text>
+    <rect x="734" y="241" width="117" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="734" y="241" width="51.48" height="11" rx="3" fill="#007767"/>
+    <text x="896" y="253" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">44</text>
+    <rect x="927" y="241" width="49" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="927" y="241" width="32.3" height="11" rx="3" fill="#007767"/>
+    <text x="1050" y="253" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">49.4 s</text>
+    <rect x="28" y="277" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="322" font-size="19" font-weight="700" text-anchor="start" fill="#172b45">Opus 5.5</text>
+    <text x="28" y="347" font-size="17" font-weight="400" text-anchor="start" fill="#425b73">Claude Code</text>
+    <rect x="239" y="295" width="10" height="13" rx="2" fill="#566983"/>
+    <text x="259" y="308" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">Shell</text>
+    <text x="519" y="308" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">14 / 16</text>
+    <rect x="552" y="296" width="107" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="552" y="296" width="38.68" height="11" rx="3" fill="#566983"/>
+    <text x="704" y="308" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">47</text>
+    <rect x="734" y="296" width="117" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="734" y="296" width="49.14" height="11" rx="3" fill="#566983"/>
+    <text x="896" y="308" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">42</text>
+    <rect x="927" y="296" width="49" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="927" y="296" width="7.66" height="11" rx="3" fill="#566983"/>
+    <text x="1050" y="308" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">11.7 s</text>
+    <rect x="239" y="326" width="10" height="13" rx="2" fill="#8b5718"/>
+    <text x="259" y="339" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">Shell + guidance</text>
+    <text x="519" y="339" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">13 / 16</text>
+    <rect x="552" y="327" width="107" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="552" y="327" width="38.68" height="11" rx="3" fill="#8b5718"/>
+    <text x="704" y="339" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">47</text>
+    <rect x="734" y="327" width="117" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="734" y="327" width="54.99" height="11" rx="3" fill="#8b5718"/>
+    <text x="896" y="339" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">47</text>
+    <rect x="927" y="327" width="49" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="927" y="327" width="7.85" height="11" rx="3" fill="#8b5718"/>
+    <text x="1050" y="339" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">12.0 s</text>
+    <rect x="239" y="357" width="10" height="13" rx="2" fill="#4357b6"/>
+    <text x="259" y="370" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">MCP</text>
+    <text x="519" y="370" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">13 / 16</text>
+    <rect x="552" y="358" width="107" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="552" y="358" width="30.45" height="11" rx="3" fill="#4357b6"/>
+    <text x="704" y="370" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">37</text>
+    <rect x="734" y="358" width="117" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="734" y="358" width="36.27" height="11" rx="3" fill="#4357b6"/>
+    <text x="896" y="370" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">31</text>
+    <rect x="927" y="358" width="49" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="927" y="358" width="9.03" height="11" rx="3" fill="#4357b6"/>
+    <text x="1050" y="370" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">13.8 s</text>
+    <rect x="239" y="388" width="10" height="13" rx="2" fill="#007767"/>
+    <text x="259" y="401" font-size="17" font-weight="700" text-anchor="start" fill="#172b45">MCP + guidance</text>
+    <text x="519" y="401" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">15 / 16</text>
+    <rect x="552" y="389" width="107" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="552" y="389" width="32.92" height="11" rx="3" fill="#007767"/>
+    <text x="704" y="401" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">40</text>
+    <rect x="734" y="389" width="117" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="734" y="389" width="40.95" height="11" rx="3" fill="#007767"/>
+    <text x="896" y="401" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">35</text>
+    <rect x="927" y="389" width="49" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="927" y="389" width="9.49" height="11" rx="3" fill="#007767"/>
+    <text x="1050" y="401" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">14.5 s</text>
+    <rect x="28" y="425" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="470" font-size="19" font-weight="700" text-anchor="start" fill="#172b45">GPT-6.3 Astra</text>
+    <text x="28" y="495" font-size="17" font-weight="400" text-anchor="start" fill="#425b73">Codex</text>
+    <rect x="239" y="443" width="10" height="13" rx="2" fill="#566983"/>
+    <text x="259" y="456" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">Shell</text>
+    <text x="519" y="456" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">15 / 16</text>
+    <rect x="552" y="444" width="107" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="552" y="444" width="18.11" height="11" rx="3" fill="#566983"/>
+    <text x="704" y="456" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">22</text>
+    <rect x="734" y="444" width="117" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="734" y="444" width="18.72" height="11" rx="3" fill="#566983"/>
+    <text x="896" y="456" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">16</text>
+    <rect x="927" y="444" width="49" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="927" y="444" width="5.98" height="11" rx="3" fill="#566983"/>
+    <text x="1050" y="456" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">9.2 s</text>
+    <rect x="239" y="474" width="10" height="13" rx="2" fill="#8b5718"/>
+    <text x="259" y="487" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">Shell + guidance</text>
+    <text x="519" y="487" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">16 / 16</text>
+    <rect x="552" y="475" width="107" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="552" y="475" width="18.93" height="11" rx="3" fill="#8b5718"/>
+    <text x="704" y="487" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">23</text>
+    <rect x="734" y="475" width="117" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="734" y="475" width="19.89" height="11" rx="3" fill="#8b5718"/>
+    <text x="896" y="487" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">17</text>
+    <rect x="927" y="475" width="49" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="927" y="475" width="5.97" height="11" rx="3" fill="#8b5718"/>
+    <text x="1050" y="487" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">9.1 s</text>
+    <rect x="239" y="505" width="10" height="13" rx="2" fill="#4357b6"/>
+    <text x="259" y="518" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">MCP</text>
+    <text x="519" y="518" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">16 / 16</text>
+    <rect x="552" y="506" width="107" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="552" y="506" width="46.09" height="11" rx="3" fill="#4357b6"/>
+    <text x="704" y="518" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">56</text>
+    <rect x="734" y="506" width="117" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="734" y="506" width="22.23" height="11" rx="3" fill="#4357b6"/>
+    <text x="896" y="518" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">19</text>
+    <rect x="927" y="506" width="49" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="927" y="506" width="13.6" height="11" rx="3" fill="#4357b6"/>
+    <text x="1050" y="518" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">20.8 s</text>
+    <rect x="239" y="536" width="10" height="13" rx="2" fill="#007767"/>
+    <text x="259" y="549" font-size="17" font-weight="700" text-anchor="start" fill="#172b45">MCP + guidance</text>
+    <text x="519" y="549" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">16 / 16</text>
+    <rect x="552" y="537" width="107" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="552" y="537" width="32.1" height="11" rx="3" fill="#007767"/>
+    <text x="704" y="549" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">39</text>
+    <rect x="734" y="537" width="117" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="734" y="537" width="26.91" height="11" rx="3" fill="#007767"/>
+    <text x="896" y="549" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">23</text>
+    <rect x="927" y="537" width="49" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="927" y="537" width="11.35" height="11" rx="3" fill="#007767"/>
+    <text x="1050" y="549" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">17.4 s</text>
+    <rect x="28" y="573" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="604" font-size="16" font-weight="400" text-anchor="start" fill="#43556e">Each column uses one scale across agents. A single agent call can issue multiple simulated Slurm commands.</text>
+  </g>
+</svg>

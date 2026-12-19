@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 646" width="1080" height="646" role="img" aria-labelledby="title desc">
+  <title id="title">Server replies and pilot accuracy · Jobs 63498512 and 63488724</title>
+  <desc id="desc">Mean reply tokens and pass counts. The earlier Neon pilot passed 15 of 16 in each condition and made 30 MCP calls without guidance and 28 with it. Reply token counts were unavailable.</desc>
+  <rect width="1080" height="646" rx="14" fill="#f7f9fc"/>
+  <g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+    <text x="28" y="42" font-size="28" font-weight="700" fill="#172b45" text-anchor="start">Server replies and pilot accuracy</text>
+    <text x="1052" y="40" font-size="16" font-weight="700" fill="#435b74" text-anchor="end">Astra and Opus   ·   Job 63498512   ·   15e3cb7</text>
+    <text x="28" y="74" font-size="18" font-weight="400" fill="#435b74" text-anchor="start">Mean reply tokens include questions with no calls. Calls and passes are totals for each configuration.</text>
+    <rect x="28" y="94" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="start">Model</text>
+    <text x="146" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="start">Configuration</text>
+    <text x="424" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="start">Reply tokens per question</text>
+    <text x="814" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="end">Mean</text>
+    <text x="925" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="end">Calls</text>
+    <text x="1050" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="end">Passed</text>
+    <text x="28" y="169" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Astra</text>
+    <text x="28" y="193" font-size="15" font-weight="400" fill="#435b74" text-anchor="start">Codex</text>
+    <text x="146" y="169" font-size="19" font-weight="400" fill="#172b45" text-anchor="start">Shell only</text>
+    <text x="814" y="169" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">—</text>
+    <text x="925" y="169" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">0</text>
+    <text x="1050" y="169" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">30 / 32</text>
+    <text x="146" y="206" font-size="19" font-weight="400" fill="#172b45" text-anchor="start">MCP only</text>
+    <rect x="389" y="191" width="329" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="389" y="191" width="298.43" height="16" rx="3" fill="#607895"/>
+    <text x="814" y="206" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">183.6</text>
+    <text x="925" y="206" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">32</text>
+    <text x="1050" y="206" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">32 / 32</text>
+    <text x="146" y="243" font-size="19" font-weight="700" fill="#00766b" text-anchor="start">MCP + full skill</text>
+    <rect x="389" y="228" width="329" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="389" y="228" width="298.53" height="16" rx="3" fill="#00766b"/>
+    <text x="814" y="243" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">183.7</text>
+    <text x="925" y="243" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">34</text>
+    <text x="1050" y="243" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">32 / 32</text>
+    <rect x="28" y="268" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="308" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Opus</text>
+    <text x="28" y="332" font-size="15" font-weight="400" fill="#435b74" text-anchor="start">Claude Code</text>
+    <text x="146" y="308" font-size="19" font-weight="400" fill="#172b45" text-anchor="start">Shell only</text>
+    <text x="814" y="308" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">—</text>
+    <text x="925" y="308" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">0</text>
+    <text x="1050" y="308" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">29 / 32</text>
+    <text x="146" y="345" font-size="19" font-weight="400" fill="#172b45" text-anchor="start">MCP only</text>
+    <rect x="389" y="330" width="329" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="389" y="330" width="329" height="16" rx="3" fill="#607895"/>
+    <text x="814" y="345" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">202.4</text>
+    <text x="925" y="345" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">37</text>
+    <text x="1050" y="345" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">32 / 32</text>
+    <text x="146" y="382" font-size="19" font-weight="700" fill="#00766b" text-anchor="start">MCP + short guidance</text>
+    <rect x="389" y="367" width="329" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="389" y="367" width="315.8" height="16" rx="3" fill="#00766b"/>
+    <text x="814" y="382" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">194.3</text>
+    <text x="925" y="382" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">35</text>
+    <text x="1050" y="382" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">31 / 32</text>
+    <rect x="28" y="407" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <rect x="20" y="423" width="1040" height="36" rx="5" fill="#e6edf5"/>
+    <text x="28" y="447" font-size="17" font-weight="700" fill="#172b45" text-anchor="start">Earlier pilot   ·   One pass with the original skill and scoring rules</text>
+    <text x="1050" y="447" font-size="16" font-weight="700" fill="#435b74" text-anchor="end">Job 63488724   ·   a4cf995</text>
+    <text x="28" y="494" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Neon</text>
+    <text x="28" y="518" font-size="15" font-weight="400" fill="#435b74" text-anchor="start">Antigravity</text>
+    <text x="146" y="494" font-size="19" font-weight="400" fill="#172b45" text-anchor="start">Shell only</text>
+    <text x="814" y="494" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">—</text>
+    <text x="925" y="494" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">0</text>
+    <text x="1050" y="494" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">15 / 16</text>
+    <text x="146" y="531" font-size="19" font-weight="400" fill="#172b45" text-anchor="start">MCP only</text>
+    <text x="424" y="531" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Reply tokens unavailable</text>
+    <text x="814" y="531" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">—</text>
+    <text x="925" y="531" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">30</text>
+    <text x="1050" y="531" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">15 / 16</text>
+    <text x="146" y="568" font-size="19" font-weight="700" fill="#00766b" text-anchor="start">MCP + original skill</text>
+    <text x="424" y="568" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Reply tokens unavailable</text>
+    <text x="814" y="568" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">—</text>
+    <text x="925" y="568" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">28</text>
+    <text x="1050" y="568" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">15 / 16</text>
+    <rect x="28" y="593" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="624" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Reply counts use o200k_base. The earlier pilot recorded calls and outcomes without tokenizing replies.</text>
+  </g>
+</svg>
