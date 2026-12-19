@@ -1,6 +1,7 @@
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -220,3 +221,30 @@ def test_prepare_checks_real_server_import_without_launch(tmp_path):
     result = _run({"NERSC_MCP_DATA": str(data)}, tmp_path, "--prepare")
     assert result.returncode == 0, result.stderr
     assert not result.stdout
+
+
+@pytest.mark.parametrize("broken", [False, True])
+def test_standard_launch_reuses_import_and_repairs_only_on_import_failure(tmp_path, broken):
+    data = _healthy_data(tmp_path / "runtime")
+    venv = data / "venv"
+    bindir = venv / "bin"
+    (venv / "pyvenv.cfg").touch()
+    _write_executable(bindir / "nersc-mcp", f"#!{bindir}/python3\nraise AssertionError\n")
+    _write_executable(bindir / "python3", f"""#!/bin/sh
+exec "{sys.executable}" -I -c 'import sys
+sys.path.insert(0, sys.argv.pop(1))
+exec(sys.argv.pop(1))' "$HOME" "$3" "$4"
+""")
+    package = tmp_path / "nersc_mcp"
+    package.mkdir()
+    (package / "__init__.py").touch()
+    (package / "server.py").write_text(
+        "raise ImportError('broken')\n" if broken else "def main(): print('served')\n"
+    )
+    result = _run({"NERSC_MCP_DATA": str(data)}, tmp_path)
+    if broken:
+        assert result.returncode != 0
+        assert "requested --refresh" in result.stderr
+    else:
+        assert result.returncode == 0, result.stderr
+        assert result.stdout.strip() == "served"

@@ -166,8 +166,6 @@ sanity_ok() {
 
     script="$VENV/bin/nersc-mcp"
     [ -x "$script" ] || return 1
-    "$VENV/bin/python3" -c 'from nersc_mcp.server import app' >/dev/null 2>&1 || return 1
-
     first=""
     IFS= read -r first < "$script" || [ -n "$first" ] || return 1
     case "$first" in
@@ -201,6 +199,10 @@ sanity_ok() {
     command -v "$interp" >/dev/null 2>&1
 }
 
+import_ok() {
+    "$VENV/bin/python3" -c 'from nersc_mcp.server import app' >/dev/null 2>&1
+}
+
 select_python
 validate_python
 mkdir -p "$DATA" || die "cannot create data directory: $DATA"
@@ -216,6 +218,21 @@ elif ! stamp_matches_python; then
     rebuild_reason="$(stamp_mismatch_reason)"
 elif ! sanity_ok; then
     rebuild_reason="venv failed bootstrap sanity check"
+elif [ "${1:-}" != "--prepare" ] && [ -f "$VENV/pyvenv.cfg" ] &&
+        [ -x "$VENV/bin/python3" ] &&
+        { IFS= read -r shebang < "$VENV/bin/nersc-mcp" &&
+          [[ "$shebang" = "#!$VENV/bin/python3" || "$shebang" = "#!$VENV/bin/python" ]]; }; then
+    # Reuse the checked import for stdio. A failed import gets one rebuild.
+    exec "$VENV/bin/python3" -I -c '
+import os, sys
+try:
+    from nersc_mcp.server import main
+except Exception:
+    os.execv("/bin/bash", ["bash", sys.argv[1], "--refresh"])
+main()
+' "${BASH_SOURCE[0]}"
+elif ! import_ok; then
+    rebuild_reason="venv failed bootstrap import check"
 else
     rebuild_reason=""
 fi
@@ -223,7 +240,7 @@ fi
 if [ -n "$rebuild_reason" ]; then
     build_venv || die "$rebuild_reason and the automatic rebuild failed using Python interpreter $PY; check $PY --version (nersc-mcp needs >=3.10), disk space in $DATA, and network"
     stamp_matches_root && stamp_matches_python || die "invalid build stamp after bootstrap: $STAMP"
-    sanity_ok || die "server import or console script failed after bootstrap in $VENV"
+    sanity_ok && import_ok || die "server import or console script failed after bootstrap in $VENV"
 fi
 
 [ "${1:-}" != "--prepare" ] || exit 0
