@@ -3,4 +3,4 @@
 Design spec: DESIGN.md at the repo root. Read it before changing anything.
 """
 
-__version__ = "0.2.6"
+__version__ = "0.2.7"

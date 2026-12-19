@@ -20,7 +20,7 @@ def test_codex_manifest_has_required_components_and_matching_version():
     codex = json.loads(CODEX_MANIFEST.read_text(encoding="utf-8"))
     claude = json.loads(CLAUDE_MANIFEST.read_text(encoding="utf-8"))
     assert codex["name"] == claude["name"] == "nersc"
-    assert codex["version"] == claude["version"] == "0.2.6"
+    assert codex["version"] == claude["version"] == "0.2.7"
     assert codex["skills"] == "./skills/"
     assert codex["mcpServers"] == "./.mcp.json"
     assert "hooks" not in codex  # default hooks/hooks.json discovery

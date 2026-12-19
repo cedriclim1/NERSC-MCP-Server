@@ -87,10 +87,31 @@ the whole GPU queue for both sizes.
 5. Call `allocate_interactive` once with the approved settings and keep the returned
    ID. On timeout, check `job_status` or `nersc_status` and confirm accounting before
    refreshing the preview. Never automatically resubmit after a timeout. Use
-   `job_postmortem` first for failures. Release only your exact job ID
-   with `cancel_job` and confirm=true when the entire task finishes or the
-   allocation is idle. Never cancel aged queued
-   work or put cancellation in an individual step's exit trap.
+   `job_postmortem` first for failures. Never cancel aged queued work or put
+   cancellation in an individual step's exit trap.
+
+### Waiting for user input
+
+Apply this to every granted interactive job, including short one-node CPU and
+GPU jobs. Release immediately when the overall goal is complete or the user
+requests release. Finishing one analysis in an open-ended session can leave
+the next step undecided.
+
+1. When work pauses for a decision, approval or next direction, even with no
+   next goal yet, keep the allocation for up to 15 minutes (or the effective
+   compute policy's interval). Set a fixed deadline per job from the start of
+   the pause, capped by remaining walltime. Ask the user what to do next and
+   include the job ID and release time with time zone.
+2. Keep the turn open with an interruptible host wait. In Codex, ask
+   asynchronously and use `clock.sleep` for the remaining time. Never use
+   shell sleeps, Slurm polling or a background process. If the host cannot
+   wake on a deadline, disclose that limitation and release safely.
+3. On direction, resume approved work on the same job. A clarification or
+   reminder does not reset the deadline. A new pause after work resumes gets
+   its own deadline. Never extend walltime or requeue to wait.
+4. At the deadline, check for a reply or resumed work before releasing a
+   still-idle job. For every release use `cancel_job` with your exact job ID
+   and `confirm=true`. Report the outcome, including any cancellation failure.
 
 ## GPU queue diagnosis
 

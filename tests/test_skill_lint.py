@@ -93,6 +93,16 @@ def test_codex_discovery_and_allocation_reuse():
         assert f"`{task}`" in text
 
 
+def test_interactive_wait_policy():
+    skill = " ".join(_skill_text().split())
+    assert "every granted interactive job" in skill
+    assert "15 minutes" in skill and "capped by remaining walltime" in skill
+    assert "interruptible host wait" in skill and "does not reset the deadline" in skill
+    assert "resume approved work on the same job" in skill
+    assert "Release immediately when the overall goal is complete" in skill
+    assert "still-idle job" in skill and "`confirm=true`" in skill
+
+
 def test_skill_bans_login_node_filesystem_scans():
     text = _skill_text()
     assert "NEVER run `du`, `df`, `find`, or other filesystem scans on a login node" in text
@@ -128,4 +138,5 @@ def test_fastmcp_server_exposes_instructions():
 
     assert server.app.instructions == server.NERSC_SERVER_INSTRUCTIONS
     assert "one batched ToolSearch call" in server.app.instructions
+    assert "15 minutes within remaining walltime" in server.app.instructions
     assert "Never run du, df, find" in server.app.instructions

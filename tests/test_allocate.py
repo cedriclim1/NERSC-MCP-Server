@@ -10,13 +10,25 @@ import pytest
 from nersc_mcp.tools import allocate, submit
 
 
-def test_granted_allocation_returns_pattern(monkeypatch):
+@pytest.mark.parametrize("nodes,constraint,time", [
+    (1, "cpu", "00:05:00"),
+    (1, "gpu", "00:30:00"),
+    (2, "gpu&hbm40g", "01:00:00"),
+    (4, "gpu&hbm80g", "04:00:00"),
+])
+def test_granted_allocation_returns_pattern_and_release_policy(monkeypatch, nodes, constraint, time):
     monkeypatch.setattr(allocate.slurm, "run",
                         lambda argv, **kwargs:
                         (0, "", "salloc: Granted job allocation 55999\n"))
-    res = allocate.allocate_interactive("m5020", nodes=1)
+    res = allocate.allocate_interactive("test", nodes=nodes, constraint=constraint, time=time)
     assert res["ok"] and res["data"]["jobid"] == "55999"
     assert "SLURM_JOB_ID=55999 srun --jobid=55999" in res["data"]["usage_pattern"]
+    guidance = " ".join(res["hints"])
+    assert "release immediately on overall completion or explicit release" in guidance
+    assert "user input or next steps" in guidance
+    assert "15 minutes within remaining walltime" in guidance
+    assert "still idle at the deadline" in guidance
+    assert "cancel_job with confirm=true" in guidance
 
 
 @pytest.mark.parametrize("stamp,action", [

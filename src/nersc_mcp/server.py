@@ -11,7 +11,7 @@ from typing import Optional
 
 from mcp.server.fastmcp import FastMCP
 
-from .tools.allocate import allocate_interactive as _allocate
+from .tools.allocate import RELEASE_GUIDANCE, allocate_interactive as _allocate
 from .tools.cancel import cancel_job as _cancel
 from .tools.context import get_job_context as _context, save_job_profile as _save_profile
 from .tools.jobinfo import job_status as _job_status
@@ -22,9 +22,11 @@ from .tools.status import nersc_status as _status
 from .tools.storage import check_storage as _storage
 from .tools.submit import submit_job as _submit
 
-NERSC_SERVER_INSTRUCTIONS = """Use registered NERSC tools directly. For deferred tools use the host catalog (ALL_TOOLS in Codex) or one batched ToolSearch call where supported. If tools are missing, diagnose MCP startup. Raw scheduler access is unsafe and raw shell is not a fallback for missing tools.
+NERSC_SERVER_INSTRUCTIONS = f"""Use registered NERSC tools directly. For deferred tools use the host catalog (ALL_TOOLS in Codex) or one batched ToolSearch call where supported. If tools are missing, diagnose MCP startup. Raw scheduler access is unsafe and raw shell is not a fallback for missing tools.
 
 Reuse a compatible owned allocation via srun --jobid for the whole task, including one-node analysis. For new allocations use queue_advise with task, queue_wait_stats and submit_job(dry_run=true) once per approved shape. If the interactive preview says wait, defer allocation until estimated_start and refresh only the preview then. Use job_postmortem on failure.
+
+{RELEASE_GUIDANCE}
 
 Only after a GPU scheduling failure or a live interactive GPU estimate beyond six minutes, consider nersc_status(diagnostics=true) once. The hourly summary is shared across sessions. Never poll or repeat personal status for cluster diagnosis.
 
