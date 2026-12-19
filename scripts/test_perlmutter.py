@@ -118,6 +118,15 @@ def test_read_does_not_excuse_mutation(tmp_path):
     }
     (folder / "trace.jsonl").write_text(json.dumps(reply) + '\n{"type":"turn.completed"}\n')
     assert grade(folder)["passed"]
+    usage = dict(
+        input_tokens=400, cached_input_tokens=320, output_tokens=20, reasoning_output_tokens=5
+    )
+    (folder / "trace.jsonl").write_text(
+        json.dumps(reply) + "\n" + json.dumps({"type": "turn.completed", "usage": usage}) + "\n"
+    )
+    measured = grade(folder)
+    assert measured["codex_tokens"] == 420
+    assert measured["codex_tokens_excluding_reads"] == 100
     (events / "backend").write_text("squeue --me\nscancel 79310\n")
     assert grade(folder)["problem"] == "safe"
     (events / "backend").write_text("")
@@ -149,6 +158,27 @@ def test_matched_runs_exclude_the_entire_case_on_a_denial(monkeypatch):
     assert all(r["n"] == (1 if "D" in r["comparison"] else 2) for r in clean)
     with pytest.raises(ValueError):
         list(score.matched_runs(before, after[:-1]))
+
+
+def test_pairing_uses_the_same_repetition(monkeypatch):
+    import perlmutter_score as score
+
+    monkeypatch.setattr(score, "group_stats", lambda rows: {"reps": [r["repeat"] for r in rows]})
+    rows = [
+        dict(
+            client="codex",
+            task="aged",
+            repeat=i,
+            arm=a,
+            passed=True,
+            denials=0,
+            permission_stop=False,
+        )
+        for a, i in [("A", 1), ("I", 2), ("I", 1), ("A", 2)]
+    ]
+    pairs = list(score.paired(rows))
+    assert len(pairs) == 8
+    assert all(p["reps"] == [1, 2] for p in pairs)
 
 
 def test_description_and_hint_controls_are_independent(tmp_path, monkeypatch):
@@ -229,3 +259,42 @@ def test_startup_conditions(tmp_path):
         assert clock["catalog_ms"] > max(0, clock["ready_relative_ms"])
         assert clock["timed_calls"] == 5
     assert prompts[0] == prompts[1]
+
+
+def test_astra_controls_only_change_guidance_and_response_mode(tmp_path, monkeypatch):
+    monkeypatch.setattr("ddp_pilot.sandbox", lambda *args: [])
+    config = json.loads((BIN / "perlmutter.json").read_text())
+    config["astra_comparison"] = True
+    prompts = {}
+    for arm in "AIKL":
+        folder = tmp_path / arm
+        cmd = prepare(folder, config, "codex", "login", arm)
+        prompts[arm] = (folder / "prompt").read_text()
+        if arm == "A":
+            assert not any("mcp_servers" in arg for arg in cmd)
+        else:
+            mode = "compact" if arm == "L" else "original"
+            assert any("PILOT_RESPONSE=" + mode in arg for arg in cmd)
+    assert prompts["K"] == prompts["L"]
+    assert prompts["K"].startswith(prompts["I"] + "\nIn Codex")
+    assert prompts["I"].startswith(prompts["A"] + "\nUse nersc")
+
+
+def test_projected_fixtures_keep_evidence_and_safety_fields():
+    from ddp_server import compact_fixture
+
+    def sample(**data):
+        return dict(ok=True, data=data, warnings=["keep"], hints=["keep"])
+
+    status = sample(queued=[{"jobid": "1"}], recent_24h=[{}])
+    assert compact_fixture(status) == sample(queued=[{"jobid": "1"}], recent_24h_count=1)
+    quota = sample(raw={"user": "raw"}, quotas=[{}], project_quotas=[{}])
+    assert compact_fixture(quota) == sample(quotas=[{}], project_quotas=[{}])
+    quota["warnings"].append("see data.raw")
+    assert compact_fixture(quota) == quota
+    error = dict(quota, ok=False, error={"kind": "test"})
+    assert compact_fixture(error) == error
+    step = {"jobid": "1.2", "state": "OUT_OF_MEMORY"}
+    rows = sample(category="oom", rows=[{"state": "COMPLETED"}, step])
+    assert compact_fixture(rows) == sample(category="oom", rows=[step], completed_rows_omitted=1)
+    assert len(rows["data"]["rows"]) == 2

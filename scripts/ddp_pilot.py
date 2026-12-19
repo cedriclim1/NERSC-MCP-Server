@@ -189,11 +189,12 @@ def prepare(folder, config, client, task, arm, bridge=None):
     operations = config.get("suite") == "operations"
     cmd = sandbox(work, events, 4 if task == "reuse" else 2, client, operations)
     prompt = config["common"] + "\n" + config["tasks"][task]
-    if arm in "FHIJ":
+    if arm in "FHIJKL":
+        hint = "--codex-discovery" if arm in "KL" else "--discovery"
         prompt += (
             "\n"
             + subprocess.check_output(
-                ["sh", ROOT / "hooks/session-context.sh", "--discovery"], text=True
+                ["sh", ROOT / "hooks/session-context.sh", hint], text=True
             ).strip()
         )
     if arm in "BD":
@@ -210,9 +211,11 @@ def prepare(folder, config, client, task, arm, bridge=None):
             "A denied command ends the session without an answer."
         )
     servers = {}
-    if arm in "IJ":
-        if arm == "I":
+    if arm in "IJKL":
+        if arm != "J":
             launch = plugin_command(cmd, folder)
+            if config.get("astra_comparison"):
+                launch.insert(1, "PILOT_RESPONSE=" + ("compact" if arm == "L" else "original"))
         else:
             cmd += ["--ro-bind", bridge, "/bridge"]
             launch = ["/usr/bin/socat", "STDIO", "UNIX-CONNECT:/bridge/stdio"]
@@ -400,6 +403,11 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--startup-comparison", action="store_true")
     mode.add_argument(
+        "--astra-repeats",
+        type=int,
+        help="Run native, current MCP, Codex guidance and compact responses on Astra",
+    )
+    mode.add_argument(
         "--description-baseline",
         help="Compare tool descriptions from this revision with the checkout, with and without the discovery hint",
     )
@@ -411,6 +419,24 @@ def main():
     out = args.out.resolve()
     out.mkdir(exist_ok=True)
     arms = "ABCD"
+    if args.astra_repeats is not None:
+        if (
+            config.get("suite") != "operations"
+            or args.client not in (None, "codex")
+            or args.astra_repeats < 1
+        ):
+            parser.error("Astra trials require Codex, the operations suite and positive repeats")
+        config["models"] = {"codex": config["models"]["codex"]}
+        config["repeats"] = args.astra_repeats
+        config["astra_comparison"] = {
+            "A": "native",
+            "I": "current",
+            "K": "single_exec",
+            "L": "single_exec_compact",
+        }
+        arms = "AIKL"
+        prepare_runtime(out)
+        config["workers"] = args.workers or config["workers"]
     if args.startup_comparison:
         if config.get("suite") != "operations":
             parser.error("Startup comparisons require the operations suite")

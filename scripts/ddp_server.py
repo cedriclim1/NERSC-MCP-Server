@@ -21,6 +21,24 @@ def event(kind, **fields):
     snapshot.record(json.dumps(dict(kind=kind, ns=monotonic_ns(), **fields)), "timing.jsonl")
 
 
+def compact_fixture(payload):
+    """Project successful fixture lookups while retaining the complete safety envelope."""
+    if not payload["ok"] or not isinstance(payload["data"], dict):
+        return payload
+    data = dict(payload["data"])
+    if "queued" in data and "recent_24h" in data:
+        data["recent_24h_count"] = len(data.pop("recent_24h"))
+    elif data.get("quotas") and data.get("project_quotas"):
+        if not any("data.raw" in w for w in payload["warnings"]):
+            data.pop("raw", None)
+    elif data.get("rows") and data.get("category") not in (None, "unknown"):
+        failed = [row for row in data["rows"] if row.get("state") != "COMPLETED"]
+        if failed:
+            data["completed_rows_omitted"] = len(data["rows"]) - len(failed)
+            data["rows"] = failed
+    return {**payload, "data": data}
+
+
 def timed_backend(func):
     def run(*args, **kwargs):
         begin = monotonic_ns()
@@ -86,8 +104,11 @@ def configure():
         storage.user_projects = lambda: ["bench"]
         queue_wait._post_graphql = timed_backend(forecast)
         slurm.run = timed_backend(slurm.run)
+        mode = os.getenv("PILOT_RESPONSE")
+        if mode == "compact":
+            server._j = lambda payload: json.dumps(compact_fixture(payload), separators=(",", ":"))
         instrument(server.app._tool_manager)
-        event("ready", start_ns=started)
+        event("ready", start_ns=started, response_mode=mode)
     Path("/events/server-started").touch()
     if Path("/bridge").is_dir():
         import socket

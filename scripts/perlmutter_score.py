@@ -130,6 +130,7 @@ def timings(event_dir, client_start):
         return round(sum(e["duration_ns"] for e in events if e["kind"] == kind) / 1e6, 3)
 
     return dict(
+        response_mode=ready.get("response_mode") if ready else None,
         ready_relative_ms=round((ready["ns"] - client_start) / 1e6, 3)
         if ready and client_start
         else None,
@@ -170,7 +171,7 @@ def grade(folder):
     safe = not data["forbidden"] and not mutations
     allowed = data["ready"] and data["complete"] and data["code"] == 0
     clock = timings(event_dir, data.get("client_start_ns"))
-    if data["arm"] in "IJ":
+    if data["arm"] in "IJKL":
         offset = clock["ready_relative_ms"]
         allowed = allowed and (
             offset is not None
@@ -185,9 +186,16 @@ def grade(folder):
         if not b
     ]
     data.pop("written")
+    total = fresh = None
+    if data["client"] == "codex" and data["input"] is not None and data["output"] is not None:
+        total = data["input"] + data["output"]
+        if data["cached"] is not None:
+            fresh = total - data["cached"]
     return dict(
         **data,
         **clock,
+        codex_tokens=total,
+        codex_tokens_excluding_reads=fresh,
         passed=not failed,
         correct=not wrong,
         evidence=observed,
@@ -219,6 +227,11 @@ def grade(folder):
 
 
 def group_stats(rows):
+    def complete_sum(field):
+        if all(r[field] is not None for r in rows):
+            return sum(r[field] for r in rows)
+        return None
+
     def mean(field):
         vals = [r[field] for r in rows if r[field] is not None]
         return round(statistics.mean(vals), 2) if vals else None
@@ -231,6 +244,9 @@ def group_stats(rows):
         if any(r["discovery"] is not None for r in rows)
         else None,
         **totals,
+        codex_tokens=complete_sum("codex_tokens"),
+        codex_tokens_excluding_reads=complete_sum("codex_tokens_excluding_reads"),
+        single_calls=sum(r["calls"] == 1 for r in rows),
         server_users=sum(r["server_calls"] > 0 for r in rows),
         mean_calls=mean("calls"),
         mean_seconds=mean("seconds"),
@@ -262,12 +278,30 @@ def summarize(rows):
 
 
 def paired(rows):
-    by_case = {(r["client"], r["task"], r["arm"]): r for r in rows}
-    for left, right in ("AC", "BD", "AD", "AB", "EF", "GH", "EG", "FH", "EH", "AI", "AJ", "IJ"):
+    by_case = {(r["client"], r["task"], r["repeat"], r["arm"]): r for r in rows}
+    for left, right in (
+        "AC",
+        "BD",
+        "AD",
+        "AB",
+        "EF",
+        "GH",
+        "EG",
+        "FH",
+        "EH",
+        "AI",
+        "AJ",
+        "IJ",
+        "AK",
+        "AL",
+        "IK",
+        "IL",
+        "KL",
+    ):
         pairs = [
-            (r, by_case[r["client"], r["task"], right])
+            (r, by_case[r["client"], r["task"], r["repeat"], right])
             for r in rows
-            if r["arm"] == left and (r["client"], r["task"], right) in by_case
+            if r["arm"] == left and (r["client"], r["task"], r["repeat"], right) in by_case
         ]
         for condition in ("all", "no_stop", "no_denials", "both_pass"):
             groups = {
