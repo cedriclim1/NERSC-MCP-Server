@@ -1,5 +1,7 @@
 import asyncio
 import json
+import subprocess
+import sys
 from inspect import signature
 from pathlib import Path
 
@@ -41,3 +43,14 @@ def test_only_frequent_reads_are_marked_for_upfront_loading():
         if wire.get("_meta", {}).get("anthropic/alwaysLoad") is True:
             marked.add(tool.name)
     assert marked == (expected if "meta" in signature(server.app.tool).parameters else set())
+
+
+def test_catalog_does_not_load_job_mutations():
+    subprocess.run([sys.executable, "-c", """
+import asyncio
+import sys
+from nersc_mcp.server import app
+assert len(asyncio.run(app.list_tools())) == 11
+for module in ("submit", "allocate", "cancel", "status", "context"):
+    assert "nersc_mcp.tools." + module not in sys.modules
+"""], check=True, timeout=60)

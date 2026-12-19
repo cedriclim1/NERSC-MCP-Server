@@ -12,16 +12,12 @@ from typing import Optional
 
 from mcp.server.fastmcp import FastMCP
 
-from .tools.allocate import RELEASE_GUIDANCE, allocate_interactive as _allocate
-from .tools.cancel import cancel_job as _cancel
-from .tools.context import get_job_context as _context, save_job_profile as _save_profile
+from .knowledge import RELEASE_GUIDANCE
 from .tools.jobinfo import job_status as _job_status
 from .tools.postmortem import job_postmortem as _postmortem
 from .tools.queue_advise import queue_advise as _queue_advise
 from .tools.queue_wait import queue_wait_stats as _queue_wait_stats
-from .tools.status import nersc_status as _status
 from .tools.storage import check_storage as _storage
-from .tools.submit import submit_job as _submit
 
 NERSC_SERVER_INSTRUCTIONS = f"""Call visible tools directly. Resolve missing schemas via ALL_TOOLS or one batched ToolSearch call. Diagnose missing tools. A raw shell is not a fallback. Use string jobid.
 For storage call check_storage first. Never run du, df, find or compute on login nodes. Size trees via xfer. Never poll.
@@ -44,6 +40,8 @@ def _j(payload: dict) -> str:
 @app.tool()
 def nersc_status(diagnostics: bool = False) -> str:
     """List your jobs and recent accounting. For one job including queue age use job_status. diagnostics=true is a shared hourly summary only for GPU scheduling failures or live interactive GPU estimates beyond six minutes. Never infer live state from it."""
+    from .tools.status import nersc_status as _status
+
     return _j(_status(diagnostics=diagnostics))
 
 
@@ -55,6 +53,8 @@ def submit_job(
                spec: Optional[dict] = None, script_body: Optional[str] = None,
                dry_run: bool = False) -> str:
     """Build and submit a validated sbatch job. Pass spec={nodes,time,constraint:'cpu'|'gpu'|'gpu&hbm40g'|'gpu&hbm80g',qos,account,command,exclude_nodes?:[hostname],gpus?,ntasks_per_node?,cpus_per_task?,gpu_bind?,env_lines?,script_path?,job_name?} or script_body. Use 'gpu' for either size, 'gpu&hbm40g' for 40 GB per GPU or 'gpu&hbm80g' for 80 GB per GPU. Review the exact script first with dry_run=true. For interactive spec previews follow recommended_action before allocating. On wait, refresh at estimated_start."""
+    from .tools.submit import submit_job as _submit
+
     return _j(_submit(spec=spec, script_body=script_body, dry_run=dry_run))
 
 
@@ -73,6 +73,8 @@ def job_postmortem(jobid: str) -> str:
 @app.tool()
 def cancel_job(jobid: str, confirm: bool = False, force: bool = False) -> str:
     """Cancel a job. Requires confirm=true. Refuses PENDING jobs older than 60 min unless force=true — queue age accrues scheduler priority and cancelling discards it."""
+    from .tools.cancel import cancel_job as _cancel
+
     return _j(_cancel(jobid, confirm=confirm, force=force))
 
 
@@ -94,6 +96,8 @@ def queue_wait_stats(constraint: str, qos: str, hours: float, nodes: int = 1,
 def allocate_interactive(account: str, nodes: int = 1, time: str = "04:00:00",
                          constraint: str = "gpu", exclude_nodes: Optional[list[str]] = None) -> str:
     """Request one persistent allocation after interactive dry-run advice. If advised to wait, defer this call. Use constraint='gpu' (default) for either size, 'gpu&hbm40g' for 40 GB per GPU, 'gpu&hbm80g' for 80 GB per GPU or 'cpu' for CPU only. Reuse the returned srun --jobid pattern for the whole task."""
+    from .tools.allocate import allocate_interactive as _allocate
+
     return _j(_allocate(account, nodes=nodes, time=time, constraint=constraint,
                         exclude_nodes=exclude_nodes))
 
@@ -107,6 +111,8 @@ def check_storage(need: str = "") -> str:
 @app.tool(**_PRELOAD)
 def get_job_context(script_path: str) -> str:
     """Use script_path="" for account associations only. A real path adds profile, history, hash and CUDA checks. Never auto-apply an account."""
+    from .tools.context import get_job_context as _context
+
     return _j(_context(script_path))
 
 
@@ -114,6 +120,8 @@ def get_job_context(script_path: str) -> str:
 def save_job_profile(script_path: str, profile: dict,
                      set_default_account: bool = False) -> str:
     """Save the user-confirmed submit profile for a script path, optionally remembering profile.account as the session/user default account."""
+    from .tools.context import save_job_profile as _save_profile
+
     return _j(_save_profile(script_path, profile, set_default_account=set_default_account))
 
 

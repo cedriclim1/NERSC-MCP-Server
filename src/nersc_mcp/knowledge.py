@@ -37,6 +37,15 @@ QOS = {
                 "note": "free but very low priority; only when allocation is exhausted"},
 }
 
+# Interactive release policy shared by the server and the allocation response.
+RELEASE_GUIDANCE = (
+    "For every interactive job, release immediately on overall completion or explicit release. "
+    "While awaiting user input or next steps, announce the job ID and deadline, then wait "
+    "up to 15 minutes within remaining walltime using an interruptible host wait. "
+    "Reuse the job on direction, or release if still idle at the deadline. "
+    "Release only your exact job ID via cancel_job with confirm=true."
+)
+
 # Default pending timeout, independent of walltime (docs.nersc.gov/jobs/interactive/).
 INTERACTIVE_TIMEOUT_SECONDS = 6 * 60
 
