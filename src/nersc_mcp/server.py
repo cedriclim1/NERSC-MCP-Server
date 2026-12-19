@@ -26,6 +26,8 @@ NERSC_SERVER_INSTRUCTIONS = """Use registered NERSC tools directly. For deferred
 
 Reuse a compatible owned allocation via srun --jobid for the whole task, including one-node analysis. For new allocations use queue_advise with task, queue_wait_stats and submit_job(dry_run=true) once per approved shape. If the interactive preview says wait, defer allocation until estimated_start and refresh only the preview then. Use job_postmortem on failure.
 
+Only after a GPU scheduling failure or a live interactive GPU estimate beyond six minutes, consider nersc_status(diagnostics=true) once. The hourly summary is shared across sessions. Never poll or repeat personal status for cluster diagnosis.
+
 For any NERSC filesystem, storage, or quota question, call check_storage before any shell probing.
 
 Never run du, df, find, or other filesystem scans on a login node. Directory sizes and quota come from check_storage; sizing a large tree is an xfer-queue job, not a login-node command."""
@@ -38,9 +40,9 @@ def _j(payload: dict) -> str:
 
 
 @app.tool()
-def nersc_status() -> str:
-    """Your SLURM queue on Perlmutter: queued/running jobs with decoded reason codes, plus the last 24 h of completions. Read-only."""
-    return _j(_status())
+def nersc_status(diagnostics: bool = False) -> str:
+    """Default returns your jobs and recent accounting. Only after GPU scheduling failure or a long live interactive GPU estimate use diagnostics=true for a compact hourly snapshot of node states, interactive demand, your limits and major reservations. No polling. Cached diagnostics cannot confirm job state or predict a start."""
+    return _j(_status(diagnostics=diagnostics))
 
 
 @app.tool()

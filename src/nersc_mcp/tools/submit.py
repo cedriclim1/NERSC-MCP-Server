@@ -18,6 +18,7 @@ from pydantic import BaseModel, ValidationError
 from .. import knowledge, slurm, store
 from ..util import err, result
 from .context import history_flags, parse_sacct_job_states
+from .status import reservation_advice
 
 REQUIRED = ("nodes", "time", "constraint", "qos", "account")
 
@@ -280,6 +281,12 @@ def _interactive_advice(spec: dict, warnings: list, hints: list) -> dict:
     limit = knowledge.INTERACTIVE_TIMEOUT_SECONDS
     advice = {"interactive_timeout_minutes": limit // 60, "estimated_start": None,
               "estimated_wait_minutes": None, "recommended_action": "try_once"}
+    gpu = knowledge.NODE_CONSTRAINTS[spec["constraint"]] == "gpu"
+    windows = reservation_advice() if gpu else {}
+    if windows:
+        advice["known_reservations"] = windows
+        warnings.append("Cached reservation schedule for the interactive window may have changed. "
+                        "Use the live start advice for timing.")
     args = interactive_args(spec["account"], spec["constraint"], spec["nodes"], spec["time"],
                             node_exclusions(spec.get("exclude_nodes")))
     if spec.get("gpus") and spec["gpus"] != spec["nodes"] * knowledge.NODES["gpu"]["gpus"]:
@@ -303,6 +310,9 @@ def _interactive_advice(spec: dict, warnings: list, hints: list) -> dict:
     if wait > limit:
         hints.append(f"Wait until {stamp} before requesting nodes. Repeat only the interactive "
                      "dry run then, since the estimate can move. No allocation is pending.")
+        if gpu:
+            hints.append("For unexplained interactive delay, nersc_status(diagnostics=true) "
+                         "can provide a shared hourly GPU summary. Do not poll.")
     else:
         hints.append("Within the interactive start window. Request the approved allocation once.")
     return advice

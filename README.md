@@ -1,6 +1,6 @@
 # NERSC MCP — Claude Code and Codex plugin
 
-NERSC MCP v0.2.5 is a dual Claude Code/Codex plugin for NERSC Perlmutter. It
+NERSC MCP v0.2.6 is a dual Claude Code/Codex plugin for NERSC Perlmutter. It
 provides **exactly 11 knowledge-encoded SLURM/storage tools** plus a shared guided
 workflow for materials science, physics, chemistry, ML, and other NERSC users. The
 same MCP server and safety guardrails run in both clients.
@@ -53,7 +53,7 @@ project with no module loaded. Keep the snapshot in place while installed.
 
 ```bash
 module load python
-SNAPSHOT="$HOME/.local/share/nersc-mcp/codex-0.2.5"
+SNAPSHOT="$HOME/.local/share/nersc-mcp/codex-0.2.6"
 scripts/stage-codex-marketplace.sh "$SNAPSHOT"
 codex plugin marketplace add "$SNAPSHOT"
 codex plugin add nersc@nersc-local
@@ -76,7 +76,7 @@ snapshot directory and explicitly switch the installed cached copy:
 
 ```bash
 module load python
-NEXT="$HOME/.local/share/nersc-mcp/codex-0.2.5-next"
+NEXT="$HOME/.local/share/nersc-mcp/codex-0.2.6-next"
 scripts/stage-codex-marketplace.sh "$NEXT"
 codex plugin remove nersc@nersc-local
 codex plugin marketplace remove nersc-local
@@ -154,7 +154,7 @@ or `"gpu&hbm80g"` for 80 GB per GPU. Pass the same value to `allocate_interactiv
 
 | tool | what it encodes |
 |---|---|
-| `nersc_status` | Your queue, recent completions, and decoded reason codes. |
+| `nersc_status` | Personal queue and recent completions by default. Optional compact GPU diagnostics after scheduling trouble. |
 | `submit_job` | Validated SLURM submission with required account/time/constraint/QOS, GPU requests, env exports, dry-run, and storage/history warnings. |
 | `job_status` | `squeue` + `sacct` state, reason, start estimate, elapsed time, and plain-English explanation. |
 | `job_postmortem` | Failure classification: OOM, time limit, node fail, cancelled, quota, script error, or unknown, with fix hints. |
@@ -186,6 +186,27 @@ If the start is beyond the [six-minute window](https://docs.nersc.gov/jobs/inter
 `estimated_start` (UTC). Otherwise `allocate_now` advises one request.
 `try_once` warns that the estimate is unavailable. Verify the shape before
 proceeding. No request is queued by the preview. Check accounting after a timeout.
+
+## GPU queue diagnostics
+
+Use `nersc_status(diagnostics=true)` only after a GPU scheduling failure or a
+live interactive GPU estimate over six minutes, when the cause is still unclear.
+Ordinary status, batch waits and Iris forecasts never trigger a refresh.
+
+The first diagnostic call collects partition counts, dedicated interactive
+demand by node count, pending reasons and reservation windows. The private
+`~/.nersc-mcp/gpu-diagnostics-v1.json` cache is shared across sessions. Each
+hour permits at most one filtered queue read, one node summary and one
+reservation read. Failures count. There is no automatic refresh or bypass.
+The response omits individual jobs, accounts, node lists and raw output.
+
+Interactive GPU previews read the local calendar for active and upcoming windows
+within four hours, even after the hourly counts expire. They show the largest
+active and upcoming GPU reservations and unscoped maintenance separately.
+For maintenance with no partition specified, the summary uses a 1,000-node
+cutoff to exclude small standing reservations that may cover unrelated nodes.
+Use the observation time to judge freshness. Overlapping partitions and
+reservations cannot be added together or used to guarantee a start.
 
 ## Bare registration fallback
 
