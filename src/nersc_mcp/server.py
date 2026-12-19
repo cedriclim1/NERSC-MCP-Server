@@ -23,13 +23,10 @@ from .tools.status import nersc_status as _status
 from .tools.storage import check_storage as _storage
 from .tools.submit import submit_job as _submit
 
-NERSC_SERVER_INSTRUCTIONS = f"""Call visible NERSC tools directly. For missing schemas use ALL_TOOLS or one batched ToolSearch call. If tools are missing, diagnose startup because raw shell is not a fallback. Pass jobid as a string. Stop when evidence suffices.
-
-Reuse your compatible allocation via srun --jobid. Before allocating, check storage, queue_advise, queue_wait_stats and submit_job(dry_run=true). On wait, refresh only the preview at estimated_start. Require explicit batch approval.
-
-{RELEASE_GUIDANCE}
-
-Use check_storage first for storage questions. Never run du, df, find, scans or compute on login nodes. Size large trees via xfer. Never poll."""
+NERSC_SERVER_INSTRUCTIONS = f"""Call visible tools directly. Resolve missing schemas via ALL_TOOLS or one batched ToolSearch call. Diagnose missing tools. A raw shell is not a fallback. Use string jobid.
+For storage call check_storage first. Never run du, df, find or compute on login nodes. Size trees via xfer. Never poll.
+Reuse owned jobs via srun --jobid. Before allocating check storage, queue_advise, queue_wait_stats and submit_job(dry_run=true). On wait refresh only the preview at estimated_start. Require explicit batch approval.
+{RELEASE_GUIDANCE}"""
 
 app = FastMCP("nersc", instructions=NERSC_SERVER_INSTRUCTIONS)
 
