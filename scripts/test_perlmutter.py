@@ -496,3 +496,42 @@ def test_reversed_client_passes():
         for client in ("claude", "codex"):
             assert ([p for p in first[phase] if p[1].startswith(client)] ==
                     [p for p in reversed(second[phase]) if p[1].startswith(client)])
+
+
+@pytest.mark.parametrize("client", ["codex", "claude"])
+def test_default_profiles_keep_client_features(tmp_path, monkeypatch, client):
+    from cache_pilot import DEFAULT_PROFILES
+
+    monkeypatch.setattr("ddp_pilot.sandbox", lambda *args: [])
+    config = json.loads((BIN / "aobench_pilot.json").read_text())
+    prompts = {}
+    for label, arm in DEFAULT_PROFILES.items():
+        opts = dict(config, cache_pilot=True, client_profile=label)
+        cmd = prepare(tmp_path / label, opts, client, "foreign", arm)
+        assert not {"--disable", "--bare", "--tools", "--disable-slash-commands"} & set(cmd)
+        assert ('web_search="disabled"' not in cmd)
+        assert ("PILOT_PAYLOADS=1" in " ".join(cmd)) == (label != "shell")
+        assert ("/work/references" in cmd) == (label == "skill")
+        prompts[label] = cmd[-1]
+    assert prompts["shell"] == prompts["server"]
+    assert "Use nersc directly." not in prompts["server"]
+    assert "Use nersc directly." in prompts["short"]
+    assert "name: nersc" not in prompts["short"]
+    assert "name: nersc" in prompts["skill"]
+    assert all(config["guidance"] not in prompt for prompt in prompts.values())
+
+
+def test_reply_tokens_checks_call_and_byte_counts(tmp_path):
+    from pilot_overhead import reply_tokens
+
+    counts = dict(server_calls="0", response_bytes="")
+    assert reply_tokens(tmp_path, counts, str.split) == 0
+    (tmp_path / "events").mkdir()
+    path = tmp_path / "events/responses.jsonl"
+    path.write_text(json.dumps(["a b", "é"]) + "\n" + json.dumps(["xyz"]) + "\n")
+    with pytest.raises(ValueError):
+        reply_tokens(tmp_path, counts, str.split)
+    counts.update(server_calls="2", response_bytes="8")
+    assert reply_tokens(tmp_path, counts, str.split) == 4
+    with pytest.raises(ValueError):
+        reply_tokens(tmp_path, dict(counts, response_bytes="7"), str.split)

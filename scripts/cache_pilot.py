@@ -16,6 +16,7 @@ from ddp_pilot import BIN, ROOT, sandbox
 from perlmutter_score import grade
 
 CLIENT_PROFILES = {"default": "A", "minimal": "A", "mcp": "C", "guided": "D"}
+DEFAULT_PROFILES = {"shell": "A", "server": "C", "short": "D", "skill": "D"}
 
 
 def check_site_guard(out, client):
@@ -86,20 +87,20 @@ def packaging_batches(tasks, rng):
             yield f"{block}-{phase}", batch
 
 
-def client_batches(tasks, rng, block):
+def client_batches(tasks, rng, block, profiles=CLIENT_PROFILES):
     """Rotate conditions within each question, reversing both orders on pass two."""
     for phase, keys in phases(tasks, rng).items():
         rep = 2 if phase == "replay" else 1
         batch = []
         for pos in (range(len(keys)) if block == 1 else reversed(range(len(keys)))):
-            labels = list(CLIENT_PROFILES)
+            labels = list(profiles)
             shift = pos % len(labels)
             labels = labels[shift:] + labels[:shift]
             if block == 2:
                 labels.reverse()
             for label in labels:
                 for client in ("codex", "claude"):
-                    batch.append((label, f"{client}-{keys[pos]}-{CLIENT_PROFILES[label]}-{rep}"))
+                    batch.append((label, f"{client}-{keys[pos]}-{profiles[label]}-{rep}"))
         yield phase, batch
 
 
@@ -112,7 +113,7 @@ def stage(out, root, label, config, job, index):
     if label.startswith(("inline", "split")):
         index = label[-1]
         config = dict(config, split_instructions=label.startswith("split"))
-    if label in CLIENT_PROFILES:
+    if label in CLIENT_PROFILES or label in DEFAULT_PROFILES:
         index = config["client_pass"]
         config = dict(config, client_profile=label)
     config = dict(config, cache_pilot=True, question_first=label == "early",
@@ -120,7 +121,7 @@ def stage(out, root, label, config, job, index):
     sha = subprocess.check_output(["git", "-C", root, "rev-parse", "HEAD"], text=True).strip()
     metadata = dict(config=config, root=str(root), sha=sha, job=job, out=str(base))
     (base / "run.json").write_text(json.dumps(metadata, indent=2))
-    if label not in ("default", "minimal"):
+    if label not in ("default", "minimal", "shell"):
         runner.prepare_runtime(base)
     return runner, base, config
 
@@ -133,6 +134,7 @@ def main():
     compare.add_argument("--order-control", action="store_true")
     compare.add_argument("--packaging", action="store_true")
     compare.add_argument("--client-pass", type=int, choices=(1, 2))
+    compare.add_argument("--default-pass", type=int, choices=(1, 2))
     compare.add_argument("--baseline", type=Path, nargs="+", metavar="ROOT")
     args = parser.parse_args()
     job = os.getenv("SLURM_JOB_ID")
@@ -141,9 +143,11 @@ def main():
     config = json.loads(args.config.read_text())
     config["models"] = {k: config["models"][k] for k in ("codex", "claude")}
     roots = {"candidate": ROOT}
-    if args.client_pass:
-        config["client_pass"] = args.client_pass
-        roots = dict.fromkeys(CLIENT_PROFILES, ROOT)
+    block = args.default_pass or args.client_pass
+    if block:
+        profiles = DEFAULT_PROFILES if args.default_pass else CLIENT_PROFILES
+        config["client_pass"] = block
+        roots = dict.fromkeys(profiles, ROOT)
     if args.packaging:
         roots = {f"{mode}{n}": ROOT for n in (1, 2) for mode in ("inline", "split")}
     if args.order_control:
@@ -151,14 +155,14 @@ def main():
     for i, root in enumerate(args.baseline or []):
         roots["baseline" if i == 0 else f"baseline{i + 1}"] = root.resolve()
     out = args.out.resolve()
-    if args.client_pass:
+    if block:
         for client in config["models"]:
             check_site_guard(out, client)
     runs = {label: stage(out, root, label, config, job, i)
             for i, (label, root) in enumerate(roots.items())}
     rng = random.Random(config["seed"])
-    if args.client_pass:
-        batches = dict(client_batches(config["tasks"], rng, args.client_pass))
+    if block:
+        batches = dict(client_batches(config["tasks"], rng, block, profiles))
     elif args.packaging:
         batches = dict(packaging_batches(config["tasks"], rng))
     else:
@@ -179,7 +183,7 @@ def main():
         row = grade(folder, settings["cases"])
         trace = [json.loads(line) for line in (folder / "trace.jsonl").read_text().splitlines()]
         prompt = (folder / "prompt").read_bytes()
-        if args.client_pass:
+        if block:
             init = next((t for t in trace if t.get("subtype") == "init"), {})
             tools = init.get("tools")
             row["builtin_count"] = (sum(not t.startswith("mcp__") for t in tools)
@@ -187,7 +191,7 @@ def main():
             row["skill_count"] = len(init["skills"]) if "skills" in init else None
             row["mcp_count"] = (sum(t.startswith("mcp__nersc__") for t in tools)
                                 if tools is not None else None)
-            row["pass_number"] = args.client_pass
+            row["pass_number"] = block
             row["prompt_bytes"] = len(prompt)
         if args.packaging:
             row["user_hash"] = hashlib.sha256(prompt).hexdigest()

@@ -73,10 +73,10 @@ def instrument(manager):
         try:
             result = await invoke(name, arguments, **kwargs)
             content = result[0] if isinstance(result, tuple) else result
-            if isinstance(content, str):
-                size = len(content.encode())
-            else:
-                size = sum(len(block.text.encode()) for block in content)
+            parts = [content] if isinstance(content, str) else [block.text for block in content]
+            size = sum(len(part.encode()) for part in parts)
+            if os.getenv("PILOT_PAYLOADS") == "1":
+                snapshot.record(json.dumps(parts), "responses.jsonl")
             return result
         finally:
             event(

@@ -194,7 +194,7 @@ def prepare(folder, config, client, task, arm, bridge=None):
         cmd += ["--ro-bind", str(snapshot), "/snapshot.json"]
     profile = config.get("client_profile")
     minimal = profile in ("minimal", "mcp", "guided")
-    cache_pilot = (arm == "D" or profile == "mcp") and config.get("cache_pilot")
+    cache_pilot = (arm == "D" or profile in ("mcp", "server")) and config.get("cache_pilot")
     question_last = cache_pilot and not config.get("question_first")
     prompt = config["common"]
     if not question_last:
@@ -217,7 +217,7 @@ def prepare(folder, config, client, task, arm, bridge=None):
                 ["sh", ROOT / "hooks/session-context.sh", *options], text=True
             )
         prompt += "\n" + hook
-        if not profile:
+        if not profile or profile == "skill":
             skill = ROOT / "skills/nersc"
             prompt += (skill / "SKILL.md").read_text()
             cmd += ["--ro-bind", str(skill / "references"), "/work/references"]
@@ -240,6 +240,8 @@ def prepare(folder, config, client, task, arm, bridge=None):
     servers = {}
     if cache_pilot:
         launch = plugin_command(cmd, folder)
+        if profile in ("server", "short", "skill"):
+            launch.insert(1, "PILOT_PAYLOADS=1")
         servers["nersc"] = dict(command=launch[0], args=launch[1:])
     elif arm in "IJKL":
         if arm != "J":
