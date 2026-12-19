@@ -1,9 +1,4 @@
-"""cancel_job — guarded scancel (DESIGN.md §4.5, invariants I4+I5).
-
-Queue age accrues SLURM priority: cancelling a long-pending job and resubmitting
-sends the work to the back of the line (wiki: friction-points §3, tomo lesson
-queue-age-is-priority-never-cancel-aged-jobs). Hence the age guard.
-"""
+"""Guard cancellation against lost queue priority (DESIGN.md §4.5, I4 and I5)."""
 
 from __future__ import annotations
 

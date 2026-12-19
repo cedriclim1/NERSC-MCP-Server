@@ -1,132 +1,123 @@
-# NERSC MCP — Claude Code and Codex plugin
+# NERSC MCP for Perlmutter
 
-NERSC MCP v0.2.7 is a dual Claude Code/Codex plugin for NERSC Perlmutter. It
-provides **exactly 11 knowledge-encoded SLURM/storage tools** plus a shared guided
-workflow for materials science, physics, chemistry, ML, and other NERSC users. The
-same MCP server and safety guardrails run in both clients.
+NERSC MCP v0.2.7 gives Claude Code and Codex 11 tools to plan, submit and
+diagnose Slurm jobs and check storage on Perlmutter. Both plugins include the
+same MCP server, guided skill and session hook.
 
-## Quickstart
+## Before you install
 
-In Claude Code:
+Use a Perlmutter login shell with your own NERSC account, Python 3.10 or
+newer, and the client you plan to use. Run `module load python` before
+starting the client or point the plugin at an absolute Python executable.
+The installer needs access to Python package downloads.
+
+The server runs with your permissions. It can submit jobs that consume your
+allocation and cancel jobs with confirmation. Start with a read-only request
+such as “Show my queue” or ask for a dry run. Review the account, resource
+request and script before approving a submission.
+
+Choose one setup per client to avoid duplicate registrations.
+
+## Claude Code
+
+Run these commands inside Claude Code on Perlmutter.
 
 ```text
 /plugin marketplace add cedriclim1/nersc-claude-plugin
 /plugin install nersc@nersc-claude-plugin
 ```
 
-After install:
+Use `/mcp` to check that `nersc` is connected. Ask for `nersc_status`, then
+use `/nersc` for guided job or storage assistance. If prompted, **Python
+interpreter** and **Install/data directory** are optional. Choose a private
+directory dedicated to this plugin.
 
-- Run `/mcp` and confirm server `nersc` is connected.
-- Ask Claude to run `nersc_status`.
-- Confirm `tools/list` reports the 11 tools listed below.
-- Use `/nersc` for guided Perlmutter submission, monitoring, queue forecasts, postmortems, and storage checks.
-- Platform note: the plugin targets Perlmutter login nodes (Linux); installing from a non-NERSC machine is not supported until the SFAPI backend in v0.7.
-- Claude and Codex share root `.mcp.json`; Claude's manifest has no second inline registration, while `.codex-plugin/plugin.json` points Codex to that file.
-- Tool schemas resolve when the MCP server starts; the `/nersc` skill's arm-first ToolSearch step covers clients that defer them.
+## Codex
 
-The plugin bootstrap self-heals its data virtualenv. On startup it rebuilds the venv once when the console script is missing, import sanity fails, the console script shebang points at a missing interpreter, the plugin root moved (detected by build-stamp root mismatch), or an older venv has no build stamp. Run the bootstrap with `--refresh` for an unconditional rebuild.
-
-If the install fails:
-
-```text
-/plugin uninstall nersc
-```
-
-Then delete the plugin data venv at `~/.claude/plugins/data/<plugin-id>/venv` and reinstall. The bare registration path below always works as a fallback.
-
-## Choosing your Python and install location
-
-The plugin prompts for two optional settings when enabled: **Python interpreter** and **Install/data directory**. Leave them empty to use `python3` from `PATH` and Claude's plugin data directory.
-
-For bare or ssh-stdio registration, use the equivalent environment variables: `NERSC_MCP_PYTHON` for the Python used to build the venv, and `NERSC_MCP_DATA` for the venv/server data directory. Python selection is `NERSC_MCP_PYTHON`, then the Claude plugin option export, then `python3` from `PATH`; data directory selection is `NERSC_MCP_DATA`, `PLUGIN_DATA`, `CLAUDE_PLUGIN_DATA`, the Claude plugin option export, then `~/.local/share/nersc-mcp`.
-
-On Perlmutter, run `module load python` before starting Claude, or set **Python interpreter** to an absolute conda/env Python path. The interpreter must be Python 3.10 or newer.
-
-## Codex plugin and recovery
-
-Codex and Claude share the root MCP registration, hooks and skill. For a local
-Codex marketplace, stage a snapshot with `jq` and Python 3.10 or newer. The staging
-script packages the Git index and refuses unstaged changes and untracked files.
-It writes the absolute bootstrap path and interpreter into the staged `.mcp.json`
-and builds a private runtime before installation. Codex can then start in another
-project with no module loaded. Keep the snapshot in place while installed.
+The local marketplace requires Git and `jq`. Start with a clean checkout.
+The staging script packages the Git index, records absolute paths in the
+snapshot and prepares a private runtime. Keep the snapshot in place for as
+long as the plugin is installed.
 
 ```bash
 module load python
-SNAPSHOT="$HOME/.local/share/nersc-mcp/codex-0.2.7"
+git clone https://github.com/cedriclim1/nersc-claude-plugin.git
+cd nersc-claude-plugin
+SNAPSHOT="$HOME/.local/share/nersc-mcp/codex-$(git rev-parse --short HEAD)"
 scripts/stage-codex-marketplace.sh "$SNAPSHOT"
 codex plugin marketplace add "$SNAPSHOT"
 codex plugin add nersc@nersc-local
-codex plugin list
-codex mcp list
+codex plugin list --marketplace nersc-local
+codex mcp get nersc
 ```
 
-Check `codex mcp get nersc` for the absolute command and timeouts. A registration alone
-does not prove the server initialized. Use the smoke check below with the staged
-runtime's `bin/nersc-mcp` and start a fresh Codex thread after installing.
-The plugin requires the MCP 1.x FastMCP interface. Re-stage with a supported
-interpreter if startup logs mention Python 3.6 or a missing `mcp.server.fastmcp`.
+Check the installed runtime from the same shell. The smoke check reads queue
+and quota information and previews a submission. It does not submit a job.
 
-Review the bundled `SessionStart` hook, then start a new task. Plugin hook trust is
-optional: declining it removes convenience context but does not disable the skill or
-MCP server.
+```bash
+"$SNAPSHOT/runtime/venv/bin/python" tests/integration/mcp_smoke.py \
+  "$SNAPSHOT/runtime/venv/bin/nersc-mcp"
+```
 
-Treat staged marketplaces as immutable. To refresh during development, create a new
-snapshot directory and explicitly switch the installed cached copy:
+Expect `SMOKE PASS`. Start a fresh Codex session and ask for `nersc_status`.
+Review the `SessionStart` hook before granting hook trust. The tools and
+skill work without the hook.
+
+### Update or uninstall
+
+To update, check out the desired revision and stage it in a new directory
+before switching the registration. The staging script refuses to overwrite
+an existing snapshot. Keep the previous snapshot until the new one works.
 
 ```bash
 module load python
-NEXT="$HOME/.local/share/nersc-mcp/codex-0.2.7-next"
-scripts/stage-codex-marketplace.sh "$NEXT"
-codex plugin remove nersc@nersc-local
-codex plugin marketplace remove nersc-local
-codex plugin marketplace add "$NEXT"
-codex plugin add nersc@nersc-local
+NEXT="$HOME/.local/share/nersc-mcp/codex-$(git rev-parse --short HEAD)"
+scripts/stage-codex-marketplace.sh "$NEXT" &&
+  codex plugin remove nersc@nersc-local &&
+  codex plugin marketplace remove nersc-local &&
+  codex plugin marketplace add "$NEXT" &&
+  codex plugin add nersc@nersc-local
 ```
 
-This switches Codex to a fresh cached artifact instead of mutating a source behind an
-installed cache. The old snapshot is inert and may be deleted only after the plugin and
-marketplace source no longer reference it.
+To uninstall, run only the two removal commands. The client registration is
+separate from user data in `~/.nersc-mcp/`.
 
-To remove the Codex integration while preserving NERSC MCP user state:
+## Standalone MCP server
 
-```bash
-codex plugin remove nersc@nersc-local
-codex plugin marketplace remove nersc-local
-```
-
-This does not touch `~/.nersc-mcp/state.json` or a configured `NERSC_MCP_DATA` directory.
-Once `$SNAPSHOT` is confirmed to be the staging directory you created, `rm -r --
-"$SNAPSHOT"` removes only that local fixture.
-
-Validate a checkout or cached artifact and inspect discovery with:
+For tools alone, register the bootstrap from the repository root in your
+preferred client. This setup omits the bundled skill and hook.
 
 ```bash
-claude plugin validate .
-python "${PLUGIN_CREATOR_DIR:?set to the plugin-creator skill directory}/scripts/validate_plugin.py" .
-codex plugin list
-codex mcp list
-```
-
-If a cached install is invalid, remove the plugin and marketplace as above, fix and
-validate the checkout, create a new immutable snapshot, add it, and install again.
-Never delete `~/.nersc-mcp/state.json` during recovery. Public marketplace publication
-is outside NM-38.
-
-For bare Codex MCP registration from a Perlmutter checkout:
-
-```bash
+module load python
 codex mcp add nersc --env NERSC_MCP_PYTHON="$(command -v python3)" -- "$PWD/bin/plugin-bootstrap.sh"
 ```
 
-For checkout and Claude launches, root precedence is `PLUGIN_ROOT`, `CLAUDE_PLUGIN_ROOT`, then the bootstrap script's
-repository root. Data precedence is `NERSC_MCP_DATA`, `PLUGIN_DATA`,
-`CLAUDE_PLUGIN_DATA`, the Claude `nersc_data_dir` plugin option, then
-`~/.local/share/nersc-mcp`.
-A failed rebuild can damage only its disposable plugin `venv/`; it never edits client
-registration, checked-in manifests, a shared Python environment, or user data in
-`~/.nersc-mcp/state.json`. Fix the Python/path/disk error and run
-`bin/plugin-bootstrap.sh --refresh`. Existing state is reused in place.
+For Claude Code, use the following command instead.
+
+```bash
+module load python
+claude mcp add nersc -- "$PWD/bin/plugin-bootstrap.sh"
+```
+
+## Runtime and troubleshooting
+
+- The bootstrap resolves the plugin directory from `PLUGIN_ROOT`, then
+  `CLAUDE_PLUGIN_ROOT`, then the checkout containing the script. If the
+  wrong copy starts, check these variables and the registered command.
+- The bootstrap uses `NERSC_MCP_PYTHON`, the configured Claude interpreter,
+  or `python3` on `PATH`, in that order. It checks that the MCP server imports
+  and the console script points to a working interpreter.
+- For the runtime directory it checks `NERSC_MCP_DATA`, `PLUGIN_DATA`,
+  `CLAUDE_PLUGIN_DATA`, the configured Claude directory, then
+  `~/.local/share/nersc-mcp`. The bootstrap can replace the `venv/` inside
+  this directory. Use a private directory with no other environments.
+- If startup fails, check the Python version, write permissions, quota and
+  package download access. For a standalone checkout, run
+  `bin/plugin-bootstrap.sh --refresh --prepare` with the same environment.
+  For a staged installation, prepare a fresh snapshot.
+- Script paths, account choices and submission history may appear in
+  `~/.nersc-mcp/state.json`. Keep this file private and preserve it when
+  reinstalling. Redact personal information from bug reports.
 
 ## What you can say
 
@@ -135,7 +126,7 @@ registration, checked-in manifests, a shared Python environment, or user data in
 | "Submit my train.py as a job" | The skill reads the script first, asks only walltime/nodes when needed, always confirms your account, nudges untested code to a debug timing run, and shows a full pre-submit summary with cost and queue-wait forecast before anything is submitted. |
 | "Why did job 55391394 die?" | `job_postmortem` runs first and classifies the failure before guessing from symptoms. |
 | "How long will a 4-node GPU job wait right now?" | `queue_wait_stats` queries Iris history for the requested shape and contrasts recent vs. long-window waits. |
-| "Give me an interactive GPU node for 2 hours" | `allocate_interactive` creates a persistent allocation and returns the `srun --jobid` pattern Claude can reuse. |
+| "Give me an interactive GPU node for 2 hours" | After approval and a live preview, `allocate_interactive` returns a persistent job ID to reuse with `srun --jobid`. |
 | "Where should this checkpoint directory live?" | `check_storage` explains scratch, CFS, common, and HOME placement with quota and parallel-I/O warnings. |
 
 ## Guardrails
@@ -213,34 +204,29 @@ cutoff to exclude small standing reservations that may cover unrelated nodes.
 Use the observation time to judge freshness. Overlapping partitions and
 reservations cannot be added together or used to guarantee a start.
 
-## Bare registration fallback
-
-```bash
-codex mcp add nersc -- /pscratch/sd/c/cedlim/nersc_mcp/run-server.sh
-claude mcp add nersc -- /pscratch/sd/c/cedlim/nersc_mcp/run-server.sh
-```
-
-Then run `claude` on Perlmutter and ask for `/nersc` help or call a tool directly.
-
 ## Development
 
+Read [AGENTS.md](AGENTS.md) and [DESIGN.md](DESIGN.md) before changing a
+tool. The [schema fixture](tests/fixtures/tool_schemas.json) covers the public
+API. From a clean checkout on a development machine or allocated compute
+node, use an isolated Python environment for the mocked unit suite.
+Never run pytest on a Perlmutter login node.
+
 ```bash
-PYTHONPATH=src .venv/bin/python -m pytest -q
-python "${PLUGIN_CREATOR_DIR:?set to the plugin-creator skill directory}/scripts/validate_plugin.py" .
-python tests/integration/mcp_smoke.py .venv/bin/nersc-mcp
-python tests/integration/mcp_smoke.py ssh perl /pscratch/sd/c/cedlim/nersc_mcp/run-server.sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev]'
+.venv/bin/python -m pytest -q
 ```
 
-Tests mock SLURM. The smoke is read-only plus `submit_job(dry_run=true)`. Retain
-installed-client evidence using `artifacts/NM-38/README.md`; before/after scheduler
-job-ID sets must match. Read `DESIGN.md` before changing tool semantics.
+For plugin changes, check the manifest with `claude plugin validate .` and
+verify discovery with `codex plugin list --marketplace nersc-local` and
+`codex mcp list` in the relevant clients. On Perlmutter, run the installed
+smoke check above or use a checkout with the development environment.
 
-## Roadmap
+```bash
+.venv/bin/python tests/integration/mcp_smoke.py .venv/bin/nersc-mcp
+```
 
-| version | scope | tools |
-|---|---|---|
-| v0.3 | Image tools with podman-hpc and login-node-limits caution. | `image_build`, `image_migrate` |
-| v0.4 | ML/workflow enablement: TensorBoard, HPO/Ray-on-SLURM, distributed-training guidance, workflow-engine selection, Jupyter kernels. | `kernel_build` |
-| v0.5 | Build doctor and applications: compiler/PrgEnv, math libs, module resolver, license preflight, Darshan/Drishti postmortems. | module resolver |
-| v0.6 | Data movement: placement-aware Globus transfers and laptop-to-NERSC via Globus Connect Personal. | `transfer_start`, `transfer_status` |
-| v0.7 | SFAPI local mode: executor abstraction, SFAPI executor, client setup skill, and explicit interactive-allocation degradation. | no new tools |
+The smoke check exercises all 11 tool registrations, storage, job status,
+queue advice and a dry run. It requires access to Perlmutter services.
+Actual job submission requires separate approval.

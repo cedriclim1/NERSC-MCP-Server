@@ -5,7 +5,7 @@ from nersc_mcp import server
 
 
 SCHEMA_FIXTURE = (
-    Path(__file__).resolve().parent / "fixtures" / "nm38_tool_schemas.json"
+    Path(__file__).resolve().parent / "fixtures" / "tool_schemas.json"
 )
 
 

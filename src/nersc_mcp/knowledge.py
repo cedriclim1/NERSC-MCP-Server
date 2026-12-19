@@ -1,11 +1,6 @@
-"""NERSC facts — the single source of truth for policy data (DESIGN.md §3).
+"""Site policy and system facts for NERSC tools (DESIGN.md §3)."""
 
-Every entry cites the wiki concept it came from (wiki/ in the Loop project).
-Update facts HERE, never inline in tools. If a fact is missing, ingest it into
-the wiki first (from docs.nersc.gov), then add it here with its citation.
-"""
-
-# --- QOS policy (wiki: qos-policy; docs.nersc.gov/jobs/policy/) -------------
+# QOS limits and charges from https://docs.nersc.gov/jobs/policy/
 # max_nodes None = unlimited; times in minutes; charge_factor per node-hour.
 QOS = {
     "regular": {"max_nodes": None, "max_minutes": 48 * 60, "min_minutes": 0,
@@ -34,13 +29,11 @@ QOS = {
 # Default pending timeout, independent of walltime (docs.nersc.gov/jobs/interactive/).
 INTERACTIVE_TIMEOUT_SECONDS = 6 * 60
 
-# Perlmutter sinfo and squeue snapshot, 2026-12-18 (wiki: qos-policy).
+# Perlmutter sinfo and squeue snapshot, 2026-12-18.
 GPU_PARTITIONS = ("gpu_ss11", "urgent_gpu_ss11")
 GPU_INTERACTIVE_QOS = "gpu_interactive"
 
-# --- Iris queue-wait QOS names (wiki: s-iris-queuewait) ---------------------
-# User-facing (constraint, qos) pairs map to SLURM/Iris-internal QOS names.
-# Design-probe names documented in DESIGN.md §4.9 (wiki: s-iris-queuewait).
+# Iris queue names observed for the query in DESIGN.md §4.9.
 IRIS_QOS = {
     ("cpu", "regular"): "regular_1",
     ("cpu", "debug"): "debug",
@@ -58,7 +51,7 @@ IRIS_QOS = {
     ("gpu", "overrun"): "overrun",
     # Live unfiltered 30d probe captured 2026-07-03; response appeared capped
     # at 1000 rows, so gpu_* rows from the earlier probe may be hidden
-    # in that window (wiki: s-iris-queuewait).
+    # in that window.
     ("cpu", "RESERVE"): "RESERVE",
     ("gpu", "RESERVE"): "RESERVE",
     ("cpu", "badger"): "badger",
@@ -101,8 +94,8 @@ IRIS_QOS = {
     ("gpu", "gpu_premium"): "gpu_premium",
 }
 
-# --- Node specs (wiki: slurm-jobs; docs.nersc.gov/systems/perlmutter/architecture/)
-# GPU memory constraints (wiki: qos-policy, https://docs.nersc.gov/jobs/policy/)
+# https://docs.nersc.gov/systems/perlmutter/architecture/
+# https://docs.nersc.gov/jobs/policy/
 GPU_40GB = "gpu&hbm40g"
 GPU_80GB = "gpu&hbm80g"
 NODE_CONSTRAINTS = {"gpu": "gpu", GPU_40GB: "gpu", GPU_80GB: "gpu", "cpu": "cpu"}
@@ -114,13 +107,13 @@ NODES = {
             "note": "2x EPYC 7763, 4 NUMA domains/socket"},
 }
 
-# --- Env exports worth injecting into GPU job scripts (wiki: s-tomo-runbook) -
+# Defaults for generated GPU scripts.
 GPU_ENV_EXPORTS = {
-    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",  # reserved VRAM 22-25GB -> ~10GB
-    "PYTHONUNBUFFERED": "1",  # stream loss lines live
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+    "PYTHONUNBUFFERED": "1",
 }
 
-# --- SLURM reason codes, decoded (wiki: slurm-jobs) --------------------------
+# Explanations for scheduler reason codes.
 REASONS = {
     "Priority": "waiting behind higher-priority jobs; queue age accrues priority — do not cancel/resubmit",
     "QOSMaxJobsPerUserLimit": "you hit this QOS's per-user run limit; wait or use another QOS",
@@ -130,7 +123,7 @@ REASONS = {
     "AssocGrpBillingMinutes": "project allocation exhausted — consider overrun QOS",
 }
 
-# --- Storage placement advice (wiki: filesystems) ----------------------------
+# Storage placement advice for check_storage (DESIGN.md §4.8).
 PLACEMENT = {
     "software": ("/global/common/software/<project>/",
                  "performant, read-only on compute nodes; the right home for conda envs and code"),
@@ -144,13 +137,11 @@ PLACEMENT = {
               "never for parallel job I/O; small permanent files only"),
 }
 
-# --- Filesystem roots (wiki: filesystems) -----------------------------------
 CFS_ROOT = "/global/cfs"
 CFS_CDIRS = "/global/cfs/cdirs"
 GLOBAL_COMMON_ROOT = "/global/common/software"
 
-# --- Global common constraints (wiki: filesystems; showquota --cmn live
-# capture 2026-07-04: m5020 quota 100GiB space / 1M inodes) -------------------
+# Perlmutter showquota --cmn observation, 2026-07-04.
 GLOBAL_COMMON_FACTS = {
     "why_it_matters": "conda environments and shared software stacks live here; "
                       "read-optimized and mounted read-only on compute nodes",
@@ -159,10 +150,8 @@ GLOBAL_COMMON_FACTS = {
                   "inode-heavy and fill it fast",
 }
 
-# Warn when a filesystem crosses this used-percentage (space or inodes).
-# Threshold is ours, not NERSC's; jobs are rejected at 100% (wiki: filesystems).
+# Local warning threshold for space or inode usage.
 QUOTA_WARN_PERCENT = 85.0
 
-# Quota enforcement fact (wiki: filesystems; friction-points §4).
 QUOTA_ENFORCEMENT = ("quota is enforced at job submission AND at srun execution — "
                      "an over-quota filesystem rejects your jobs")

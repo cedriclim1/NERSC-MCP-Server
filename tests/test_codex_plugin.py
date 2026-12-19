@@ -72,11 +72,12 @@ def test_closed_tool_surface_is_exactly_eleven():
 def test_codex_docs_and_agents_cover_install_and_safety_contracts():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert (ROOT / "CLAUDE.md").read_text(encoding="utf-8").strip() == "@AGENTS.md"
     for marker in [
         "codex plugin marketplace add", "codex plugin add",
         "codex plugin remove", "codex mcp add", "hook trust",
         "PLUGIN_ROOT", "PLUGIN_DATA", "user data",
     ]:
         assert marker in readme
-    for marker in ["I1–I8", "du`, `df`, `find", "Loop", "11-tool"]:
+    for marker in ["I1–I8", "du`, `df`, `find", "slurm.run", "11-tool"]:
         assert marker in agents

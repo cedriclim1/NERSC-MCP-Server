@@ -1,10 +1,4 @@
-"""allocate_interactive — salloc --no-shell + the srun --jobid pattern (DESIGN.md §4.7).
-
-Agent shells do not persist env between tool calls, so `salloc` into a shell or
-`export SLURM_JOB_ID` is useless. The working pattern (wiki: friction-points §2,
-s-tomo-runbook): allocate with --no-shell, then target the allocation explicitly
-on every call.
-"""
+"""Allocate with salloc --no-shell and reuse the job ID across shells (DESIGN.md §4.7)."""
 
 from __future__ import annotations
 

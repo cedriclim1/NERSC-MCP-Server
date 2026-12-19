@@ -5,5 +5,4 @@ __pycache__/
 .pytest_cache/
 build/
 dist/
-wiki/
-artifacts/NM-38/codex-home/
+codex-home/

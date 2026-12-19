@@ -1,8 +1,4 @@
-"""job_postmortem — classify why a job died (DESIGN.md §4.4).
-
-Encodes the failure-text diagnosis the tomo transcripts show being done by hand
-(wiki: friction-points §6). Classifier is pure so it can be fixture-tested.
-"""
+"""Classify job failures from Slurm accounting records (DESIGN.md §4.4)."""
 
 from __future__ import annotations
 
