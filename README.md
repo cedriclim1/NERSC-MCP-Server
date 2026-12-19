@@ -1,6 +1,6 @@
 # NERSC MCP — Claude Code and Codex plugin
 
-NERSC MCP v0.2.3 is a dual Claude Code/Codex plugin for NERSC Perlmutter. It
+NERSC MCP v0.2.4 is a dual Claude Code/Codex plugin for NERSC Perlmutter. It
 provides **exactly 11 knowledge-encoded SLURM/storage tools** plus a shared guided
 workflow for materials science, physics, chemistry, ML, and other NERSC users. The
 same MCP server and safety guardrails run in both clients.
@@ -44,24 +44,28 @@ On Perlmutter, run `module load python` before starting Claude, or set **Python 
 
 ## Codex plugin and recovery
 
-Codex loads `.codex-plugin/plugin.json`, the shared root `.mcp.json`,
-`hooks/hooks.json`, and `skills/`. Claude discovers the same root MCP and hook files;
-its manifest intentionally has no second inline MCP registration. Their portable root
-fallback supports installed Codex, installed Claude, and checkout discovery from any repository subdirectory
-without two manifest registrations. Stage a local development marketplace without
-hand-editing personal config.
-
-The staging command snapshots the exact Git index, refuses unstaged or untracked files,
-and prints the immutable Git tree ID. Use a new empty target for every snapshot:
+Codex and Claude share the root MCP registration, hooks and skill. For a local
+Codex marketplace, stage a snapshot with `jq` and Python 3.10 or newer. The staging
+script packages the Git index and refuses unstaged changes and untracked files.
+It writes the absolute bootstrap path and interpreter into the staged `.mcp.json`
+and builds a private runtime before installation. Codex can then start in another
+project with no module loaded. Keep the snapshot in place while installed.
 
 ```bash
-SNAPSHOT="$SCRATCH/nersc-codex-marketplace-v0.2.2"
+module load python
+SNAPSHOT="$HOME/.local/share/nersc-mcp/codex-0.2.4"
 scripts/stage-codex-marketplace.sh "$SNAPSHOT"
 codex plugin marketplace add "$SNAPSHOT"
 codex plugin add nersc@nersc-local
 codex plugin list
 codex mcp list
 ```
+
+Check `codex mcp get nersc` for the absolute command and timeouts. A registration alone
+does not prove the server initialized. Use the smoke check below with the staged
+runtime's `bin/nersc-mcp` and start a fresh Codex thread after installing.
+The plugin requires the MCP 1.x FastMCP interface. Re-stage with a supported
+interpreter if startup logs mention Python 3.6 or a missing `mcp.server.fastmcp`.
 
 Review the bundled `SessionStart` hook, then start a new task. Plugin hook trust is
 optional: declining it removes convenience context but does not disable the skill or
@@ -71,7 +75,8 @@ Treat staged marketplaces as immutable. To refresh during development, create a 
 snapshot directory and explicitly switch the installed cached copy:
 
 ```bash
-NEXT="$SCRATCH/nersc-codex-marketplace-v0.2.2-next"
+module load python
+NEXT="$HOME/.local/share/nersc-mcp/codex-0.2.4-next"
 scripts/stage-codex-marketplace.sh "$NEXT"
 codex plugin remove nersc@nersc-local
 codex plugin marketplace remove nersc-local
@@ -111,10 +116,10 @@ is outside NM-38.
 For bare Codex MCP registration from a Perlmutter checkout:
 
 ```bash
-codex mcp add nersc -- ./bin/plugin-bootstrap.sh
+codex mcp add nersc --env NERSC_MCP_PYTHON="$(command -v python3)" -- "$PWD/bin/plugin-bootstrap.sh"
 ```
 
-Root precedence is `PLUGIN_ROOT`, `CLAUDE_PLUGIN_ROOT`, then the bootstrap script's
+For checkout and Claude launches, root precedence is `PLUGIN_ROOT`, `CLAUDE_PLUGIN_ROOT`, then the bootstrap script's
 repository root. Data precedence is `NERSC_MCP_DATA`, `PLUGIN_DATA`,
 `CLAUDE_PLUGIN_DATA`, the Claude `nersc_data_dir` plugin option, then
 `~/.local/share/nersc-mcp`.
