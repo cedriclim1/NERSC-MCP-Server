@@ -1,6 +1,6 @@
 {
   "name": "nersc",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "NERSC Perlmutter tools for guarded SLURM jobs, queue intelligence, storage, and postmortems",
   "author": {
     "name": "cedriclim1",

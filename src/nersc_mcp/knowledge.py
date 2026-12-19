@@ -34,6 +34,10 @@ QOS = {
 # Default pending timeout, independent of walltime (docs.nersc.gov/jobs/interactive/).
 INTERACTIVE_TIMEOUT_SECONDS = 6 * 60
 
+# Perlmutter sinfo and squeue snapshot, 2026-12-18 (wiki: qos-policy).
+GPU_PARTITIONS = ("gpu_ss11", "urgent_gpu_ss11")
+GPU_INTERACTIVE_QOS = "gpu_interactive"
+
 # --- Iris queue-wait QOS names (wiki: s-iris-queuewait) ---------------------
 # User-facing (constraint, qos) pairs map to SLURM/Iris-internal QOS names.
 # Design-probe names documented in DESIGN.md §4.9 (wiki: s-iris-queuewait).

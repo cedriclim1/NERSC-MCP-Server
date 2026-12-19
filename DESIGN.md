@@ -142,9 +142,15 @@ pre-validation: register the boundary as an object/dict, document fields in the
 docstring, and validate inside tool code. Acceptance
 criteria (AC) are testable; a tool's ticket is not done until its ACs pass.
 
-1. **`nersc_status()`** — read-only. User's queue (`squeue --me`), recent completions
+1. **`nersc_status(diagnostics=False)`** — read-only. User's queue (`squeue --me`), recent completions
    (`sacct` last 24 h), headline system state. AC: returns within 10 s; JSON lists jobs
    with jobid/name/state/reason/elapsed; works with zero jobs.
+   Optional diagnostic mode replaces personal history with a compact GPU summary
+   after scheduling failure or a long interactive estimate. Share a private
+   aggregate cache across sessions, claiming the hour before any scheduler reads.
+   One filtered `squeue`, one `sinfo` and one reservation read per refresh.
+   No polling, raw responses or forced refresh. Keep the calendar until the
+   windows end. Interactive GPU previews read it locally without collecting data.
 2. **`submit_job(script_body?, spec?, dry_run=False)`** — EITHER validate+submit a
    user-provided script OR build one from a spec `{nodes, time, constraint, qos, account,
    gpus?, ntasks_per_node?, exclude_nodes?, command}`. Applies I3; injects affinity defaults

@@ -92,6 +92,20 @@ the whole GPU queue for both sizes.
    allocation is idle. Never cancel aged queued
    work or put cancellation in an individual step's exit trap.
 
+## GPU queue diagnosis
+
+Use `nersc_status(diagnostics=true)` only after a GPU scheduling failure (including
+an allocation timeout) or a live interactive GPU preview returning `wait`. Skip
+it if cached reservations or an existing diagnosis already explain the delay.
+Never use it for routine setup, Iris forecasts, long batch waits or application
+errors. Use exact job accounting to confirm a timeout before considering another request.
+
+The optional summary shares one refresh per hour across sessions, including
+failed reads. Do not poll or schedule an hourly refresh. Report the observation
+time, relevant counts and decision only. GPU partitions overlap. Reservation
+windows may change and do not guarantee a start. Future interactive GPU previews
+automatically include relevant cached windows without a new diagnostic query.
+
 ## Batch submission
 
 <!-- wiki: slurm-jobs -->
