@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 521" width="1080" height="521" role="img" aria-labelledby="title desc">
+  <title id="title">Server replies and task accuracy · Jobs 63497423 and 63497819</title>
+  <desc id="desc">Average reference tokens in all MCP replies per scored session. The adjacent table also reports the exact number of calls and accuracy.</desc>
+  <rect width="1080" height="521" rx="14" fill="#f7f9fc"/>
+  <g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+    <text x="28" y="42" font-size="28" font-weight="700" fill="#172b45" text-anchor="start">Server replies and task accuracy</text>
+    <text x="1052" y="40" font-size="16" font-weight="700" fill="#435b74" text-anchor="end">63497423 / 63497819</text>
+    <text x="28" y="74" font-size="18" font-weight="400" fill="#435b74" text-anchor="start">Two passes of 16 questions per configuration. Each reply is counted once with the same reference tokenizer.</text>
+    <rect x="28" y="94" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Model</text>
+    <text x="140" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Configuration</text>
+    <text x="418" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Mean reply tokens per task</text>
+    <text x="827" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="end">Mean</text>
+    <text x="933" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="end">Calls</text>
+    <text x="1050" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="end">Passed</text>
+    <text x="28" y="172" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Astra</text>
+    <text x="140" y="172" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">MCP only</text>
+    <rect x="375" y="157" width="352" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="375" y="157" width="329.58" height="16" rx="3" fill="#00766b"/>
+    <text x="827" y="172" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">192.1</text>
+    <text x="933" y="172" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">34</text>
+    <text x="1050" y="172" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">32 / 32</text>
+    <text x="140" y="210" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">MCP + short guidance</text>
+    <rect x="375" y="195" width="352" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="375" y="195" width="307.81" height="16" rx="3" fill="#00766b"/>
+    <text x="827" y="210" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">179.4</text>
+    <text x="933" y="210" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">35</text>
+    <text x="1050" y="210" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">32 / 32</text>
+    <text x="140" y="248" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">MCP + full skill</text>
+    <rect x="375" y="233" width="352" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="375" y="233" width="315.21" height="16" rx="3" fill="#00766b"/>
+    <text x="827" y="248" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">183.7</text>
+    <text x="933" y="248" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">34</text>
+    <text x="1050" y="248" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">32 / 32</text>
+    <rect x="28" y="275" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="317" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Opus</text>
+    <text x="140" y="317" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">MCP only</text>
+    <rect x="375" y="302" width="352" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="375" y="302" width="352" height="16" rx="3" fill="#00766b"/>
+    <text x="827" y="317" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">205.1</text>
+    <text x="933" y="317" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">37</text>
+    <text x="1050" y="317" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">31 / 32</text>
+    <text x="140" y="355" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">MCP + short guidance</text>
+    <rect x="375" y="340" width="352" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="375" y="340" width="345.35" height="16" rx="3" fill="#00766b"/>
+    <text x="827" y="355" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">201.3</text>
+    <text x="933" y="355" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">36</text>
+    <text x="1050" y="355" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">32 / 32</text>
+    <text x="140" y="393" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">MCP + full skill</text>
+    <rect x="375" y="378" width="352" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="375" y="378" width="331.73" height="16" rx="3" fill="#00766b"/>
+    <text x="827" y="393" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">193.3</text>
+    <text x="933" y="393" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">34</text>
+    <text x="1050" y="393" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">32 / 32</text>
+    <rect x="28" y="420" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="455" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Calls and passes are totals across the 32 tasks. The mean includes tasks that needed no server calls.</text>
+    <text x="28" y="484" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Estimates cover reply text only. They exclude tool definitions, client wrappers and repeated model input.</text>
+  </g>
+</svg>

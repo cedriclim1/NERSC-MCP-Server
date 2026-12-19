@@ -50,6 +50,19 @@ run with your NERSC permissions and can consume your allocation.
 
 ## Perlmutter benchmarks
 
+With default client tools enabled, both guided configurations passed every
+question in two runs of the 16-question read-only pilot.
+
+| Model | MCP startup overhead | Shell only | MCP only | Short guidance | Full skill |
+|---|---:|---:|---:|---:|---:|
+| Astra | +521 tokens | 30/32 | 32/32 | 32/32 | 32/32 |
+| Opus | +1,608 tokens | 29/32 | 31/32 | 32/32 | 32/32 |
+
+Startup overhead is the extra input on a question that needed no tool calls.
+With the full skill, server replies averaged about 184 tokens per task for
+Astra and 193 for Opus. Both used fewer total tokens than shell alone, but
+more uncached input.
+
 [Default-client results](docs/benchmarks/README.md) ·
 [Questions](docs/benchmarks/questions.md) ·
 [Earlier pilots](docs/benchmarks/history.md)
