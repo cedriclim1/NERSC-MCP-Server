@@ -29,9 +29,9 @@ def test_session_start_hook_json_registers_context_command():
     assert commands
     assert len(commands) == 1
     command = commands[0]
-    assert "${PLUGIN_ROOT" in command
-    assert "${CLAUDE_PLUGIN_ROOT" in command
-    assert "git rev-parse --show-toplevel" in command
+    assert "$PLUGIN_ROOT" in command
+    assert "$CLAUDE_PLUGIN_ROOT" in command
+    assert "git rev-parse" not in command
     assert "$PWD" not in command
     assert "session-context.sh" in command
 
@@ -60,20 +60,26 @@ def test_session_context_script_is_tracked_executable():
 
 
 @pytest.mark.skipif(shutil.which("sh") is None, reason="sh is not available")
-def test_session_context_script_outputs_compact_context():
+@pytest.mark.parametrize("root_var", ["PLUGIN_ROOT", "CLAUDE_PLUGIN_ROOT", None])
+def test_session_context_script_outputs_compact_context(root_var, tmp_path):
     data = json.loads(HOOKS_JSON.read_text(encoding="utf-8"))
     command = data["hooks"]["SessionStart"][0]["hooks"][0]["command"]
     env = os.environ.copy()
     env.pop("PLUGIN_ROOT", None)
     env.pop("CLAUDE_PLUGIN_ROOT", None)
+    if root_var:
+        env[root_var] = str(ROOT)
     result = subprocess.run(
         ["sh", "-c", command],
-        cwd=ROOT / "tests",
+        cwd=tmp_path,
         env=env,
         capture_output=True,
         text=True,
         timeout=5,
     )
+    if not root_var:
+        assert result.returncode != 0 and not result.stdout
+        return
     assert result.returncode == 0, result.stderr
     assert len(result.stdout) <= 1200
     assert "check_storage" in result.stdout

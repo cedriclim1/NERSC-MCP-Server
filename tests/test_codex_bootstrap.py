@@ -3,6 +3,8 @@ import os
 import subprocess
 from pathlib import Path
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BOOTSTRAP = ROOT / "bin" / "plugin-bootstrap.sh"
@@ -54,7 +56,9 @@ def test_codex_root_precedes_claude_root(tmp_path):
     assert result.returncode == 0, result.stderr
     assert "BOOTSTRAP_OK" in result.stdout
 
-def test_shared_mcp_checkout_fallback_resolves_git_root_from_subdir(tmp_path):
+
+@pytest.mark.parametrize("root_var", [None, "PLUGIN_ROOT", "CLAUDE_PLUGIN_ROOT"])
+def test_shared_mcp_launch_from_installed_plugin(tmp_path, root_var):
     data = _healthy_data(tmp_path / "checkout-data", "CHECKOUT_ROOT_OK")
     config = json.loads((ROOT / ".mcp.json").read_text(encoding="utf-8"))
     server = config["mcpServers"]["nersc"]
@@ -64,9 +68,11 @@ def test_shared_mcp_checkout_fallback_resolves_git_root_from_subdir(tmp_path):
         "NERSC_MCP_PYTHON": "/bin/true",
         "NERSC_MCP_DATA": str(data),
     }
+    if root_var:
+        env[root_var] = str(ROOT)
     result = subprocess.run(
         [server["command"], *server["args"]],
-        cwd=ROOT / "tests",
+        cwd=tmp_path if root_var else ROOT / server["cwd"],
         env=env,
         capture_output=True,
         text=True,
@@ -74,6 +80,24 @@ def test_shared_mcp_checkout_fallback_resolves_git_root_from_subdir(tmp_path):
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "CHECKOUT_ROOT_OK"
+
+
+def test_old_default_python_falls_back_but_explicit_choice_fails(tmp_path):
+    data = _healthy_data(tmp_path / "data")
+    old = tmp_path / "python3"
+    modern = tmp_path / "python3.11"
+    _write_executable(old, "#!/bin/sh\nexit 1\n")
+    _write_executable(modern, "#!/bin/sh\nexit 0\n")
+    (data / "build-stamp").write_text(f"root={ROOT}\npython={modern}\n")
+    env = {
+        "PATH": f"{tmp_path}:{os.environ['PATH']}",
+        "NERSC_MCP_DATA": str(data),
+        "NERSC_MCP_PYTHON": "",
+    }
+    result = _run(env, tmp_path)
+    assert result.stdout.strip() == "BOOTSTRAP_OK", result.stderr
+    result = _run({**env, "NERSC_MCP_PYTHON": str(old)}, tmp_path)
+    assert result.returncode != 0 and ">=3.10" in result.stderr
 
 
 def test_data_precedence_explicit_then_codex_then_claude(tmp_path):

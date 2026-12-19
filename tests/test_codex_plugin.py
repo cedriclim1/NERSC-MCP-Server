@@ -38,7 +38,8 @@ def test_shared_mcp_is_single_server_and_portable_across_clients():
     assert command[0] == "-c"
     assert "PLUGIN_ROOT" in command[1]
     assert "CLAUDE_PLUGIN_ROOT" in command[1]
-    assert "git rev-parse --show-toplevel" in command[1]
+    assert config["nersc"]["cwd"] == "."
+    assert "git rev-parse" not in command[1]
     assert "$PWD" not in command[1]
     assert set(config["nersc"]["env_vars"]) == {
         "NERSC_MCP_PYTHON", "NERSC_MCP_DATA"
@@ -51,12 +52,12 @@ def test_claude_has_no_second_inline_mcp_registration():
     assert MCP_CONFIG.exists()
 
 
-def test_shared_hook_uses_both_client_roots_and_checkout_fallback():
+def test_shared_hook_uses_only_client_roots():
     hooks = json.loads(SHARED_HOOKS.read_text(encoding="utf-8"))
     command = hooks["hooks"]["SessionStart"][0]["hooks"][0]["command"]
-    assert "${PLUGIN_ROOT" in command
-    assert "${CLAUDE_PLUGIN_ROOT" in command
-    assert "git rev-parse --show-toplevel" in command
+    assert "$PLUGIN_ROOT" in command
+    assert "$CLAUDE_PLUGIN_ROOT" in command
+    assert "git rev-parse" not in command
     assert "$PWD" not in command
 
 

@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'root=${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}; if [ -z \"$root\" ]; then root=$(git rev-parse --show-toplevel) || exit 1; fi; exec \"$root/hooks/session-context.sh\"'"
+            "command": "sh -c 'root=$PLUGIN_ROOT; [ -n \"$root\" ] || root=$CLAUDE_PLUGIN_ROOT; [ -n \"$root\" ] || exit 1; exec \"$root/hooks/session-context.sh\"'"
           }
         ]
       }

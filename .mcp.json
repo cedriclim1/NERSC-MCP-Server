@@ -4,8 +4,9 @@
       "command": "sh",
       "args": [
         "-c",
-        "root=${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}; if [ -z \"$root\" ]; then root=$(git rev-parse --show-toplevel) || exit 1; fi; exec \"$root/bin/plugin-bootstrap.sh\""
+        "root=$PLUGIN_ROOT; [ -n \"$root\" ] || root=$CLAUDE_PLUGIN_ROOT; [ -n \"$root\" ] || root=.; exec \"$root/bin/plugin-bootstrap.sh\""
       ],
+      "cwd": ".",
       "startup_timeout_sec": 120,
       "tool_timeout_sec": 480,
       "env_vars": ["NERSC_MCP_PYTHON", "NERSC_MCP_DATA"]

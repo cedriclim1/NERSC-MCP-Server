@@ -129,6 +129,10 @@ automatically include relevant cached windows without a new diagnostic query.
 
 ## Batch submission
 
+Use absolute script and output paths. The MCP server can start in the plugin
+cache. For jobs that depend on a working directory, use a batch script with
+an explicit `#SBATCH --chdir` and check it in the dry run.
+
 1. Locate the script. Ask only if the path or intended script is ambiguous.
 
 2. INFER-FIRST: read the script before asking anything. Infer GPU usage from signals such
