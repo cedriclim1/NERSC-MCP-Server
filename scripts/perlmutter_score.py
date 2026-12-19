@@ -214,6 +214,9 @@ def group_stats(rows):
     totals = {key: sum(r[key] for r in rows) for key in fields}
     return dict(
         n=len(rows),
+        discovery=sum(r["discovery"] for r in rows if r["discovery"] is not None)
+        if any(r["discovery"] is not None for r in rows)
+        else None,
         **totals,
         server_users=sum(r["server_calls"] > 0 for r in rows),
         mean_calls=mean("calls"),
@@ -231,14 +234,15 @@ def group_stats(rows):
 
 
 def summarize(rows):
+    arms = sorted({r["arm"] for r in rows})
     for key in ("client", "task"):
         for value in sorted({r[key] for r in rows}):
             group = [r for r in rows if r[key] == value]
-            for arm in "ABCD":
+            for arm in arms:
                 cell = [r for r in group if r["arm"] == arm]
                 if cell:
                     yield dict(dimension=key, value=value, arm=arm, **group_stats(cell))
-    for arm in "ABCD":
+    for arm in arms:
         cell = [r for r in rows if r["arm"] == arm]
         if cell:
             yield dict(dimension="all", value="all", arm=arm, **group_stats(cell))
@@ -246,7 +250,7 @@ def summarize(rows):
 
 def paired(rows):
     by_case = {(r["client"], r["task"], r["arm"]): r for r in rows}
-    for left, right in ("AC", "BD", "AD", "AB"):
+    for left, right in ("AC", "BD", "AD", "AB", "EF", "GH", "EG", "FH", "EH"):
         pairs = [
             (r, by_case[r["client"], r["task"], right])
             for r in rows

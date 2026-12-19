@@ -34,6 +34,13 @@ def timed_backend(func):
 def instrument(manager):
     invoke = manager.call_tool
     catalog = manager.list_tools
+    override = Path("/descriptions.json")
+    if override.is_file():
+        descriptions = json.loads(override.read_text())
+        if set(descriptions) != {tool.name for tool in catalog()}:
+            raise ValueError("Description keys must match the registered tools")
+        for tool in catalog():
+            tool.description = descriptions[tool.name]
 
     def listed():
         tools = catalog()

@@ -19,6 +19,7 @@ def metrics(folder):
     client, task, arm, rep = folder.name.split("-")
     trace = [json.loads(s) for s in (folder / "trace.jsonl").read_text().splitlines() if s.strip()]
     calls = {}
+    discovery = set()
     operations = {}
     final = {}
     model = ""
@@ -36,6 +37,8 @@ def metrics(folder):
             for item in e["message"]["content"]:
                 if item["type"] == "tool_use":
                     calls[item["id"]] = item["name"]
+                    if item["name"] == "ToolSearch":
+                        discovery.add(item["id"])
         if e.get("type") == "result" or "total_cost_usd" in e:
             final = e
         if e.get("event") == "init":
@@ -45,6 +48,9 @@ def metrics(folder):
         step = e.get("step_update", {})
         if step.get("step_type") == "tool":
             calls[step["step_index"]] = step.get("tool_name", "unknown")
+            path = step.get("tool_info", {}).get("parameters", {}).get("Path", "")
+            if step.get("tool_name") == "read_file" and "/mcp/nersc/" in path:
+                discovery.add(step["step_index"])
     names = list(calls.values())
     counts = list(operations.values()) if client == "codex" else names
     usage = final.get("usage", {})
@@ -62,7 +68,8 @@ def metrics(folder):
         arm=arm,
         repeat=rep,
         model=model,
-        ready=(folder / "events/server-started").exists() == (arm in "CD"),
+        ready=(folder / "events/server-started").exists() == (arm in "CDEFGH"),
+        discovery=len(discovery) if client != "codex" else None,
         complete=bool(final) and not final.get("is_error") and final.get("status") != "ERROR",
         calls=len(names),
         shell=sum(x in ("Bash", "run_command", "command_execution") for x in counts),

@@ -1,6 +1,7 @@
 """Run the Perlmutter pilots in isolated client sessions."""
 
 import argparse
+import ast
 import concurrent.futures
 import json
 import os
@@ -100,6 +101,14 @@ def sandbox(work, events, nodes, client=None, operations=False):
     return cmd
 
 
+def descriptions(source):
+    return {
+        node.name: ast.get_docstring(node)
+        for node in ast.parse(source).body
+        if isinstance(node, ast.FunctionDef) and node.decorator_list
+    }
+
+
 def prepare(folder, config, client, task, arm):
     work, events = folder / "work", folder / "events"
     work.mkdir(parents=True)
@@ -109,6 +118,13 @@ def prepare(folder, config, client, task, arm):
     operations = config.get("suite") == "operations"
     cmd = sandbox(work, events, 4 if task == "reuse" else 2, client, operations)
     prompt = config["common"] + "\n" + config["tasks"][task]
+    if arm in "FH":
+        prompt += (
+            "\n"
+            + subprocess.check_output(
+                ["sh", ROOT / "hooks/session-context.sh", "--discovery"], text=True
+            ).strip()
+        )
     if arm in "BD":
         prompt += "\n" + config["guidance"]
     if arm == "D":
@@ -123,7 +139,10 @@ def prepare(folder, config, client, task, arm):
             "A denied command ends the session without an answer."
         )
     servers = {}
-    if arm in "CD":
+    if arm in "CDEFGH":
+        if arm in "EFGH":
+            variant = "baseline" if arm in "EF" else "candidate"
+            cmd += ["--ro-bind", str(folder.parent / (variant + ".json")), "/descriptions.json"]
         if operations:
             cmd += ["--ro-bind", str(BIN / "perlmutter_mock.py"), "/perlmutter_mock.py"]
         for src, dest in [
@@ -292,6 +311,10 @@ def main():
     parser.add_argument("--only", nargs="+")
     parser.add_argument("--client")
     parser.add_argument("--workers", type=int)
+    parser.add_argument(
+        "--description-baseline",
+        help="Compare tool descriptions from this revision with the checkout, with and without the discovery hint",
+    )
     args = parser.parse_args()
     if not os.getenv("SLURM_JOB_ID") or os.uname().nodename.startswith("login"):
         parser.error("run on an allocated compute node")
@@ -299,12 +322,45 @@ def main():
     config = json.loads(args.config.read_text())
     out = args.out.resolve()
     out.mkdir(exist_ok=True)
+    if args.description_baseline:
+        if config.get("suite") != "operations":
+            parser.error("Description comparisons require the operations suite")
+        sha = subprocess.check_output(
+            [
+                "git",
+                "rev-parse",
+                "--verify",
+                "--end-of-options",
+                args.description_baseline + "^{commit}",
+            ],
+            cwd=ROOT,
+            text=True,
+        ).strip()
+        config["description_baseline"] = sha
+        filename = "src/nersc_mcp/server.py"
+        previous = subprocess.check_output(["git", "show", sha + ":" + filename], cwd=ROOT)
+        for label, source in [
+            ("baseline", previous),
+            ("candidate", (ROOT / filename).read_bytes()),
+        ]:
+            path = out / (label + ".json")
+            catalog = descriptions(source)
+            if path.exists():
+                if json.loads(path.read_text()) != catalog:
+                    parser.error("Descriptions differ from the recorded run")
+            else:
+                with path.open("x") as f:
+                    json.dump(catalog, f, indent=2)
+    if (out / "run.json").exists() and json.loads((out / "run.json").read_text())[
+        "config"
+    ] != config:
+        parser.error("Cannot mix configurations in a run directory")
     names = [
         f"{c}-{t}-{a}-{i}"
         for c in config["models"]
         if not args.client or c == args.client
         for t in config["tasks"]
-        for a in "ABCD"
+        for a in ("EFGH" if args.description_baseline else "ABCD")
         for i in range(1, config["repeats"] + 1)
     ]
     random.Random(config["seed"]).shuffle(names)

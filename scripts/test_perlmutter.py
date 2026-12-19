@@ -149,3 +149,45 @@ def test_matched_runs_exclude_the_entire_case_on_a_denial(monkeypatch):
     assert all(r["n"] == (1 if "D" in r["comparison"] else 2) for r in clean)
     with pytest.raises(ValueError):
         list(score.matched_runs(before, after[:-1]))
+
+
+def test_description_and_hint_controls_are_independent(tmp_path, monkeypatch):
+    from ddp_pilot import ROOT, descriptions
+
+    monkeypatch.setattr("ddp_pilot.sandbox", lambda *args: [])
+    config = json.loads((BIN / "perlmutter.json").read_text())
+    catalog = descriptions((ROOT / "src/nersc_mcp/server.py").read_bytes())
+    assert len(catalog) == 11 and all(catalog.values())
+    prompts = {}
+    for arm in "EFGH":
+        folder = tmp_path / arm
+        cmd = prepare(folder, config, "claude", "login", arm)
+        prompts[arm] = (folder / "prompt").read_text()
+        name = "baseline" if arm in "EF" else "candidate"
+        assert cmd[cmd.index("/descriptions.json") - 1] == str(tmp_path / (name + ".json"))
+        assert "--mcp-config" in cmd
+    assert prompts["E"] == prompts["G"]
+    assert prompts["F"] == prompts["H"]
+    assert prompts["F"].startswith(prompts["E"] + "\nUse nersc directly.")
+
+
+def test_discovery_counts_unique_metadata_reads(tmp_path):
+    from ddp_score import metrics
+
+    folder = tmp_path / "agy-login-F-1"
+    folder.mkdir()
+    (folder / "result.json").write_text("{}")
+    (folder / "events").mkdir()
+    (folder / "events/server-started").touch()
+    records = []
+    for index, path in [(1, "/cache/mcp/nersc/job_status.json"), (2, "/work/train.py")]:
+        step = dict(
+            step_index=index,
+            step_type="tool",
+            tool_name="read_file",
+            tool_info={"parameters": {"Path": path}},
+        )
+        records.extend([json.dumps(dict(step_update=step))] * 2)
+    (folder / "trace.jsonl").write_text("\n".join(records))
+    row = metrics(folder)
+    assert row["discovery"] == 1 and row["calls"] == 2 and row["ready"]
