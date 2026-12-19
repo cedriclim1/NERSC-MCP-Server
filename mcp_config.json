@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "nersc": {
+      "command": "bash",
+      "args": ["${PLUGIN_ROOT}/bin/plugin-bootstrap.sh"],
+      "timeoutSeconds": 480
+    }
+  }
+}

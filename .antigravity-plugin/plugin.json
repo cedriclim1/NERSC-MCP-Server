@@ -1,0 +1,19 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "nersc",
+  "displayName": "NERSC Perlmutter",
+  "version": "0.4.0",
+  "description": "NERSC Perlmutter tools for guarded SLURM jobs, queue intelligence, storage, and postmortems",
+  "suggestedPrompts": [
+    "Show my NERSC queue and explain pending jobs.",
+    "Prepare a guarded dry-run for my SLURM job.",
+    "Check where my NERSC data should live."
+  ],
+  "author": {
+    "name": "cedriclim1",
+    "url": "https://github.com/cedriclim1"
+  },
+  "repository": "https://github.com/cedriclim1/NERSC-MCP-Server",
+  "license": "MIT",
+  "keywords": ["nersc", "hpc", "slurm", "perlmutter", "mcp"]
+}
