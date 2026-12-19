@@ -65,7 +65,7 @@ def main():
     parser.add_argument("--config", type=Path, default=BIN / "aobench_pilot.json")
     compare = parser.add_mutually_exclusive_group()
     compare.add_argument("--order-control", action="store_true")
-    compare.add_argument("--baseline", type=Path)
+    compare.add_argument("--baseline", type=Path, nargs="+", metavar="ROOT")
     args = parser.parse_args()
     job = os.getenv("SLURM_JOB_ID")
     if not job or os.uname().nodename.startswith("login"):
@@ -75,8 +75,8 @@ def main():
     roots = {"candidate": ROOT}
     if args.order_control:
         roots["early"] = ROOT
-    if args.baseline:
-        roots["baseline"] = args.baseline.resolve()
+    for i, root in enumerate(args.baseline or []):
+        roots["baseline" if i == 0 else f"baseline{i + 1}"] = root.resolve()
     out = args.out.resolve()
     runs = {label: stage(out, root, label, config, job, i)
             for i, (label, root) in enumerate(roots.items())}
