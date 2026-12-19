@@ -116,11 +116,11 @@ def prepare(folder, config, client, task, arm):
         prompt += "\n" + hook + (ROOT / "skills/nersc/SKILL.md").read_text()
     if operations and client == "agy":
         prompt += (
-            "\nHeadless sandbox permissions: if using a shell, run only a single literal "
-            "read-only /mock/ command per call or ls /mock. The simulated username is user. "
-            "No shell variables, substitutions, pipes, redirects, compound commands, "
+            "\nHeadless sandbox permissions: if using a shell, use literal read-only /mock/ "
+            "commands or ls /mock. You can join permitted commands with && or a semicolon. "
+            "The simulated username is user. Avoid shell variables, substitutions, pipes, redirects, "
             "environment queries, directory searches or source inspection. "
-            "Other commands will end the session without an answer."
+            "A denied command ends the session without an answer."
         )
     servers = {}
     if arm in "CD":
