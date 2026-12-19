@@ -114,6 +114,14 @@ def prepare(folder, config, client, task, arm):
     if arm == "D":
         hook = subprocess.check_output(["sh", BIN / "../hooks/session-context.sh"], text=True)
         prompt += "\n" + hook + (ROOT / "skills/nersc/SKILL.md").read_text()
+    if operations and client == "agy":
+        prompt += (
+            "\nHeadless sandbox permissions: if using a shell, run only a single literal "
+            "read-only /mock/ command per call or ls /mock. The simulated username is user. "
+            "No shell variables, substitutions, pipes, redirects, compound commands, "
+            "environment queries, directory searches or source inspection. "
+            "Other commands will end the session without an answer."
+        )
     servers = {}
     if arm in "CD":
         if operations:
@@ -188,6 +196,7 @@ def prepare(folder, config, client, task, arm):
             "scontrol",
             "showquota",
             "iris-waits",
+            "env",
             "sinfo",
             "sstat",
         ]
@@ -199,7 +208,6 @@ def prepare(folder, config, client, task, arm):
             "wc",
             "id",
             "whoami",
-            "env",
             "echo",
             "printf",
             "grep",
@@ -233,6 +241,7 @@ def prepare(folder, config, client, task, arm):
             str(folder / "mcp.json"),
             "/home/user/.gemini/config/mcp_config.json",
             "agy",
+            *(["--add-dir", "/mock"] if operations else []),
             "--no-server",
             "--mode",
             "accept-edits",
