@@ -27,7 +27,9 @@ ID in scope. Report which checks passed and which could not run.
 
 ## Distribution
 
-Both clients share the root `.mcp.json`, `skills/` and `hooks/hooks.json`.
-Keep a single registration and preserve both client root fallbacks.
-`bin/plugin-bootstrap.sh` must work for both clients and install only into
-a private virtual environment.
+Claude Code and Codex share the root `.mcp.json` and `hooks/hooks.json`;
+Antigravity uses `.antigravity-plugin/plugin.json`, root `mcp_config.json`,
+and root `hooks.json`. All three clients share `skills/`,
+`hooks/session-context.sh`, and `bin/plugin-bootstrap.sh`. Keep a single server
+registration per client format, preserve all client root fallbacks, and ensure
+`bin/plugin-bootstrap.sh` installs only into a private virtual environment.

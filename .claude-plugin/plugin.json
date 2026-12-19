@@ -1,6 +1,6 @@
 {
   "name": "nersc",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "NERSC Perlmutter tools: SLURM job submission with guardrails, queue intelligence, storage and postmortem analysis",
   "author": {
     "name": "cedriclim1",
