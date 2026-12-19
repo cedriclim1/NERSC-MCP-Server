@@ -48,4 +48,20 @@ if [ "${1:-}" = "--antigravity" ]; then
     exit 0
 fi
 
-emit_text "${1:-}"
+case "${1:-}" in
+    --codex-full)
+        skill_dir=$(CDPATH='' cd -P "$(dirname "$0")/../skills/nersc" && pwd) || exit 1
+        [ -r "$skill_dir/SKILL.md" ] || exit 1
+        emit_text --codex
+        printf 'The nersc skill follows. Resolve its links under %s.\n' "$skill_dir"
+        cat "$skill_dir/SKILL.md"
+        ;;
+    --claude)
+        discovery
+        cat <<'EOF'
+For reads use visible tools directly. Check privacy. Call check_storage first for quotas or placement. No raw scheduler fallback, login node compute or du/df/find scans.
+Before job planning, running, release or GPU congestion diagnosis, load the nersc skill and references/jobs.md. Stop if unavailable. Reuse owned jobs via srun --jobid. Require dry-run and approval for batch.
+EOF
+        ;;
+    *) emit_text "${1:-}" ;;
+esac

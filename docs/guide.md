@@ -66,6 +66,12 @@ run `codex mcp get nersc`, open `/mcp` in Claude Code, or run
 the bundled session hook before granting hook trust. The tools and skill work
 without it.
 
+With the hook enabled, Codex receives the full [NERSC skill](../skills/nersc/SKILL.md)
+at startup. Claude Code receives short lookup instructions. Both clients must
+read the [job procedures](../skills/nersc/references/jobs.md) before job operations.
+The hook selects by client, so these defaults apply to every model in that client.
+Antigravity keeps its own short session message.
+
 The server runs with your NERSC permissions. Submissions can consume your
 allocation. Review the account, resources, paths and script in a dry run
 before approving a job. Use absolute paths. The MCP working directory can be

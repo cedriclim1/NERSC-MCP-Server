@@ -68,14 +68,16 @@ def test_session_context_script_is_tracked_executable():
 
 
 @pytest.mark.skipif(shutil.which("sh") is None, reason="sh is not available")
-@pytest.mark.parametrize("root_var", ["PLUGIN_ROOT", "CLAUDE_PLUGIN_ROOT", None])
-def test_session_context_script_outputs_compact_context(root_var, tmp_path):
+@pytest.mark.parametrize("root_var", ["PLUGIN_ROOT", "CLAUDE_PLUGIN_ROOT", "both", None])
+def test_session_context_script_routes_by_client(root_var, tmp_path):
     data = json.loads(HOOKS_JSON.read_text(encoding="utf-8"))
     command = data["hooks"]["SessionStart"][0]["hooks"][0]["command"]
     env = os.environ.copy()
     env.pop("PLUGIN_ROOT", None)
     env.pop("CLAUDE_PLUGIN_ROOT", None)
-    if root_var:
+    if root_var == "both":
+        env.update(PLUGIN_ROOT=str(tmp_path), CLAUDE_PLUGIN_ROOT=str(ROOT))
+    elif root_var:
         env[root_var] = str(ROOT)
     result = subprocess.run(
         ["sh", "-c", command],
@@ -89,7 +91,6 @@ def test_session_context_script_outputs_compact_context(root_var, tmp_path):
         assert result.returncode != 0 and not result.stdout
         return
     assert result.returncode == 0, result.stderr
-    assert len(result.stdout) <= 700
     assert "srun --jobid" in result.stdout and "dry-run" in result.stdout
     assert ("ALL_TOOLS" in result.stdout) == (root_var == "PLUGIN_ROOT")
     if root_var == "PLUGIN_ROOT":
@@ -97,5 +98,15 @@ def test_session_context_script_outputs_compact_context(root_var, tmp_path):
         assert result.stdout.startswith(hint)
         assert "same exec" in hint and "authorized reads and retries" in hint
         assert "jobid as a string" in hint
+        skill_dir = ROOT / "skills/nersc"
+        skill = (skill_dir / "SKILL.md").read_text()
+        assert result.stdout.endswith(skill) and result.stdout.count(skill) == 1
+        assert str(skill_dir) in result.stdout
+    else:
+        assert len(result.stdout.encode()) <= 700
+        assert "# NERSC on Perlmutter" not in result.stdout
+        assert "visible tools directly" in result.stdout
+        assert "No raw scheduler fallback" in result.stdout
+    assert "references/jobs.md" in result.stdout
     assert "check_storage" in result.stdout
     assert "login node" in result.stdout.lower()
