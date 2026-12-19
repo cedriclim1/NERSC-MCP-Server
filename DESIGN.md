@@ -63,10 +63,11 @@ Reject changes that weaken these safeguards.
   ```
 - **Plugin manifests:** root `.mcp.json` is the shared MCP definition, and
   `.codex-plugin/plugin.json` points Codex to it. Claude discovers the root file and its
-  manifest intentionally carries no second inline MCP registration. The shared MCP and
-  default `hooks/hooks.json` commands resolve `PLUGIN_ROOT`, then `CLAUDE_PLUGIN_ROOT`,
-  then `git rev-parse --show-toplevel`, so installed Codex, installed Claude, and
-  checkout discovery from any repository subdirectory use one portable definition.
+  manifest intentionally carries no second inline MCP registration. The shared MCP
+  command and session hook use `PLUGIN_ROOT` or `CLAUDE_PLUGIN_ROOT`. Codex resolves
+  the MCP working directory `.` relative to the installed plugin when the variables
+  are absent. Hooks require an explicit client root. Neither searches a user's Git
+  checkout for an executable.
 - Keep site policy, node specifications and filesystem facts in `knowledge.py`.
   Cite NERSC documentation or describe the dated observation behind a value.
 - Route all tool subprocesses through `slurm.run()`. Pass an argument list,

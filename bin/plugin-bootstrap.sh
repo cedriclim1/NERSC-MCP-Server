@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+umask 077
 
 refresh=0
 if [ "${1:-}" = "--refresh" ]; then
@@ -76,7 +77,7 @@ build_venv() {
 }
 
 select_python() {
-    local configured resolved
+    local configured resolved candidate
 
     configured="$PY"
     if [ -z "$configured" ]; then
@@ -87,10 +88,14 @@ select_python() {
     fi
 
     if [ -z "$configured" ]; then
-        resolved="$(command -v python3 || true)"
-        [ -n "$resolved" ] || die "python3 not found on PATH; module load python or set the Python interpreter in plugin settings"
-        PY="$resolved"
-        return 0
+        for candidate in python3 python3.11 python3.12 python3.13 python3.14 python3.10; do
+            resolved="$(command -v "$candidate")" || continue
+            if "$resolved" -c 'import sys, venv, ensurepip; sys.exit(sys.version_info < (3, 10))' >/dev/null 2>&1; then
+                PY="$resolved"
+                return 0
+            fi
+        done
+        die "Python >=3.10 with venv and ensurepip required. Run 'module load python' before starting the client or set NERSC_MCP_PYTHON."
     fi
 
     case "$configured" in

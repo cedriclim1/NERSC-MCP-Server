@@ -43,7 +43,7 @@ TARGET=$(CDPATH= cd -- "$TARGET" && pwd -P)
 PLUGIN="$TARGET/plugins/nersc"
 DATA="$TARGET/runtime"
 jq --arg command "$PLUGIN/bin/plugin-bootstrap.sh" --arg python "$PY" --arg data "$DATA" '
-  .mcpServers.nersc |= (.command = $command | del(.args, .env_vars)
+  .mcpServers.nersc |= (.command = $command | del(.args, .env_vars, .cwd)
     | .env = {NERSC_MCP_PYTHON: $python, NERSC_MCP_DATA: $data})
 ' "$ROOT/.mcp.json" > "$PLUGIN/.mcp.json"
 NERSC_MCP_PYTHON="$PY" NERSC_MCP_DATA="$DATA" PLUGIN_ROOT="$PLUGIN" \
