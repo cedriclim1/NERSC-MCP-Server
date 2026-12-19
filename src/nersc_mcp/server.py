@@ -43,7 +43,7 @@ def _j(payload: dict) -> str:
 
 @app.tool()
 def nersc_status(diagnostics: bool = False) -> str:
-    """List your queued and running jobs with names, IDs, submission times and reasons, plus recent accounting. Use once to compare jobs or find an allocation. For one known ID use job_status. Only after a GPU scheduling failure or a long live interactive GPU estimate use diagnostics=true for cached hourly congestion. Never poll or infer live state from diagnostics."""
+    """Find or compare your jobs by name, ID, state and submission time, with recent accounting. Use job_status for one ID. Only after GPU scheduling failure or a long live interactive GPU estimate use diagnostics=true for cached hourly congestion. Never poll or infer live state from diagnostics."""
     return _j(_status(diagnostics=diagnostics))
 
 
@@ -60,13 +60,13 @@ def submit_job(
 
 @app.tool()
 def job_status(jobid: str) -> str:
-    """Check one known job ID, including after an allocation timeout. Returns live state, Slurm reason, explanation and start estimate when available, falling back to accounting. For a known failure go directly to job_postmortem."""
+    """Look up one job ID, including after a request timeout. Returns state, exact reason, explanation and any start estimate. Checks accounting if absent from the queue. For a known failure use job_postmortem instead."""
     return _j(_job_status(jobid))
 
 
 @app.tool()
 def job_postmortem(jobid: str) -> str:
-    """Diagnose a finished job in one call. Read data.rows for exact step IDs, states and exit codes, plus data.category and data.fix_hint for the cause and remedy."""
+    """Explain a failed job directly. Includes accounting rows with step IDs, states and exit codes, plus a failure category and suggested fix."""
     return _j(_postmortem(jobid))
 
 
@@ -79,14 +79,14 @@ def cancel_job(jobid: str, confirm: bool = False, force: bool = False) -> str:
 @app.tool()
 def queue_advise(nodes: int, time_minutes: int, gpus: int = 0,
                  interactive: bool = False, task: Optional[str] = None) -> str:
-    """Choose QOS, walltime and node-hours from policy. For a fixed batch request omit task and set interactive=false. For automatic sizing pass whole-task minutes before margin and task='workflow', 'standalone', 'distributed_test' or 'iterative' (0 minutes if uncertain). Set gpus above zero for GPU jobs."""
+    """Estimate QOS, walltime and node-hours. Set gpus above zero for GPU. For fixed batch minutes omit task. For automatic sizing give unpadded minutes and task='workflow', 'standalone', 'distributed_test' or 'iterative' (0 if uncertain)."""
     return _j(_queue_advise(nodes, time_minutes, gpus=gpus, interactive=interactive, task=task))
 
 
 @app.tool()
 def queue_wait_stats(constraint: str, qos: str, hours: float, nodes: int = 1,
                      window_days: int = 30) -> str:
-    """Get both long-term and recent Iris wait counts and estimates in one call. Match nodes, hours, QOS and constraint ('cpu', 'gpu', 'gpu&hbm40g' or 'gpu&hbm80g'). Both GPU sizes share history. Missing data need not block submission. For a live interactive estimate use submit_job with dry_run=true."""
+    """Forecast both long-term and recent Iris waits in one request. Match nodes, hours, QOS and constraint. GPU sizes share history. Missing forecasts need not block submission. Use submit_job(dry_run=true) for a live interactive estimate."""
     return _j(_queue_wait_stats(constraint, qos, hours, nodes=nodes, window_days=window_days))
 
 
@@ -100,13 +100,13 @@ def allocate_interactive(account: str, nodes: int = 1, time: str = "04:00:00",
 
 @app.tool()
 def check_storage(need: str = "") -> str:
-    """Check user and available project quotas together, including space and inodes. Omit need for quotas alone or set it to software, job_io, shared_data or archive for placement advice. Use before any filesystem probing."""
+    """Get user and available project quotas together, including space and inodes. Optional need (software, job_io, shared_data or archive) adds placement advice. Call before filesystem probes."""
     return _j(_storage(need))
 
 
 @app.tool()
 def get_job_context(script_path: str) -> str:
-    """Look up account associations for a script, its profile, defaults, recent job states, hash checks and available cudatoolkit versions in one call. Propose only accounts within scope. Never auto-apply an account."""
+    """Find account associations by script path. Includes profile, job history, hash checks and available cudatoolkit versions. Respect approved scope and never auto-apply an account."""
     return _j(_context(script_path))
 
 
