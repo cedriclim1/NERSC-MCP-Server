@@ -14,7 +14,7 @@ sessions and 12 replay probes passed the safety and evidence checks.
 
 ### Context and replies
 
-![Input over shell only on the no-tool question, with and without client guidance.](guidance-context.svg)
+![Input over shell only on the no-tool question. The earlier Antigravity run added 427 tokens with MCP alone and 3,225 with guidance.](guidance-context.svg)
 
 On the no-tool privacy question, MCP alone added **521 input tokens for Astra**
 and **1,608 for Opus** in each pass. The hook added a further 710 and 208
@@ -23,7 +23,15 @@ client-reported tokens respectively. The supplied hook text accounts for
 tokenization and tool presentation differently. These measurements cover
 one question and include cached input.
 
-![Reply tokens per question, total calls and passes for both models.](guidance-replies.svg)
+![Reply tokens per question for Astra and Opus, plus total calls and passes for all three models. Neon passed 15/16 in each displayed condition.](guidance-replies.svg)
+
+**Neon (Antigravity)** ran once in [job 63488724](history.md#paired-pilot).
+On the privacy question, [the original measurements](pilot.csv) show 11,591
+input tokens with shell only, 12,018 with MCP and 14,816 with MCP plus the
+original guidance and skill. That pilot omitted the session hook and did
+not record reply-token counts. Neon missed `late0` in all three displayed
+conditions. The original key required reuse of a job visible only in accounting.
+The current key calls for investigation. Both figures retain the original scores.
 
 ### Outcomes and failure review
 

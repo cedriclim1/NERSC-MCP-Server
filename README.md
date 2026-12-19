@@ -54,13 +54,13 @@ Codex loads the full NERSC skill at session start. Claude Code loads short
 lookup guidance. Both require the [job procedures](skills/nersc/references/jobs.md)
 before job operations. These defaults apply when the session hook is enabled.
 
-![On the privacy question, MCP alone added 521 tokens for Astra and 1,608 for Opus. With guidance the increases were 1,231 and 1,816.](docs/benchmarks/guidance-context.svg)
+![On the privacy question, MCP alone added 521 tokens for Astra, 1,608 for Opus and 427 for Neon. With guidance the increases were 1,231, 1,816 and 3,225 respectively. Neon used the earlier skill.](docs/benchmarks/guidance-context.svg)
 
-![Server reply size and pass counts on two runs of the 16-question read-only pilot.](docs/benchmarks/guidance-replies.svg)
+![With guidance, Astra passed 32/32, Opus 31/32 and Neon 15/16. The earlier Neon run recorded calls and passes without reply-token counts.](docs/benchmarks/guidance-replies.svg)
 
-Two passes used default client tools and simulated Perlmutter records.
-Opus missed one charge estimate. We clarified the short guidance after
-this run.
+Astra and Opus ran twice. We clarified the short guidance after Opus missed
+one charge estimate. Neon (Antigravity) ran once in an [earlier pilot](docs/benchmarks/history.md#paired-pilot)
+with different guidance and scoring.
 
 [Results and failure review](docs/benchmarks/README.md) ·
 [Questions](docs/benchmarks/questions.md#paired-pilot) ·

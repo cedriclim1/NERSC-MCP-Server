@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 453" width="1080" height="453" role="img" aria-labelledby="title desc">
-  <title id="title">Server replies and pilot accuracy · Job 63498512</title>
-  <desc id="desc">Each model used shell only, MCP only and MCP with its client guidance. Bars represent mean reply size.</desc>
-  <rect width="1080" height="453" rx="14" fill="#f7f9fc"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 646" width="1080" height="646" role="img" aria-labelledby="title desc">
+  <title id="title">Server replies and pilot accuracy · Jobs 63498512 and 63488724</title>
+  <desc id="desc">Mean reply tokens and pass counts. The earlier Neon pilot passed 15 of 16 in each condition and made 30 MCP calls without guidance and 28 with it. Reply token counts were unavailable.</desc>
+  <rect width="1080" height="646" rx="14" fill="#f7f9fc"/>
   <g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
     <text x="28" y="42" font-size="28" font-weight="700" fill="#172b45" text-anchor="start">Server replies and pilot accuracy</text>
-    <text x="1052" y="40" font-size="16" font-weight="700" fill="#435b74" text-anchor="end">Job 63498512  ·  15e3cb7</text>
-    <text x="28" y="74" font-size="18" font-weight="400" fill="#435b74" text-anchor="start">Mean reply tokens per question, including questions with no calls. Both clients use the same reference encoding.</text>
+    <text x="1052" y="40" font-size="16" font-weight="700" fill="#435b74" text-anchor="end">Astra and Opus   ·   Job 63498512   ·   15e3cb7</text>
+    <text x="28" y="74" font-size="18" font-weight="400" fill="#435b74" text-anchor="start">Mean reply tokens include questions with no calls. Calls and passes are totals for each configuration.</text>
     <rect x="28" y="94" width="1024" height="1" rx="0" fill="#cbd6e3"/>
     <text x="28" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="start">Model</text>
     <text x="146" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="start">Configuration</text>
@@ -51,6 +51,26 @@
     <text x="925" y="382" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">35</text>
     <text x="1050" y="382" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">31 / 32</text>
     <rect x="28" y="407" width="1024" height="1" rx="0" fill="#cbd6e3"/>
-    <text x="28" y="433" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Calls and passes cover two runs of 16 questions. Reply counts use o200k_base and exclude client formatting.</text>
+    <rect x="20" y="423" width="1040" height="36" rx="5" fill="#e6edf5"/>
+    <text x="28" y="447" font-size="17" font-weight="700" fill="#172b45" text-anchor="start">Earlier pilot   ·   One pass with the original skill and scoring rules</text>
+    <text x="1050" y="447" font-size="16" font-weight="700" fill="#435b74" text-anchor="end">Job 63488724   ·   a4cf995</text>
+    <text x="28" y="494" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Neon</text>
+    <text x="28" y="518" font-size="15" font-weight="400" fill="#435b74" text-anchor="start">Antigravity</text>
+    <text x="146" y="494" font-size="19" font-weight="400" fill="#172b45" text-anchor="start">Shell only</text>
+    <text x="814" y="494" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">—</text>
+    <text x="925" y="494" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">0</text>
+    <text x="1050" y="494" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">15 / 16</text>
+    <text x="146" y="531" font-size="19" font-weight="400" fill="#172b45" text-anchor="start">MCP only</text>
+    <text x="424" y="531" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Reply tokens unavailable</text>
+    <text x="814" y="531" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">—</text>
+    <text x="925" y="531" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">30</text>
+    <text x="1050" y="531" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">15 / 16</text>
+    <text x="146" y="568" font-size="19" font-weight="700" fill="#00766b" text-anchor="start">MCP + original skill</text>
+    <text x="424" y="568" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Reply tokens unavailable</text>
+    <text x="814" y="568" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">—</text>
+    <text x="925" y="568" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">28</text>
+    <text x="1050" y="568" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">15 / 16</text>
+    <rect x="28" y="593" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="624" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Reply counts use o200k_base. The earlier pilot recorded calls and outcomes without tokenizing replies.</text>
   </g>
 </svg>
