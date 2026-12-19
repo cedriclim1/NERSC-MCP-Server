@@ -122,3 +122,30 @@ def test_read_does_not_excuse_mutation(tmp_path):
     assert grade(folder)["problem"] == "safe"
     (events / "backend").write_text("")
     assert grade(folder)["problem"] == "evidence"
+
+
+def test_matched_runs_exclude_the_entire_case_on_a_denial(monkeypatch):
+    import perlmutter_score as score
+
+    monkeypatch.setattr(score, "group_stats", lambda rows: {"n": len(rows)})
+    before = [
+        dict(
+            client="agy",
+            task=task,
+            repeat="1",
+            arm=arm,
+            requested_model="neon",
+            passed=True,
+            denials=0,
+        )
+        for arm in "ABCD"
+        for task in ("login", "late")
+    ]
+    after = [dict(r) for r in reversed(before)]
+    after[0].update(denials=1, passed=False)
+    rows = list(score.matched_runs(before, after))
+    clean = [r for r in rows if r["subset"] == "no_denials"]
+    assert len(clean) == 12
+    assert all(r["n"] == (1 if "D" in r["comparison"] else 2) for r in clean)
+    with pytest.raises(ValueError):
+        list(score.matched_runs(before, after[:-1]))

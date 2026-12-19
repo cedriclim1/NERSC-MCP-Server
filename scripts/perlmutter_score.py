@@ -270,17 +270,60 @@ def paired(rows):
                 )
 
 
+def matched_runs(previous, current):
+    """Keep the same client, task and repetition on both sides of each comparison."""
+
+    def index(rows):
+        return {(r["client"], r["task"], r["repeat"], r["arm"]): r for r in rows}
+
+    before, after = index(previous), index(current)
+    if before.keys() != after.keys() or any(
+        before[k]["requested_model"] != after[k]["requested_model"] for k in before
+    ):
+        raise ValueError("Expected the same trial IDs and requested models in both runs")
+    for arms in ("AC", "BD", "CD"):
+        cases = [
+            [before[k + (a,)] for a in arms] + [after[k + (a,)] for a in arms]
+            for k in sorted({key[:3] for key in before})
+        ]
+        for subset, group in (
+            ("all", cases),
+            ("passed", [case for case in cases if all(r["passed"] for r in case)]),
+            ("no_denials", [case for case in cases if not any(r["denials"] for r in case)]),
+        ):
+            for i, side in enumerate(zip(*group)):
+                yield dict(
+                    comparison=arms,
+                    subset=subset,
+                    run="previous" if i < 2 else "current",
+                    arm=side[0]["arm"],
+                    **group_stats(side),
+                )
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("run", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument(
+        "--previous", type=Path, help="Earlier trial directory for matched comparisons"
+    )
     args = parser.parse_args()
     if not os.getenv("SLURM_JOB_ID") or os.uname().nodename.startswith("login"):
         parser.error("run on a compute node")
     args.out.mkdir(mode=0o700)
     rows = [grade(file.parent) for file in sorted(args.run.glob("*/result.json"))]
     summary = list(summarize(rows))
-    for name, items in [("trials", rows), ("summary", summary), ("paired", list(paired(rows)))]:
+    tables = [("trials", rows), ("summary", summary), ("paired", list(paired(rows)))]
+    if args.previous:
+        if (
+            json.loads((args.previous / "run.json").read_text())["config"]
+            != json.loads((args.run / "run.json").read_text())["config"]
+        ):
+            parser.error("Run configurations differ")
+        previous = [grade(file.parent) for file in sorted(args.previous.glob("*/result.json"))]
+        tables.append(("comparison", list(matched_runs(previous, rows))))
+    for name, items in tables:
         if not items:
             continue
         with (args.out / (name + ".csv")).open("x") as f:
