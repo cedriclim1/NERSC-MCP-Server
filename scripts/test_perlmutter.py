@@ -424,3 +424,41 @@ def test_cache_prefix(tmp_path, monkeypatch, client):
     assert data["total_input"] == (140 if client == "claude" else 80)
     assert data["new_input"] == (90 if client == "claude" else 30)
     assert data["first_reads"] is None
+
+
+@pytest.mark.parametrize("client", ["claude", "codex"])
+def test_split_client_instructions_preserve_text(tmp_path, monkeypatch, client):
+    monkeypatch.setattr("ddp_pilot.sandbox", lambda *args: [])
+    config = json.loads((BIN / "aobench_pilot.json").read_text())
+    config["cache_pilot"] = True
+    shared = set()
+    for task in ("delay0", "step0"):
+        inline = prepare(tmp_path / task, config, client, task, "D")
+        folder = tmp_path / (task + "-split")
+        split = prepare(folder, dict(config, split_instructions=True), client, task, "D")
+        if client == "codex":
+            flag = next(x for x in split if x.startswith("developer_instructions="))
+            assert split[split.index(flag) - 1] == "-c"
+            instructions = json.loads(flag.split("=", 1)[1])
+        else:
+            instructions = split[split.index("--append-system-prompt") + 1]
+        assert instructions == (folder / "instructions").read_text()
+        assert split[-1] == config["tasks"][task]
+        assert instructions + "\n" + split[-1] == inline[-1]
+        shared.add(instructions)
+    assert len(shared) == 1
+
+
+def test_packaging_order():
+    import random
+    from cache_pilot import packaging_batches
+
+    config = json.loads((BIN / "aobench_pilot.json").read_text())
+    batches = dict(packaging_batches(config["tasks"], random.Random(config["seed"])))
+    for phase, n in (("first", 1), ("replay", 1), ("changed", 10), ("twin", 5)):
+        a, b = (batches[f"{block}-{phase}"] for block in (1, 2))
+        assert len(a) == len(b) == 4 * n
+        assert [p[1] for p in a[::4]] == [p[1] for p in b[::4]][::-1]
+        for label, name in a:
+            assert (label[:-1] + "2", name) in b
+            assert a.index((label, name)) % 2 != b.index((label[:-1] + "2", name)) % 2

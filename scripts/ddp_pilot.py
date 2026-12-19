@@ -225,8 +225,14 @@ def prepare(folder, config, client, task, arm, bridge=None):
             "environment queries, directory searches or source inspection. "
             "A denied command ends the session without an answer."
         )
+    instructions = None
     if question_last:
-        prompt += "\n" + config["tasks"][task]
+        if config.get("split_instructions"):
+            instructions = prompt
+            (folder / "instructions").write_text(instructions)
+            prompt = config["tasks"][task]
+        else:
+            prompt += "\n" + config["tasks"][task]
     servers = {}
     if cache_pilot:
         launch = plugin_command(cmd, folder)
@@ -277,6 +283,8 @@ def prepare(folder, config, client, task, arm, bridge=None):
             "-c",
             f'model_reasoning_effort="{config["effort"]}"',
         ]
+        if instructions is not None:
+            cmd += ["-c", "developer_instructions=" + json.dumps(instructions, ensure_ascii=False)]
         if operations:
             cmd += ["--add-dir", "/events"]
         if servers:
@@ -337,6 +345,7 @@ def prepare(folder, config, client, task, arm, bridge=None):
     if client == "claude":
         cmd += [
             "claude",
+            *(["--append-system-prompt", instructions] if instructions is not None else []),
             *(["--add-dir", "/mock"] if operations else []),
             "--no-session-persistence",
             "--strict-mcp-config",
