@@ -45,7 +45,10 @@ def test_snapshot(tmp_path):
             """import runpy
 from nersc_mcp import server
 server.main=lambda:None
-runpy.run_path('/server.py')
+runpy.run_path('/server.py', run_name='__main__')
+import asyncio
+asyncio.run(server.app.list_tools())
+asyncio.run(server.app.call_tool('job_status', {'jobid':'79146'}))
 import json
 assert json.loads(server.job_postmortem("79135"))["data"]["category"]=="oom"
 assert json.loads(server.job_status("79146"))["data"]["state"]=="RUNNING"
@@ -58,6 +61,16 @@ assert d["long_term"]["job_count"]==37 and not d["short_term"]["matched"]
         timeout=75,
     )
     assert result.returncode == 0
+    from perlmutter_score import timings
+
+    observed = timings(folder / "events", 1)
+    assert observed["timed_calls"] == 1
+    assert observed["response_bytes"] > 0
+    assert observed["description_bytes"] > 0
+    assert observed["startup_ms"] > 0
+    assert observed["first_call_ms"] >= observed["catalog_ms"]
+    assert observed["handler_ms"] > 0
+    assert observed["mcp_backend_ms"] > 0
 
 
 @pytest.mark.parametrize(

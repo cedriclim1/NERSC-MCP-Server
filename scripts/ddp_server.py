@@ -2,9 +2,9 @@
 
 import json
 from pathlib import Path
+from time import monotonic_ns
 
-from nersc_mcp import server
-from nersc_mcp.tools import queue_wait, storage
+started = monotonic_ns()
 
 
 def forecast(*args, **kwargs):
@@ -16,19 +16,68 @@ def forecast(*args, **kwargs):
     return json.loads(Path("/iris.json").read_text())
 
 
-queue_wait._post_graphql = forecast
-storage.user_projects = lambda: []
-if Path("/perlmutter_mock.py").exists():
-    import perlmutter_mock as snapshot
+def event(kind, **fields):
+    snapshot.record(json.dumps(dict(kind=kind, ns=monotonic_ns(), **fields)), "timing.jsonl")
 
-    storage.user_projects = lambda: ["bench"]
-    manager = server.app._tool_manager
+
+def timed_backend(func):
+    def run(*args, **kwargs):
+        begin = monotonic_ns()
+        try:
+            return func(*args, **kwargs)
+        finally:
+            event("backend", duration_ns=monotonic_ns() - begin)
+
+    return run
+
+
+def instrument(manager):
     invoke = manager.call_tool
+    catalog = manager.list_tools
+
+    def listed():
+        tools = catalog()
+        event("list", description_bytes=sum(len(t.description.encode()) for t in tools))
+        return tools
 
     async def tracked(name, arguments, **kwargs):
         snapshot.record(json.dumps([name, arguments]), "mcp.jsonl")
-        return await invoke(name, arguments, **kwargs)
+        begin = monotonic_ns()
+        size = None
+        try:
+            result = await invoke(name, arguments, **kwargs)
+            content = result[0] if isinstance(result, tuple) else result
+            if isinstance(content, str):
+                size = len(content.encode())
+            else:
+                size = sum(len(block.text.encode()) for block in content)
+            return result
+        finally:
+            event(
+                "call",
+                tool=name,
+                start_ns=begin,
+                duration_ns=monotonic_ns() - begin,
+                response_bytes=size,
+            )
 
+    manager.list_tools = listed
     manager.call_tool = tracked
-Path("/events/server-started").touch()
-server.main()
+
+
+if __name__ == "__main__":
+    from nersc_mcp import server, slurm
+    from nersc_mcp.tools import queue_wait, storage
+
+    queue_wait._post_graphql = forecast
+    storage.user_projects = lambda: []
+    if Path("/perlmutter_mock.py").exists():
+        import perlmutter_mock as snapshot
+
+        storage.user_projects = lambda: ["bench"]
+        queue_wait._post_graphql = timed_backend(forecast)
+        slurm.run = timed_backend(slurm.run)
+        instrument(server.app._tool_manager)
+        event("ready", start_ns=started)
+    Path("/events/server-started").touch()
+    server.main()

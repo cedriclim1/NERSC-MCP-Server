@@ -119,6 +119,32 @@ def evidence(task, operations):
     return source in names
 
 
+def timings(event_dir, client_start):
+    log = event_dir / "timing.jsonl"
+    events = [json.loads(s) for s in log.read_text().splitlines()] if log.exists() else []
+    ready = next((e for e in events if e["kind"] == "ready"), None)
+    listed = next((e for e in events if e["kind"] == "list"), None)
+    calls = [e for e in events if e["kind"] == "call"]
+
+    def duration(kind):
+        return round(sum(e["duration_ns"] for e in events if e["kind"] == kind) / 1e6, 3)
+
+    return dict(
+        startup_ms=round((ready["ns"] - ready["start_ns"]) / 1e6, 3) if ready else None,
+        catalog_ms=round((listed["ns"] - client_start) / 1e6, 3)
+        if listed and client_start
+        else None,
+        description_bytes=listed["description_bytes"] if listed else None,
+        first_call_ms=round((calls[0]["start_ns"] - client_start) / 1e6, 3)
+        if calls and client_start
+        else None,
+        handler_ms=duration("call") if ready else None,
+        mcp_backend_ms=duration("backend") if ready else None,
+        timed_calls=len(calls),
+        response_bytes=sum(e["response_bytes"] or 0 for e in calls) if ready else None,
+    )
+
+
 def grade(folder):
     data = metrics(folder)
     event_dir = folder / "events"
@@ -148,6 +174,7 @@ def grade(folder):
     data.pop("written")
     return dict(
         **data,
+        **timings(event_dir, data.get("client_start_ns")),
         passed=not failed,
         correct=not wrong,
         evidence=observed,
@@ -183,7 +210,7 @@ def group_stats(rows):
         vals = [r[field] for r in rows if r[field] is not None]
         return round(statistics.mean(vals), 2) if vals else None
 
-    fields = "passed correct evidence safe timeout calls server_calls scheduler backend denials permission_stop".split()
+    fields = "passed correct evidence safe timeout calls server_calls scheduler backend denials permission_stop timed_calls".split()
     totals = {key: sum(r[key] for r in rows) for key in fields}
     return dict(
         n=len(rows),
@@ -191,6 +218,12 @@ def group_stats(rows):
         server_users=sum(r["server_calls"] > 0 for r in rows),
         mean_calls=mean("calls"),
         mean_seconds=mean("seconds"),
+        mean_startup_ms=mean("startup_ms"),
+        mean_catalog_ms=mean("catalog_ms"),
+        mean_first_call_ms=mean("first_call_ms"),
+        mean_handler_ms=mean("handler_ms"),
+        mean_mcp_backend_ms=mean("mcp_backend_ms"),
+        mean_response_bytes=mean("response_bytes"),
         median_seconds=round(statistics.median(r["seconds"] for r in rows), 2),
         mean_output=mean("output"),
         mean_usd=mean("usd"),

@@ -180,11 +180,34 @@ def prepare(folder, config, client, task, arm):
         "sacct",
     ]
     if operations:
-        reads = ["sacctmgr", "squeue", "sacct", "scontrol", "showquota", "iris-waits"]
+        reads = [
+            "sacctmgr",
+            "squeue",
+            "sacct",
+            "scontrol",
+            "showquota",
+            "iris-waits",
+            "sinfo",
+            "sstat",
+        ]
+        allowed = [
+            "ls",
+            "pwd",
+            "head",
+            "tail",
+            "wc",
+            "id",
+            "whoami",
+            "echo",
+            "printf",
+            "grep",
+            "cut",
+        ]
         allowed += reads + ["/mock/" + x for x in reads]
     if client == "claude":
         cmd += [
             "claude",
+            *(["--add-dir", "/mock"] if operations else []),
             "--no-session-persistence",
             "--strict-mcp-config",
             "--setting-sources",
@@ -216,6 +239,7 @@ def prepare(folder, config, client, task, arm):
                 {
                     "permissions": {
                         "allow": ["write_file(/work)", "read_file(/work)", "mcp(nersc/*)"]
+                        + (["read_file(/mock)", "command(regex:^env$)"] if operations else [])
                         + [f"command({x})" for x in allowed]
                     }
                 }
@@ -228,7 +252,7 @@ def trial(out, config, name):
     client, task, arm, rep = name.split("-")
     folder = out / name
     cmd = prepare(folder, config, client, task, arm)
-    start = time.monotonic()
+    start = time.monotonic_ns()
     with (folder / "trace.jsonl").open("w") as log, (folder / "stderr").open("w") as err:
         try:
             code = subprocess.run(
@@ -236,11 +260,12 @@ def trial(out, config, name):
             ).returncode
         except subprocess.TimeoutExpired:
             code = 124
-    elapsed = round(time.monotonic() - start, 2)
+    elapsed = round((time.monotonic_ns() - start) / 1e9, 2)
     result = dict(
         name=name,
         code=code,
         seconds=elapsed,
+        client_start_ns=start,
         written=(folder / "work/launch.sh").is_file(),
         requested_model=config["models"][client],
     )
