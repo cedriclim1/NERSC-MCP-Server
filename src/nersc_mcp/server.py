@@ -79,14 +79,14 @@ def cancel_job(jobid: str, confirm: bool = False, force: bool = False) -> str:
     return _j(_cancel(jobid, confirm=confirm, force=force))
 
 
-@app.tool()
+@app.tool(**_PRELOAD)
 def queue_advise(nodes: int, time_minutes: int, gpus: int = 0,
                  interactive: bool = False, task: Optional[str] = None) -> str:
     """QOS and charge for total gpus. task='production' uses exact regular minutes. 'test' adds 25% for batch validation. For hands-on sizing use 'workflow', 'standalone', 'distributed_test' or 'iterative' (0 if uncertain). Omit task for fixed minutes."""
     return _j(_queue_advise(nodes, time_minutes, gpus=gpus, interactive=interactive, task=task))
 
 
-@app.tool()
+@app.tool(**_PRELOAD)
 def queue_wait_stats(constraint: str, qos: str, hours: float, nodes: int = 1,
                      window_days: int = 30) -> str:
     """Iris waits for both windows. Preserve gpu&hbm40g or gpu&hbm80g when specified. GPU sizes share history. Empty sample means count 0 and mean null."""
@@ -107,7 +107,7 @@ def check_storage(need: str = "") -> str:
     return _j(_storage(need))
 
 
-@app.tool()
+@app.tool(**_PRELOAD)
 def get_job_context(script_path: str) -> str:
     """Use script_path="" for account associations only. A real path adds profile, history, hash and CUDA checks. Never auto-apply an account."""
     return _j(_context(script_path))

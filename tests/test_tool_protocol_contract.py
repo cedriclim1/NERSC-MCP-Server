@@ -31,7 +31,10 @@ def test_safety_contract_remains_encoded_in_docs_and_server():
 
 def test_only_frequent_reads_are_marked_for_upfront_loading():
     tools = asyncio.run(server.app.list_tools())
-    expected = {"job_status", "job_postmortem", "check_storage"}
+    expected = {
+        "job_status", "job_postmortem", "check_storage",
+        "queue_advise", "queue_wait_stats", "get_job_context",
+    }
     marked = set()
     for tool in tools:
         wire = tool.model_dump(by_alias=True, exclude_none=True)
