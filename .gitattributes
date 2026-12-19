@@ -1,4 +1,3 @@
-artifacts export-ignore
 .pytest_cache export-ignore
 **/__pycache__ export-ignore
 *.pyc export-ignore

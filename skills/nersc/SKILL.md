@@ -129,11 +129,6 @@ automatically include relevant cached windows without a new diagnostic query.
 
 ## Batch submission
 
-<!-- wiki: slurm-jobs -->
-<!-- wiki: qos-policy -->
-<!-- wiki: friction-points -->
-<!-- wiki: ml-workflows -->
-
 1. Locate the script. Ask only if the path or intended script is ambiguous.
 
 2. INFER-FIRST: read the script before asking anything. Infer GPU usage from signals such
@@ -178,8 +173,6 @@ automatically include relevant cached windows without a new diagnostic query.
    before premium because it has a 2x charge factor.
 
 ## User Spectrum
-
-<!-- wiki: ml-workflows -->
 
 Users include materials scientists, physicists, chemists, and computer scientists. When
 an application code is named, such as LAMMPS, VASP, GROMACS, or QE, prefer NERSC's

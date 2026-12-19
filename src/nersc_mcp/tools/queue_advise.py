@@ -1,8 +1,4 @@
-"""queue_advise — recommend a QOS + estimate cost (DESIGN.md §4.6).
-
-Pure table logic over knowledge.QOS (wiki: qos-policy). No subprocesses.
-All limits/factors come from the knowledge table — never hardcoded here.
-"""
+"""Recommend a QOS and estimate cost from local policy tables (DESIGN.md §4.6)."""
 
 from __future__ import annotations
 
@@ -11,7 +7,7 @@ from math import ceil
 from .. import knowledge
 from ..util import err, result
 
-# Big-job regular-QOS discount thresholds (wiki: qos-policy).
+# Regular QOS discount thresholds from https://docs.nersc.gov/jobs/policy/
 DISCOUNT_NODES = {"gpu": 128, "cpu": 256}
 
 

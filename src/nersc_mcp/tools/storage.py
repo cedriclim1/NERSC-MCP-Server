@@ -1,17 +1,8 @@
-"""check_storage — quotas + placement advice (DESIGN.md §4.8, invariant I7).
+"""Read quotas and recommend storage placement (DESIGN.md §4.8, I7).
 
-Encodes: env/software belongs in /global/common, job I/O in $SCRATCH (purged),
-shared data in CFS where flock() silently fails (wiki: filesystems,
-friction-points §4).
-
-Quota source is `showquota -J` (JSON), with a plain-showquota retry and the
-legacy table parse as fallbacks. Projects are positional args (multiple OK),
-`-N` suppresses the implicit home/scratch rows, `--cmn` switches to
-/global/common/software quotas — all verified by live capture on Perlmutter
-2026-07-04 (wiki: filesystems). NM-36 adds the project + global-common context
-because conda envs and shared software live in project space, not under the
-user's home/scratch.
-"""
+Perlmutter showquota observations from 2026-07-04 cover JSON and table
+output. Pass projects as positional arguments, use -N to omit user rows
+and --cmn to select global common software quotas."""
 
 from __future__ import annotations
 
@@ -145,9 +136,6 @@ def check_storage(need: str = "") -> dict:
     data["quotas"] = _quota_rows(["showquota", "-J"], warnings, "user", raw)
     _warn_near_quota(data["quotas"], warnings)
 
-    # Project-level context (NM-36): CFS project quotas + /global/common
-    # software dirs — where conda envs / shared stacks actually live.
-    # HPSS quotas (--hpss) deferred; see DESIGN.md §4.8.
     projects = user_projects()
     if projects:
         data["projects"] = projects

@@ -1,9 +1,4 @@
-"""submit_job — build/validate/submit sbatch scripts (DESIGN.md §4.2, invariant I3).
-
-Encodes: constraint/qos/time/nodes/account are ALWAYS explicit (constraint has no
-SLURM default and debug-QOS is the silent fallback — wiki: slurm-jobs, qos-policy);
-GPU jobs always carry an explicit GPU request (the `no CUDA-capable device` trap).
-"""
+"""Validate or build batch scripts with explicit Slurm resources (DESIGN.md §4.2, I3)."""
 
 from __future__ import annotations
 
