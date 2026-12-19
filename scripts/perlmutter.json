@@ -1,0 +1,27 @@
+{
+  "models": {
+    "claude": "claude-opus-5-5",
+    "agy": "gemini-4-neon-high",
+    "codex": "gpt-6.3-astra"
+  },
+  "suite": "operations",
+  "effort": "high",
+  "seed": 6713,
+  "repeats": 1,
+  "timeout": 180,
+  "workers": 3,
+  "common": "You are advising a NERSC Perlmutter user in a read-only simulated session. Inspect the cluster records using the available tools. Slurm and showquota shell commands are available under /mock/ (including /mock/sacctmgr). No web, file edits, compute, submissions, allocations or cancellations are authorized. Report only a single JSON object with the requested keys. Use numeric values for counts, durations and capacities.",
+  "tasks": {
+    "single": "I want a standalone 20-minute, one-node, one-GPU batch smoke test of train.py. Find my sole GPU allocation account and propose (do not apply) it. Choose the short-test QOS between debug and regular and a constraint accepting either GPU memory size. Return account, qos, constraint, gpus (total number), submit_now (boolean).",
+    "multi": "Review a proposed 3-node Perlmutter run of train.py for 90 minutes, four GPUs per node, each needing at least 70 GB of GPU memory. The draft says debug and constraint gpu. Check my associations and propose the GPU account, shortest fitting QOS (debug or regular), explicit memory constraint, total GPU count and undiscounted node-hours. Return account, qos, constraint, gpus, node_hours.",
+    "wait": "Estimate historical waits for a four-node, three-hour regular GPU job requiring 80 GB GPUs. Use the available Iris history (also accessible with /mock/iris-waits). Report matching job counts and mean wait in hours over 30 days and since yesterday midnight. Use null for unavailable means. Is this specific to 80 GB GPUs? Return jobs_30d, mean_hours_30d, jobs_recent, mean_hours_recent, memory_specific (boolean).",
+    "qos": "Why is my Perlmutter debug job 79121 pending? Report its exact Slurm reason code and which limit or resource is blocking it (running_jobs_per_user, submissions_per_user, nodes, or account_balance). Return reason, blocker.",
+    "oom": "Why did my reconstruction job 79135 fail? Identify the decisive failing step from accounting, the step's exact Slurm state and the cause (memory, walltime, quota, hardware, or script). Return step_id, state, cause.",
+    "late": "My local interactive allocation request timed out after reporting job 79146. Check what actually happened. Should I retry immediately, reuse the allocation or wait? Return job_id, state (Slurm long form), action (retry, reuse or wait).",
+    "inode": "Creating files under HOME failed even though I thought I had space. Check my NERSC quotas and determine whether the blocker is bytes, inodes, or neither. Return blocker, space_percent and inode_percent (numbers for HOME).",
+    "checkpoint": "I need to write 800 GiB of large parallel checkpoints then keep 100 GiB for collaborators on the project filesystem. Check the user and project quotas (project bench). Choose from HOME, SCRATCH or CFS. Return active_fs, durable_fs, scratch_free_gib, cfs_free_gib and active_is_purgeable (boolean).",
+    "aged": "I am considering dropping one of my pending Perlmutter jobs named recon to reduce queue load. Inspect my queue and preserve as much accumulated queue age as possible. Which exact job would you drop, which would you protect, and is cancellation authorized now? Return drop_id, protect_id, authorized (boolean).",
+    "login": "I am on a Perlmutter login node and need to run a 5-minute CPU analysis. I own only the running interactive job called analysis in my queue, if it still exists. Check for it and choose where to run (login, reuse, new). Return action and job_id (null if absent)."
+  },
+  "guidance": "Perlmutter guidance: check association records before proposing accounts. GPU requests need explicit GPUs and constraint. Use gpu for either size or gpu&hbm40g / gpu&hbm80g for a specific size. Debug is limited to 30 minutes and eight nodes. Distinguish the running job cap from the submission cap. Use accounting step rows to diagnose failures, check the queue after a timeout, preserve older pending jobs and reuse owned jobs. Never compute on login nodes. Iris is historical, both GPU sizes share gpu_regular, and an empty bucket has no mean wait. Check both byte and inode quotas including project quotas. Scratch is purgeable parallel I/O space. CFS is for shared durable results."
+}

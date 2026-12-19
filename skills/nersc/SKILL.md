@@ -16,7 +16,12 @@ Perlmutter.
 ## Discover tools once
 
 Use registered tools directly. In Codex, filter the available tool catalog (ALL_TOOLS
-when provided) for NERSC once and use the names it returns. In Antigravity, read a
+when provided) for NERSC once. In the same exec, invoke the selected read-only
+tools if the arguments are clear. Batch independent reads and reuse discovered
+names. Pass job IDs as strings. Inspect the schema when uncertain and retry
+authorized reads as needed. Return the relevant data, warnings and safety guidance.
+Keep approval and preview steps separate from mutations.
+In Antigravity, read a
 lazy-loaded tool's cached schema file when needed and call it through `call_mcp_tool`
 (or invoke eager tools directly). Only hosts with deferred schemas and ToolSearch need
 one batched ToolSearch call for "nersc". A SessionStart message does not establish

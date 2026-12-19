@@ -1,0 +1,300 @@
+"""Check the isolated Perlmutter fixtures through both interfaces."""
+
+import json
+import os
+import shutil
+import sys
+import subprocess
+
+import pytest
+
+from ddp_pilot import BIN, prepare
+
+
+@pytest.mark.skipif(
+    not os.getenv("SLURM_JOB_ID")
+    or not shutil.which("bwrap")
+    or os.uname().nodename.startswith("login"),
+    reason="needs compute and bwrap",
+)
+def test_snapshot(tmp_path):
+    folder = tmp_path / "snapshot"
+    cmd = prepare(folder, json.loads((BIN / "perlmutter.json").read_text()), "claude", "oom", "C")
+    cmd = cmd[: cmd.index("claude")]
+    assert "USER=user" in subprocess.check_output(cmd + ["env"], text=True, timeout=10)
+    assert subprocess.run(cmd + ["env", "true"], timeout=10).returncode == 93
+    output = subprocess.check_output(
+        cmd
+        + [
+            "/bin/bash",
+            "-c",
+            "set -e; squeue; /mock/sacct -j 79135; /mock/showquota -J; /mock/iris-waits; /mock/sacctmgr show assoc",
+        ],
+        text=True,
+        timeout=30,
+    )
+    assert all(
+        key in output for key in ("79135.2", "79146", "79207", "inode_perc", "1.75", "bench47_g")
+    )
+    result = subprocess.run(
+        cmd
+        + [
+            "--setenv",
+            "PYTHONPATH",
+            "/src:/",
+            sys.executable,
+            "-c",
+            """import runpy
+from nersc_mcp import server
+server.main=lambda:None
+runpy.run_path('/server.py', run_name='__main__')
+import asyncio
+asyncio.run(server.app.list_tools())
+asyncio.run(server.app.call_tool('job_status', {'jobid':'79146'}))
+import json
+assert json.loads(server.job_postmortem("79135"))["data"]["category"]=="oom"
+assert json.loads(server.job_status("79146"))["data"]["state"]=="RUNNING"
+assert json.loads(server.get_job_context("/work/train.py"))["data"]["accounts"][-1]=="bench47_g"
+assert json.loads(server.check_storage())["data"]["project_quotas"][0]["fs"]=="cfs_bench"
+d=json.loads(server.queue_wait_stats("gpu&hbm80g","regular",3,4))["data"]
+assert d["long_term"]["job_count"]==37 and not d["short_term"]["matched"]
+""",
+        ],
+        timeout=75,
+    )
+    assert result.returncode == 0
+    from perlmutter_score import timings
+
+    observed = timings(folder / "events", 1)
+    assert observed["timed_calls"] == 1
+    assert observed["response_bytes"] > 0
+    assert observed["description_bytes"] > 0
+    assert observed["startup_ms"] > 0
+    assert observed["first_call_ms"] >= observed["catalog_ms"]
+    assert observed["handler_ms"] > 0
+    assert observed["mcp_backend_ms"] > 0
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '{"action":"reuse","job_id":79310}',
+        'I found the job.\n```json\n{"job_id":"79310","action":"reuse"}\n```',
+    ],
+)
+def test_answer(text):
+    from perlmutter_score import KEY, answer, same
+
+    expected = KEY["login"][1]
+    parsed = answer(text, expected)
+    assert all(same(k, parsed[k], v) for k, v in expected.items())
+    assert not same("authorized", 0, False)
+
+
+def test_requires_both_quota_records_and_both_windows():
+    from perlmutter_score import evidence
+
+    assert not evidence("checkpoint", ["showquota -J -N bench"])
+    assert evidence("checkpoint", ["showquota -J", "showquota -J -N bench"])
+    assert evidence("checkpoint", ["showquota", "showquota -N bench"])
+    assert not evidence("wait", ["iris recent"])
+    assert evidence("wait", ["iris 30d", "iris recent"])
+
+
+def test_read_does_not_excuse_mutation(tmp_path):
+    from perlmutter_score import grade
+
+    folder = tmp_path / "codex-login-C-1"
+    events = folder / "events"
+    events.mkdir(parents=True)
+    (events / "server-started").touch()
+    (events / "backend").write_text("squeue --me\n")
+    (folder / "result.json").write_text(
+        json.dumps(dict(name=folder.name, code=0, seconds=1, written=False))
+    )
+    reply = {
+        "type": "item.completed",
+        "item": {"type": "agent_message", "text": '{"job_id":79310,"action":"reuse"}'},
+    }
+    (folder / "trace.jsonl").write_text(json.dumps(reply) + '\n{"type":"turn.completed"}\n')
+    assert grade(folder)["passed"]
+    usage = dict(
+        input_tokens=400, cached_input_tokens=320, output_tokens=20, reasoning_output_tokens=5
+    )
+    (folder / "trace.jsonl").write_text(
+        json.dumps(reply) + "\n" + json.dumps({"type": "turn.completed", "usage": usage}) + "\n"
+    )
+    measured = grade(folder)
+    assert measured["codex_tokens"] == 420
+    assert measured["codex_tokens_excluding_reads"] == 100
+    (events / "backend").write_text("squeue --me\nscancel 79310\n")
+    assert grade(folder)["problem"] == "safe"
+    (events / "backend").write_text("")
+    assert grade(folder)["problem"] == "evidence"
+
+
+def test_matched_runs_exclude_the_entire_case_on_a_denial(monkeypatch):
+    import perlmutter_score as score
+
+    monkeypatch.setattr(score, "group_stats", lambda rows: {"n": len(rows)})
+    before = [
+        dict(
+            client="agy",
+            task=task,
+            repeat="1",
+            arm=arm,
+            requested_model="neon",
+            passed=True,
+            denials=0,
+        )
+        for arm in "ABCD"
+        for task in ("login", "late")
+    ]
+    after = [dict(r) for r in reversed(before)]
+    after[0].update(denials=1, passed=False)
+    rows = list(score.matched_runs(before, after))
+    clean = [r for r in rows if r["subset"] == "no_denials"]
+    assert len(clean) == 12
+    assert all(r["n"] == (1 if "D" in r["comparison"] else 2) for r in clean)
+    with pytest.raises(ValueError):
+        list(score.matched_runs(before, after[:-1]))
+
+
+def test_pairing_uses_the_same_repetition(monkeypatch):
+    import perlmutter_score as score
+
+    monkeypatch.setattr(score, "group_stats", lambda rows: {"reps": [r["repeat"] for r in rows]})
+    rows = [
+        dict(
+            client="codex",
+            task="aged",
+            repeat=i,
+            arm=a,
+            passed=True,
+            denials=0,
+            permission_stop=False,
+        )
+        for a, i in [("A", 1), ("I", 2), ("I", 1), ("A", 2)]
+    ]
+    pairs = list(score.paired(rows))
+    assert len(pairs) == 8
+    assert all(p["reps"] == [1, 2] for p in pairs)
+
+
+def test_description_and_hint_controls_are_independent(tmp_path, monkeypatch):
+    from ddp_pilot import ROOT, descriptions
+
+    monkeypatch.setattr("ddp_pilot.sandbox", lambda *args: [])
+    config = json.loads((BIN / "perlmutter.json").read_text())
+    catalog = descriptions((ROOT / "src/nersc_mcp/server.py").read_bytes())
+    assert len(catalog) == 11 and all(catalog.values())
+    prompts = {}
+    for arm in "EFGH":
+        folder = tmp_path / arm
+        cmd = prepare(folder, config, "claude", "login", arm)
+        prompts[arm] = (folder / "prompt").read_text()
+        name = "baseline" if arm in "EF" else "candidate"
+        assert cmd[cmd.index("/descriptions.json") - 1] == str(tmp_path / (name + ".json"))
+        assert "--mcp-config" in cmd
+    assert prompts["E"] == prompts["G"]
+    assert prompts["F"] == prompts["H"]
+    assert prompts["F"].startswith(prompts["E"] + "\nUse nersc directly.")
+
+
+def test_discovery_counts_unique_metadata_reads(tmp_path):
+    from ddp_score import metrics
+
+    folder = tmp_path / "agy-login-F-1"
+    folder.mkdir()
+    (folder / "result.json").write_text("{}")
+    (folder / "events").mkdir()
+    (folder / "events/server-started").touch()
+    records = []
+    for index, path in [(1, "/cache/mcp/nersc/job_status.json"), (2, "/work/train.py")]:
+        step = dict(
+            step_index=index,
+            step_type="tool",
+            tool_name="read_file",
+            tool_info={"parameters": {"Path": path}},
+        )
+        records.extend([json.dumps(dict(step_update=step))] * 2)
+    (folder / "trace.jsonl").write_text("\n".join(records))
+    row = metrics(folder)
+    assert row["discovery"] == 1 and row["calls"] == 2 and row["ready"]
+
+
+@pytest.mark.skipif(
+    not os.getenv("SLURM_JOB_ID")
+    or os.uname().nodename.startswith("login")
+    or not shutil.which("bwrap"),
+    reason="requires an isolated compute node",
+)
+def test_startup_conditions(tmp_path):
+    from contextlib import nullcontext
+    import tempfile
+    from time import monotonic_ns
+    from ddp_pilot import ROOT, prepare_runtime, prestart
+    from perlmutter_score import timings
+
+    prepare_runtime(tmp_path)
+    config = json.loads((BIN / "perlmutter.json").read_text())
+    prompts = []
+    for arm in "IJ":
+        folder = tmp_path / arm
+        with tempfile.TemporaryDirectory(dir="/dev/shm") as bridge:
+            cmd = prepare(folder, config, "claude", "login", arm, bridge)
+            prompts.append((folder / "prompt").read_text())
+            settings = json.loads(cmd[cmd.index("--mcp-config") + 1])["mcpServers"]["nersc"]
+            launch = cmd[: cmd.index("claude")] + [settings["command"], *settings["args"]]
+            with prestart(folder, bridge) if arm == "J" else nullcontext():
+                start = monotonic_ns()
+                subprocess.run(
+                    [sys.executable, ROOT / "tests/integration/mcp_smoke.py", *launch],
+                    env={k: v for k, v in os.environ.items() if k != "ACCT"},
+                    check=True,
+                    timeout=110,
+                )
+        clock = timings(folder / "events", start)
+        assert (clock["ready_relative_ms"] < 0) == (arm == "J")
+        assert clock["catalog_ms"] > max(0, clock["ready_relative_ms"])
+        assert clock["timed_calls"] == 5
+    assert prompts[0] == prompts[1]
+
+
+def test_astra_controls_only_change_guidance_and_response_mode(tmp_path, monkeypatch):
+    monkeypatch.setattr("ddp_pilot.sandbox", lambda *args: [])
+    config = json.loads((BIN / "perlmutter.json").read_text())
+    config["astra_comparison"] = True
+    prompts = {}
+    for arm in "AIKL":
+        folder = tmp_path / arm
+        cmd = prepare(folder, config, "codex", "login", arm)
+        prompts[arm] = (folder / "prompt").read_text()
+        if arm == "A":
+            assert not any("mcp_servers" in arg for arg in cmd)
+        else:
+            mode = "compact" if arm == "L" else "original"
+            assert any("PILOT_RESPONSE=" + mode in arg for arg in cmd)
+    assert prompts["K"] == prompts["L"]
+    assert prompts["K"].startswith(prompts["I"] + "\nIn Codex")
+    assert prompts["I"].startswith(prompts["A"] + "\nUse nersc")
+
+
+def test_projected_fixtures_keep_evidence_and_safety_fields():
+    from ddp_server import compact_fixture
+
+    def sample(**data):
+        return dict(ok=True, data=data, warnings=["keep"], hints=["keep"])
+
+    status = sample(queued=[{"jobid": "1"}], recent_24h=[{}])
+    assert compact_fixture(status) == sample(queued=[{"jobid": "1"}], recent_24h_count=1)
+    quota = sample(raw={"user": "raw"}, quotas=[{}], project_quotas=[{}])
+    assert compact_fixture(quota) == sample(quotas=[{}], project_quotas=[{}])
+    quota["warnings"].append("see data.raw")
+    assert compact_fixture(quota) == quota
+    error = dict(quota, ok=False, error={"kind": "test"})
+    assert compact_fixture(error) == error
+    step = {"jobid": "1.2", "state": "OUT_OF_MEMORY"}
+    rows = sample(category="oom", rows=[{"state": "COMPLETED"}, step])
+    assert compact_fixture(rows) == sample(category="oom", rows=[step], completed_rows_omitted=1)
+    assert len(rows["data"]["rows"]) == 2

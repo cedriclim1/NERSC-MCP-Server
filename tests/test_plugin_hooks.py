@@ -45,6 +45,14 @@ def test_session_context_script_is_static_and_fast():
     assert not {"curl", "ssh", "python"} & tokens
 
 
+def test_discovery_hint_is_the_same_in_the_hook_and_pilot():
+    hint = subprocess.check_output(["sh", HOOK_SCRIPT, "--discovery"], text=True)
+    full = subprocess.check_output(["sh", HOOK_SCRIPT], text=True)
+    assert full.startswith(hint)
+    assert "job_status(jobid)" in hint and "job_postmortem(jobid)" in hint
+    assert "ToolSearch" in hint and "get_job_context(script_path)" in hint
+
+
 @pytest.mark.skipif(shutil.which("git") is None, reason="git is not available")
 def test_session_context_script_is_tracked_executable():
     result = subprocess.run(
@@ -82,5 +90,11 @@ def test_session_context_script_outputs_compact_context(root_var, tmp_path):
         return
     assert result.returncode == 0, result.stderr
     assert len(result.stdout) <= 1200
+    assert ("ALL_TOOLS" in result.stdout) == (root_var == "PLUGIN_ROOT")
+    if root_var == "PLUGIN_ROOT":
+        hint = subprocess.check_output(["sh", HOOK_SCRIPT, "--codex-discovery"], text=True)
+        assert result.stdout.startswith(hint)
+        assert "same exec" in hint and "authorized reads and retries" in hint
+        assert "jobid as a string" in hint
     assert "check_storage" in result.stdout
     assert "login node" in result.stdout.lower()

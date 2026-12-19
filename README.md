@@ -4,6 +4,92 @@ NERSC MCP v0.4.0 gives Claude Code, Codex, and Antigravity 11 tools to plan,
 submit and diagnose Slurm jobs and check storage on Perlmutter. Each plugin
 bundles the same MCP server, guided skill and session hook.
 
+## Run an interactive job
+
+![Interactive workflow with and without NERSC MCP. The agent checks resources, previews the request, obtains an approved allocation, runs analysis.py on the compute node with srun and releases the same job when finished.](docs/benchmarks/interactive-workflow.svg)
+
+For a [new interactive allocation](#interactive-routing), the agent checks
+the account, quotas and queue, then previews the request without reserving
+nodes. With your approval, it follows the preview advice and requests the
+allocation. Once Slurm grants it, `allocate_interactive` returns a job ID
+and an `srun` template. The agent runs the script through the shell, reuses
+the ID for retries and calls `cancel_job` when the work is complete.
+Job ID `12345` is an example.
+
+## Perlmutter benchmarks
+
+In a 90-trial Perlmutter simulation, agents issued **69% fewer Slurm commands**
+with on-demand MCP. All 90 answers passed.
+
+When a job fails, `job_postmortem` can return the failing step, exit code
+and likely cause in one call. On the out-of-memory task, Neon identified
+the same failing step with **one simulated Slurm command instead of six**.
+
+Across ten tasks per agent, on-demand MCP cut simulated Slurm command
+attempts from **111 to 34** and top-level agent tool calls from **103 to 81**.
+One agent call can issue several commands. All three agents made fewer
+Slurm requests, including unsuccessful attempts.
+
+![Simulated Slurm commands without MCP, on demand and prestarted. Neon used 59, 16 and 14. Opus used 24, 9 and 9. Astra used 28, 9 and 9.](docs/benchmarks/commands.svg)
+
+**Startup matters.** With startup included, Neon took 36% less time on
+average, while Opus and Astra took longer. When the server was ready before
+the client launched, MCP was faster in **25 of 30** matched comparisons,
+up from **15 of 30** on demand. Prestarting moves server setup outside the
+timed request. The client still connects and discovers tools.
+
+![Mean seconds without MCP, on demand and prestarted. Neon took 53.73, 34.12 and 30.98. Opus took 12.55, 13.13 and 8.15. Astra took 14.33, 19.16 and 12.18.](docs/benchmarks/time.svg)
+
+**Token use varied by agent.** Across ten tasks, on-demand MCP reduced total
+tokens by **27.7% for Neon** and **24.6% for Opus**. Astra used **11.5% more**
+in this run, before the Codex guidance update described below. Excluding
+cache reads, Astra used 8.3% fewer tokens.
+
+![Total tokens without MCP, on demand and prestarted. Neon used 747,825, 540,898 and 499,109. Opus used 867,147, 653,934 and 652,448. Astra used 321,077, 358,113 and 343,692.](docs/benchmarks/tokens.svg)
+
+The bars count input and output, including cached input. The last column
+subtracts cache reads. Compare each agent with its own baseline because
+clients account for tokens differently. Token counts alone cannot predict cost.
+
+<details>
+<summary>Trial design, tool counts and the Astra follow-up</summary>
+
+Run `63473987` used fresh sessions for each combination of three clients,
+ten [read-only tasks](scripts/perlmutter.json) and three startup conditions.
+Each combination ran once in randomized order. All 90 trials passed the
+answer, evidence and safety checks. Both MCP conditions included tool
+selection guidance. Native tools could read the same simulated records.
+These results measure agent behavior on fixed examples. They cannot
+establish live scheduler load or predict speedups for individual requests.
+
+| Agent tool calls across ten tasks | No MCP | On demand | Prestarted |
+|---|---:|---:|---:|
+| Neon | 50 | 39 | 36 |
+| Opus | 34 | 22 | 22 |
+| Astra | 19 | 20 | 20 |
+
+Agent tool calls include discovery and retries. The simulation did not
+support `sstat`, so scheduler counts exclude it.
+
+Five native Opus sessions encountered recoverable permission denials.
+On the five remaining tasks, Opus made ten calls in each condition and
+used 9.9% more total tokens with on-demand MCP than without MCP.
+
+In a separate Astra run (`63474640`), each task ran three times per condition.
+An initial one-call instruction led to two timeouts and one incorrect answer
+across 60 trials. Revised guidance encourages batching and explicitly permits
+retries. All 60 revised trials passed, including 30 with experimental compact
+responses. With standard responses, Astra used **42 calls and 866,657 tokens**
+versus **52 calls and 904,261 tokens** without MCP. Totals include all input
+(including cache reads) and output. Token use fell in 11 of 30 pairs. Median time rose from
+10.73 to 16.92 seconds with startup included. The controls ran in the earlier
+pass. Compact responses remain confined to the benchmark.
+
+[Trial data](docs/benchmarks/perlmutter.csv) ·
+[Runner](scripts/ddp_pilot.py) · [Scoring rules](scripts/perlmutter_score.py)
+
+</details>
+
 ## Install from GitHub
 
 In a **Perlmutter login shell**, choose one setup per client. You need your

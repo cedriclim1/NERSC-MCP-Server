@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="452" viewBox="0 0 960 452" role="img" aria-labelledby="title desc">
+  <title id="title">Mean time to answer · Seconds per task</title>
+  <desc id="desc">A prestarted server was faster on 25 of 30 tasks. Gemini 4 Neon High — No MCP 53.73 seconds, MCP on demand 34.12 seconds, MCP prestarted 30.98 seconds. Opus 5.5 — No MCP 12.55 seconds, MCP on demand 13.13 seconds, MCP prestarted 8.15 seconds. GPT-6.3 Astra — No MCP 14.33 seconds, MCP on demand 19.16 seconds, MCP prestarted 12.18 seconds.</desc>
+  <rect width="960" height="452" rx="14" fill="#f7f9fc"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#172b45">
+    <text x="30" y="43" font-size="28" font-weight="700">Mean time to answer</text>
+    <text x="930" y="41" font-size="17" text-anchor="end" fill="#43556e">Seconds per task</text>
+    <rect x="30" y="69" width="22" height="14" rx="3" fill="#53657b"/>
+    <text x="61" y="83" font-size="18">No MCP</text>
+    <rect x="174" y="69" width="22" height="14" rx="3" fill="#007568"/>
+    <text x="205" y="83" font-size="18">MCP on demand</text>
+    <rect x="401" y="69" width="22" height="14" rx="3" fill="#3757c4"/>
+    <text x="432" y="83" font-size="18">MCP prestarted</text>
+    <path d="M30 102H930 M30 204H930 M30 306H930 M30 408H930" stroke="#d6dfeb"/>
+    <g transform="translate(0 116)">
+      <text x="30" y="32" font-size="20" font-weight="700">Gemini 4 Neon High</text>
+      <text x="30" y="55" font-size="17" fill="#52637a">Antigravity</text>
+      <rect x="250" y="0" width="558.8" height="20" rx="3" fill="#53657b"/>
+      <text x="819" y="16" font-size="18" font-weight="700" fill="#53657b">53.73</text>
+      <rect x="250" y="27" width="354.9" height="20" rx="3" fill="#007568"/>
+      <text x="615" y="43" font-size="18" font-weight="700" fill="#007568">34.12</text>
+      <rect x="250" y="54" width="322.2" height="20" rx="3" fill="#3757c4"/>
+      <text x="582" y="70" font-size="18" font-weight="700" fill="#3757c4">30.98</text>
+    </g>
+    <g transform="translate(0 218)">
+      <text x="30" y="32" font-size="20" font-weight="700">Opus 5.5</text>
+      <text x="30" y="55" font-size="17" fill="#52637a">Claude Code</text>
+      <rect x="250" y="0" width="130.5" height="20" rx="3" fill="#53657b"/>
+      <text x="391" y="16" font-size="18" font-weight="700" fill="#53657b">12.55</text>
+      <rect x="250" y="27" width="136.6" height="20" rx="3" fill="#007568"/>
+      <text x="397" y="43" font-size="18" font-weight="700" fill="#007568">13.13</text>
+      <rect x="250" y="54" width="84.7" height="20" rx="3" fill="#3757c4"/>
+      <text x="345" y="70" font-size="18" font-weight="700" fill="#3757c4">8.15</text>
+    </g>
+    <g transform="translate(0 320)">
+      <text x="30" y="32" font-size="20" font-weight="700">GPT-6.3 Astra</text>
+      <text x="30" y="55" font-size="17" fill="#52637a">Codex</text>
+      <rect x="250" y="0" width="149" height="20" rx="3" fill="#53657b"/>
+      <text x="409" y="16" font-size="18" font-weight="700" fill="#53657b">14.33</text>
+      <rect x="250" y="27" width="199.3" height="20" rx="3" fill="#007568"/>
+      <text x="459" y="43" font-size="18" font-weight="700" fill="#007568">19.16</text>
+      <rect x="250" y="54" width="126.7" height="20" rx="3" fill="#3757c4"/>
+      <text x="387" y="70" font-size="18" font-weight="700" fill="#3757c4">12.18</text>
+    </g>
+    <text x="30" y="436" font-size="16" fill="#43556e">Perlmutter simulation · Run 63473987 · 90 trials</text>
+    <text x="930" y="436" text-anchor="end" font-size="16" fill="#43556e">Lower is better</text>
+  </g>
+</svg>

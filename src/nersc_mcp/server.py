@@ -43,7 +43,7 @@ def _j(payload: dict) -> str:
 
 @app.tool()
 def nersc_status(diagnostics: bool = False) -> str:
-    """Default returns your jobs and recent accounting. Only after GPU scheduling failure or a long live interactive GPU estimate use diagnostics=true for a compact hourly snapshot of node states, interactive demand, your limits and major reservations. No polling. Cached diagnostics cannot confirm job state or predict a start."""
+    """Find or compare your jobs by name, ID, state and submission time, with recent accounting. Use job_status for one ID. Only after GPU scheduling failure or a long live interactive GPU estimate use diagnostics=true for cached hourly congestion. Never poll or infer live state from diagnostics."""
     return _j(_status(diagnostics=diagnostics))
 
 
@@ -60,13 +60,13 @@ def submit_job(
 
 @app.tool()
 def job_status(jobid: str) -> str:
-    """State of one job (queued, running, or finished) with the reason code decoded into plain English and a start estimate when pending."""
+    """Look up one job ID, including after a request timeout. Returns state, exact reason, explanation and any start estimate. Checks accounting if absent from the queue. For a known failure use job_postmortem instead."""
     return _j(_job_status(jobid))
 
 
 @app.tool()
 def job_postmortem(jobid: str) -> str:
-    """Classify why a finished job died: oom | time_limit | node_fail | cancelled | quota | script_error | unknown, each with a concrete fix hint."""
+    """Explain a failed job directly. Includes accounting rows with step IDs, states and exit codes, plus a failure category and suggested fix."""
     return _j(_postmortem(jobid))
 
 
@@ -79,14 +79,14 @@ def cancel_job(jobid: str, confirm: bool = False, force: bool = False) -> str:
 @app.tool()
 def queue_advise(nodes: int, time_minutes: int, gpus: int = 0,
                  interactive: bool = False, task: Optional[str] = None) -> str:
-    """Recommend QOS, walltime and node-hour cost. For automatic sizing, set task to 'workflow' (whole hours), 'iterative' (uncertain duration, use 0 minutes), 'standalone' (small analysis/light test) or 'distributed_test' (debug if feasible). Pass whole-task minutes before 25% margin. Task selects QOS. Omit task for explicit time and interactive flag."""
+    """Estimate QOS, walltime and node-hours. Set gpus above zero for GPU. For fixed batch minutes omit task. For automatic sizing give unpadded minutes and task='workflow', 'standalone', 'distributed_test' or 'iterative' (0 if uncertain)."""
     return _j(_queue_advise(nodes, time_minutes, gpus=gpus, interactive=interactive, task=task))
 
 
 @app.tool()
 def queue_wait_stats(constraint: str, qos: str, hours: float, nodes: int = 1,
                      window_days: int = 30) -> str:
-    """Forecast queue wait from Iris history. Match the job constraint ('cpu', 'gpu', 'gpu&hbm40g' or 'gpu&hbm80g'). Both memory sizes share the whole GPU queue forecast. Forecast failures should not block submission."""
+    """Forecast both long-term and recent Iris waits in one request. Match nodes, hours, QOS and constraint. GPU sizes share history. Missing forecasts need not block submission. Use submit_job(dry_run=true) for a live interactive estimate."""
     return _j(_queue_wait_stats(constraint, qos, hours, nodes=nodes, window_days=window_days))
 
 
@@ -100,13 +100,13 @@ def allocate_interactive(account: str, nodes: int = 1, time: str = "04:00:00",
 
 @app.tool()
 def check_storage(need: str = "") -> str:
-    """Show filesystem quotas and, given need = software | job_io | shared_data | archive, say exactly where that data belongs and which gotchas apply (scratch purge, flock-on-CFS, quota-rejects-jobs)."""
+    """Get user and available project quotas together, including space and inodes. Optional need (software, job_io, shared_data or archive) adds placement advice. Call before filesystem probes."""
     return _j(_storage(need))
 
 
 @app.tool()
 def get_job_context(script_path: str) -> str:
-    """Report accounts, remembered profile/defaults, recent history joined to live sacct state, current hash safety flags, and available cudatoolkit module versions for a script. This tool never auto-applies an account; honor the user-approved account and scope."""
+    """Find account associations by script path. Includes profile, job history, hash checks and available cudatoolkit versions. Respect approved scope and never auto-apply an account."""
     return _j(_context(script_path))
 
 
