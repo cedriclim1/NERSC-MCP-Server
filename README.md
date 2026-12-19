@@ -4,6 +4,9 @@ NERSC MCP v0.4.0 gives Claude Code, Codex, and Antigravity 11 tools to plan,
 submit and diagnose Slurm jobs and check storage on Perlmutter. Each plugin
 bundles the same MCP server, guided skill and session hook.
 
+In a [90-trial Perlmutter simulation](#perlmutter-benchmarks), agents issued
+**69% fewer Slurm commands** with on-demand MCP. All 90 answers passed.
+
 ## Install from GitHub
 
 In a **Perlmutter login shell**, choose one setup per client. You need your
@@ -136,6 +139,63 @@ agy mcp add -e NERSC_MCP_PYTHON="$(command -v python3)" nersc "$PWD/bin/plugin-b
 | "How long will a 4-node GPU job wait right now?" | `queue_wait_stats` queries Iris history for the requested shape and contrasts recent vs. long-window waits. |
 | "Give me an interactive GPU node for 2 hours" | After approval and a live preview, `allocate_interactive` returns a persistent job ID to reuse with `srun --jobid`. |
 | "Where should this checkpoint directory live?" | `check_storage` explains scratch, CFS, common, and HOME placement with quota and parallel-I/O warnings. |
+
+## Perlmutter benchmarks
+
+When a job fails, `job_postmortem` can return the failing step, exit code
+and likely cause in one call. On the out-of-memory task, Neon identified
+the same failing step with **one simulated Slurm command instead of six**.
+
+Across ten tasks per agent, on-demand MCP cut simulated Slurm command
+attempts from **111 to 34** and top-level agent tool calls from **103 to 81**.
+One agent call can issue several commands. All three agents made fewer
+Slurm requests, including unsuccessful attempts.
+
+![Simulated Slurm commands without MCP, on demand and prestarted. Neon used 59, 16 and 14. Opus used 24, 9 and 9. Astra used 28, 9 and 9.](docs/benchmarks/commands.svg)
+
+**Startup matters.** With startup included, Neon took 36% less time on
+average, while Opus and Astra took longer. When the server was ready before
+the client launched, MCP was faster in **25 of 30** matched comparisons,
+up from **15 of 30** on demand. Prestarting moves server setup outside the
+timed request. The client still connects and discovers tools.
+
+![Mean seconds without MCP, on demand and prestarted. Neon took 53.73, 34.12 and 30.98. Opus took 12.55, 13.13 and 8.15. Astra took 14.33, 19.16 and 12.18.](docs/benchmarks/time.svg)
+
+<details>
+<summary>Trial design, tool counts and the Astra follow-up</summary>
+
+Run `63473987` used fresh sessions for each combination of three clients,
+ten [read-only tasks](scripts/perlmutter.json) and three startup conditions.
+Each combination ran once in randomized order. All 90 trials passed the
+answer, evidence and safety checks. Both MCP conditions included tool
+selection guidance. Native tools could read the same simulated records.
+These results measure agent behavior on fixed examples. They cannot
+establish live scheduler load or predict speedups for individual requests.
+
+| Agent tool calls across ten tasks | No MCP | On demand | Prestarted |
+|---|---:|---:|---:|
+| Neon | 50 | 39 | 36 |
+| Opus | 34 | 22 | 22 |
+| Astra | 19 | 20 | 20 |
+
+Calls include discovery and retries. Five native Opus sessions encountered
+recoverable permission denials. On the five remaining tasks, Opus made ten
+calls in each condition.
+
+In a separate Astra run (`63474640`), each task ran three times per condition.
+An initial one-call instruction led to two timeouts and one incorrect answer
+across 60 trials. Revised guidance encourages batching and explicitly permits
+retries. All 60 revised trials passed, including 30 with experimental compact
+responses. With standard responses, Astra used **42 calls and 866,657 tokens**
+versus **52 calls and 904,261 tokens** without MCP. Totals include all input
+(including cache reads) and output. Token use fell in 11 of 30 pairs. Median time rose from
+10.73 to 16.92 seconds with startup included. The controls ran in the earlier
+pass. Compact responses remain confined to the benchmark.
+
+[Trial data](docs/benchmarks/perlmutter.csv) ·
+[Runner](scripts/ddp_pilot.py) · [Scoring rules](scripts/perlmutter_score.py)
+
+</details>
 
 ## Guardrails
 
