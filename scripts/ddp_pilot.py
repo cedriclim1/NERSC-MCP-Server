@@ -163,6 +163,8 @@ def prepare(folder, config, client, task, arm):
                 "-c",
                 "mcp_servers.nersc.startup_timeout_sec=45",
             ]
+            if operations:
+                cmd += ["-c", 'mcp_servers.nersc.default_tools_approval_mode="approve"']
         return cmd + [prompt]
     allowed = [
         "ls",
