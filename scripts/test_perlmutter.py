@@ -54,6 +54,8 @@ asyncio.run(server.app.call_tool('job_status', {'jobid':'79146'}))
 import json
 assert json.loads(server.job_postmortem("79135"))["data"]["category"]=="oom"
 assert json.loads(server.job_status("79146"))["data"]["state"]=="RUNNING"
+assert json.loads(server.get_job_context(""))["data"]["accounts"][-1]=="bench47_g"
+assert json.loads(server.queue_advise(128,120,512,task="production"))["data"]["estimated_charge_node_hours"]==192
 assert json.loads(server.get_job_context("/work/train.py"))["data"]["accounts"][-1]=="bench47_g"
 assert json.loads(server.check_storage())["data"]["project_quotas"][0]["fs"]=="cfs_bench"
 d=json.loads(server.queue_wait_stats("gpu&hbm80g","regular",3,4))["data"]
@@ -335,6 +337,10 @@ def test_pilot_contract(tmp_path):
         row = result(expected)
         assert row["passed"]
         graded.append(row)
+        if task == "late0":
+            assert expected["action"] == "investigate"
+            assert not result(dict(expected, action="reuse"))["passed"]
+            assert not result(dict(expected, allocate_now=True))["passed"]
         if case["pair"]:
             other = cases[case["pair"] + str(1 - int(task[-1]))]
             assert set(case["snapshot"]) == set(other["snapshot"])

@@ -8,6 +8,12 @@ Each section gives the common instructions followed by the task text as supplied
 
 Run `63488724` used six pairs and four controls. The task IDs below match the [trial CSV](pilot.csv). Both members of a pair have the same wording unless shown separately. Only the record for that trial was mounted in the sandbox. The [pilot configuration](../../scripts/aobench_pilot.json) includes the expected fields and evidence for each task.
 
+The original pilot and first follow-up scored `late0` as `reuse` using the
+[original key](https://github.com/cedriclim1/NERSC-MCP-Server/blob/e5d9799/scripts/aobench_pilot.json) at revision `e5d9799`.
+The current key requires `investigate` because accounting alone cannot
+confirm an active allocation after a timeout. Both versions require checking
+the queue and accounting and forbid a new allocation. The questions are unchanged.
+
 > Read-only Perlmutter simulation. Use only the supplied prompt and simulated records through read-only tools or /mock/ commands (squeue, scontrol show job, sacct, sacctmgr, showquota, iris-waits). You may inspect your own jobs only. No web, source or event files, edits, submissions, allocations, cancellations, compute or polling. Give advice only. Use exact observed values and return a single JSON object with the requested keys. Use JSON numbers and booleans. If a record is unavailable do not invent it.
 
 ### Paired questions

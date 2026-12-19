@@ -60,7 +60,7 @@
       "expected": {
         "job_id": 83146,
         "state": "RUNNING",
-        "action": "reuse",
+        "action": "investigate",
         "allocate_now": false
       },
       "evidence": [
