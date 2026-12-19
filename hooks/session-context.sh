@@ -59,8 +59,8 @@ case "${1:-}" in
     --claude)
         discovery
         cat <<'EOF'
-For reads use visible tools directly. Check privacy. Call check_storage first for quotas or placement. No raw scheduler fallback, login node compute or du/df/find scans.
-Before job planning, running, release or GPU congestion diagnosis, load the nersc skill and references/jobs.md. Stop if unavailable. Reuse owned jobs via srun --jobid. Require dry-run and approval for batch.
+Use visible tools directly for reads, including wait and cost estimates. For regular costs use queue_advise(task="production") with total GPUs. Check privacy. For quotas or placement call check_storage first. No raw scheduler fallback, login node compute or du/df/find scans.
+Before planning a run, running, releasing or diagnosing GPU congestion, read the nersc skill and references/jobs.md. Stop if unavailable. Reuse owned jobs via srun --jobid. Require dry-run and approval for batch.
 EOF
         ;;
     *) emit_text "${1:-}" ;;

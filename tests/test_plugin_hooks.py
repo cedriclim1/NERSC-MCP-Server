@@ -106,6 +106,8 @@ def test_session_context_script_routes_by_client(root_var, tmp_path):
         assert len(result.stdout.encode()) <= 700
         assert "# NERSC on Perlmutter" not in result.stdout
         assert "visible tools directly" in result.stdout
+        assert 'queue_advise(task="production") with total GPUs' in result.stdout
+        assert "Stop if unavailable" in result.stdout
         assert "No raw scheduler fallback" in result.stdout
     assert "references/jobs.md" in result.stdout
     assert "check_storage" in result.stdout
