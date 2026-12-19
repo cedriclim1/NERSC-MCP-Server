@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 570" width="1080" height="570" role="img" aria-labelledby="title desc">
+  <title id="title">Does separating instructions improve cache reuse? · Job 63495712</title>
+  <desc id="desc">Uncached input totals, cache read share and pass counts for Astra and Opus on distinct follow-ups. Exact values appear in the adjacent results table.</desc>
+  <rect width="1080" height="570" rx="14" fill="#f7f9fc"/>
+  <g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+    <text x="28" y="42" font-size="29" font-weight="700" fill="#172b45" text-anchor="start">Does separating instructions improve cache reuse?</text>
+    <text x="1052" y="40" font-size="16" font-weight="700" fill="#435b74" text-anchor="end">Job 63495712</text>
+    <text x="28" y="74" font-size="19" font-weight="400" fill="#435b74" text-anchor="start">Ten distinct follow-up questions per pass, asked in reverse order on pass two. Each trial starts a fresh client.</text>
+    <rect x="28" y="94" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Model</text>
+    <text x="165" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Prompt</text>
+    <text x="315" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Uncached input tokens</text>
+    <text x="772" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="end">Change</text>
+    <text x="912" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="end">Cache share</text>
+    <text x="1052" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="end">Passed</text>
+    <text x="28" y="167" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Astra</text>
+    <text x="28" y="193" font-size="17" font-weight="500" fill="#435b74" text-anchor="start">Pass 1</text>
+    <text x="165" y="167" font-size="18" font-weight="500" fill="#607895" text-anchor="start">Inline</text>
+    <rect x="253" y="153" width="341" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="253" y="153" width="166.16" height="16" rx="3" fill="#607895"/>
+    <text x="678" y="167" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">33,535</text>
+    <text x="912" y="167" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">85.2%</text>
+    <text x="1052" y="167" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">10 / 10</text>
+    <text x="165" y="196" font-size="18" font-weight="500" fill="#00766b" text-anchor="start">Split</text>
+    <rect x="253" y="182" width="341" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="253" y="182" width="160.66" height="16" rx="3" fill="#00766b"/>
+    <text x="678" y="196" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">32,424</text>
+    <text x="912" y="196" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">85.5%</text>
+    <text x="1052" y="196" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">10 / 10</text>
+    <text x="772" y="196" font-size="18" font-weight="700" fill="#00766b" text-anchor="end">−3.3%</text>
+    <text x="28" y="246" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Astra</text>
+    <text x="28" y="272" font-size="17" font-weight="500" fill="#435b74" text-anchor="start">Pass 2</text>
+    <text x="165" y="246" font-size="18" font-weight="500" fill="#607895" text-anchor="start">Inline</text>
+    <rect x="253" y="232" width="341" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="253" y="232" width="163.85" height="16" rx="3" fill="#607895"/>
+    <text x="678" y="246" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">33,068</text>
+    <text x="912" y="246" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">85.3%</text>
+    <text x="1052" y="246" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">10 / 10</text>
+    <text x="165" y="275" font-size="18" font-weight="500" fill="#00766b" text-anchor="start">Split</text>
+    <rect x="253" y="261" width="341" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="253" y="261" width="165.55" height="16" rx="3" fill="#00766b"/>
+    <text x="678" y="275" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">33,412</text>
+    <text x="912" y="275" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">85.2%</text>
+    <text x="1052" y="275" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">10 / 10</text>
+    <text x="772" y="275" font-size="18" font-weight="700" fill="#a14e0b" text-anchor="end">+1.0%</text>
+    <rect x="28" y="301" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="342" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Opus</text>
+    <text x="28" y="368" font-size="17" font-weight="500" fill="#435b74" text-anchor="start">Pass 1</text>
+    <text x="165" y="342" font-size="18" font-weight="500" fill="#607895" text-anchor="start">Inline</text>
+    <rect x="253" y="328" width="341" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="253" y="328" width="339.72" height="16" rx="3" fill="#607895"/>
+    <text x="678" y="342" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">68,562</text>
+    <text x="912" y="342" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">84.2%</text>
+    <text x="1052" y="342" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">10 / 10</text>
+    <text x="165" y="371" font-size="18" font-weight="500" fill="#00766b" text-anchor="start">Split</text>
+    <rect x="253" y="357" width="341" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="253" y="357" width="269.97" height="16" rx="3" fill="#00766b"/>
+    <text x="678" y="371" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">54,485</text>
+    <text x="912" y="371" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">86.8%</text>
+    <text x="1052" y="371" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">10 / 10</text>
+    <text x="772" y="371" font-size="18" font-weight="700" fill="#00766b" text-anchor="end">−20.5%</text>
+    <text x="28" y="421" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Opus</text>
+    <text x="28" y="447" font-size="17" font-weight="500" fill="#435b74" text-anchor="start">Pass 2</text>
+    <text x="165" y="421" font-size="18" font-weight="500" fill="#607895" text-anchor="start">Inline</text>
+    <rect x="253" y="407" width="341" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="253" y="407" width="341" height="16" rx="3" fill="#607895"/>
+    <text x="678" y="421" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">68,820</text>
+    <text x="912" y="421" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">84.1%</text>
+    <text x="1052" y="421" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">10 / 10</text>
+    <text x="165" y="450" font-size="18" font-weight="500" fill="#00766b" text-anchor="start">Split</text>
+    <rect x="253" y="436" width="341" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="253" y="436" width="271.82" height="16" rx="3" fill="#00766b"/>
+    <text x="678" y="450" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">54,858</text>
+    <text x="912" y="450" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">87.3%</text>
+    <text x="1052" y="450" font-size="18" font-weight="600" fill="#172b45" text-anchor="end">10 / 10</text>
+    <text x="772" y="450" font-size="18" font-weight="700" fill="#00766b" text-anchor="end">−20.3%</text>
+    <rect x="28" y="476" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="510" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Inline keeps instructions and question together. Split sends the same instructions through the client’s</text>
+    <text x="28" y="535" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">instruction setting. Cache share counts the fraction of total input read from cache across the ten sessions.</text>
+  </g>
+</svg>

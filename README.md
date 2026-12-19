@@ -23,6 +23,7 @@ Job ID `12345` is an example.
 [Compare the Astra and Opus revisions](#astra-and-opus-follow-up) ·
 [See the tool loading results](#selective-tool-loading-and-batched-reads) ·
 [Compare cache reuse and startup](#cache-reuse-and-startup) ·
+[Compare client prompt packaging](#client-prompt-packaging) ·
 [See the earlier startup comparison](#startup-comparison)
 
 ### Paired pilot
@@ -347,6 +348,78 @@ To reproduce the final comparison on a compute node, use a clean checkout of
 from `f31c3d2` with an empty output directory, the benchmark environment and
 authenticated clients. Use `--order-control` instead for the prompt-order check.
 The three-way comparison accepts two checkout paths after `--baseline`.
+
+</details>
+
+### Client prompt packaging
+
+**Splitting the instructions helped Opus on distinct questions.** Across 20
+paired follow-ups, it used 20.4% less uncached input and the client estimated
+16.0% lower cost. Median session time rose from 8.05 to 8.26 seconds.
+**Astra showed no consistent benefit.** Its uncached input fell 3.3% in pass
+one and rose 1.0% in pass two. All 128 scored sessions and eight replay probes
+passed the answer, evidence and safety checks.
+
+![Uncached input fell for Opus by 20.5% and 20.3% on successive passes. For Astra it fell 3.3% then rose 1.0%.](docs/benchmarks/prompt-packaging.svg)
+
+| Agent | Questions | Prompt | Passed | Uncached input | Cache share | Total tokens | MCP calls | Median s | Est. cost |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Astra | Distinct | Inline | 20/20 | 66,603 | 85.3% | 454,577 | 22 | 11.57 | — |
+| Astra | Distinct | Split | 20/20 | 65,836 | 85.4% | 452,571 | 22 | 11.55 | — |
+| Astra | All scored | Inline | 32/32 | 104,420 | 85.8% | 740,913 | 34 | 11.57 | — |
+| Astra | All scored | Split | 32/32 | 106,136 | 85.6% | 739,471 | 34 | 11.60 | — |
+| Opus | Distinct | Inline | 20/20 | 137,382 | 84.2% | 876,065 | 22 | 8.05 | $1.416 |
+| Opus | Distinct | Split | 20/20 | 109,343 | 87.1% | 853,434 | 22 | 8.26 | $1.189 |
+| Opus | All scored | Inline | 32/32 | 155,843 | 88.8% | 1,399,949 | 34 | 8.05 | $1.756 |
+| Opus | All scored | Split | 32/32 | 144,511 | 89.4% | 1,377,286 | 34 | 8.14 | $1.663 |
+
+The distinct questions are a subset of all scored questions. Cache share
+is total cache reads divided by total input. Uncached input includes writes.
+Total tokens count all input and output once. Estimated costs come from
+Claude Code. Codex reported session usage without first-call or cost data.
+
+**First exposure matters.** On each of the 20 distinct follow-ups, split
+Opus read 1,378 more cached tokens and wrote 1,369 fewer on the first call.
+On the first question of each pass it wrote 21,204 and 8,320 tokens, versus
+6,291 each time inline. Including first exposures and repeated wording,
+Opus saved 7.3% of uncached input and 5.3% of estimated cost. Astra used
+1.6% more uncached input across all scored questions.
+
+![Opus wrote fewer tokens on distinct follow-ups with split instructions, more on first exposure and zero for both formats on repeated wording with changed records.](docs/benchmarks/prompt-packaging-opus.svg)
+
+<details>
+<summary>What the clients received and how to reproduce the comparison</summary>
+
+[Download all 136 sessions](docs/benchmarks/prompt-packaging.csv) ·
+[Read the 16 questions](docs/benchmarks/questions.md#paired-pilot) ·
+[Inspect the runner](scripts/cache_pilot.py)
+
+Job `63495712` ran revision `acb7d4a` on one CPU debug node with three
+workers, fresh CLI sessions, high effort and identical simulated records.
+Inline put the shared simulation rules, guidance, hook and skill before the
+question in one user message. Split sent that fixed text through
+[Codex developer instructions](https://developers.openai.com/codex/config-reference/)
+(`developer_instructions`, CLI 0.179.0) or
+[Claude Code's appended system prompt](https://code.claude.com/docs/en/cli-reference)
+(`--append-system-prompt`, CLI 2.1.353). Only the question stayed in the user
+message. This changes instruction priority as well as placement. The test
+did not modify the installed plugin or control provider cache state.
+
+Each pass started with one question and an immediate replay, then ten distinct
+follow-ups and five repeated questions with different records. Only the replay
+was excluded from scoring. Pass two reversed the question order within each
+of the latter two groups. The runner reversed which condition it queued first
+for each pair. Concurrent execution reversed actual launch order in 18 of
+20 distinct-question pairs across the two models. The CSV includes launch order.
+
+A trial label changed between passes and was shared by the two conditions
+within each pass. The runner hashes the user message, shared text and
+reconstructed full text separately. All paired full-text hashes matched.
+Those hashes cover supplied text only. The clients also supply their own context.
+
+To reproduce on an allocated compute node with the pilot environment and
+authenticated clients, use a fresh output directory and run
+`python scripts/cache_pilot.py "$OUT" --packaging`.
 
 </details>
 
