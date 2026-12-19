@@ -80,23 +80,17 @@ def test_required_tool_mentions_are_registered_and_present():
         assert re.search(rf"\b{re.escape(tool)}\b", text), f"missing {tool}"
 
 
-def test_skill_arms_tools_first_before_composition_guidance():
+def test_codex_discovery_and_allocation_reuse():
     text = _skill_text()
-    intro = (
-        "Use this skill whenever the user wants to run, submit, monitor, or debug work "
-        "on NERSC\nPerlmutter.\n\n"
-    )
-    assert intro + "## Arm the tools first" in text
-    assert text.index("## Arm the tools first") < text.index("## Tool Composition Basics")
-
-    section = text.split("## Arm the tools first", 1)[1].split("## Tool Composition Basics", 1)[0]
-    assert "Before ANY other action on ANY /nersc request" in section
-    assert "ONE batched ToolSearch call" in section
-    assert "FULLY-QUALIFIED tool names" in section
-    assert "NEVER use bare\nnames like `check_storage`" in section
-    assert "A second ToolSearch round-trip is a bug" in section
-    for tool in _registered_tools():
-        assert f"mcp__plugin_nersc_nersc__{tool}" in section
+    assert "ALL_TOOLS" in text and "Only hosts with deferred" in text
+    assert "codex mcp get nersc" in text
+    assert "srun --jobid=" in text and "Skip the interview" in text
+    assert 'constraint="gpu"' in text and "exclude_nodes" in text
+    assert "gpu&hbm40g" in text and "gpu&hbm80g" in text
+    assert "one-node step" in text and "Partial GPU use" in text
+    assert "estimated_start" in text and "Refresh only the dry run" in text
+    for task in ("workflow", "iterative", "standalone", "distributed_test"):
+        assert f"`{task}`" in text
 
 
 def test_skill_bans_login_node_filesystem_scans():

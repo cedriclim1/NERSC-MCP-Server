@@ -16,7 +16,7 @@ QOS = {
               "note": "the silent DEFAULT when --qos is omitted"},
     "interactive": {"max_nodes": 4, "max_minutes": 4 * 60, "min_minutes": 0,
                     "submit_limit": 2, "run_limit": 2, "charge_factor": 1.0,
-                    "note": "granted quickly; preferred over debug for test allocations"},
+                    "note": "reuse the same allocation across steps and retries"},
     "shared": {"max_nodes": 0.5, "max_minutes": 48 * 60, "min_minutes": 0,
                "submit_limit": 5000, "run_limit": None, "charge_factor": 1.0,
                "note": "charged only for the node fraction used"},
@@ -30,6 +30,9 @@ QOS = {
                 "submit_limit": 5000, "run_limit": None, "charge_factor": 0.0,
                 "note": "free but very low priority; only when allocation is exhausted"},
 }
+
+# Default pending timeout, independent of walltime (docs.nersc.gov/jobs/interactive/).
+INTERACTIVE_TIMEOUT_SECONDS = 6 * 60
 
 # --- Iris queue-wait QOS names (wiki: s-iris-queuewait) ---------------------
 # User-facing (constraint, qos) pairs map to SLURM/Iris-internal QOS names.
@@ -95,6 +98,11 @@ IRIS_QOS = {
 }
 
 # --- Node specs (wiki: slurm-jobs; docs.nersc.gov/systems/perlmutter/architecture/)
+# GPU memory constraints (wiki: qos-policy, https://docs.nersc.gov/jobs/policy/)
+GPU_40GB = "gpu&hbm40g"
+GPU_80GB = "gpu&hbm80g"
+NODE_CONSTRAINTS = {"gpu": "gpu", GPU_40GB: "gpu", GPU_80GB: "gpu", "cpu": "cpu"}
+
 NODES = {
     "gpu": {"cores": 64, "gpus": 4, "usable_cpu_mem_gb": 246, "usable_gpu_mem_gb": 150,
             "note": "1x EPYC 7763 + 4x A100 (40 or 80 GB)"},

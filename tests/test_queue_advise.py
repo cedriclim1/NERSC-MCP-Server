@@ -1,6 +1,38 @@
 """ACs for queue_advise (DESIGN.md §4.6) — table boundaries."""
 
+import pytest
+
 from nersc_mcp.tools.queue_advise import queue_advise
+
+
+@pytest.mark.parametrize("task,nodes,minutes,qos,walltime", [
+    ("standalone", 1, 12, "interactive", 15),
+    ("standalone", 1, 13, "interactive", 30),
+    ("standalone", 1, 25, "interactive", 60),
+    ("standalone", 2, 10, "interactive", 60),
+    ("distributed_test", 4, 24, "debug", 30),
+    ("distributed_test", 4, 25, "interactive", 60),
+    ("workflow", 4, 10, "interactive", 60),
+    ("workflow", 4, 48, "interactive", 60),
+    ("workflow", 4, 49, "interactive", 120),
+    ("workflow", 4, 120, "interactive", 180),
+    ("workflow", 4, 180, "interactive", 240),
+    ("iterative", 4, 0, "interactive", 240),
+])
+def test_task_sizing(task, nodes, minutes, qos, walltime):
+    data = queue_advise(nodes, minutes, gpus=4 * nodes, task=task)["data"]
+    assert data["qos"] == qos and data["time_minutes"] == walltime
+    assert data["estimated_charge_node_hours"] == nodes * walltime / 60
+
+
+def test_task_limits_and_explicit_override():
+    assert not queue_advise(1, 30, task="distributed_test")["ok"]
+    assert not queue_advise(4, 90, task="typo")["ok"]
+    assert not queue_advise(5, 90, task="workflow")["ok"]
+    assert queue_advise(4, 40, interactive=True)["data"]["time"] == "00:40:00"
+    plan = queue_advise(4, 193, task="workflow")
+    assert plan["data"]["time"] == "04:00:00"
+    assert any("checkpoint" in warning for warning in plan["warnings"])
 
 
 def test_small_short_job_gets_debug():

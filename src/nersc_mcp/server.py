@@ -22,7 +22,9 @@ from .tools.status import nersc_status as _status
 from .tools.storage import check_storage as _storage
 from .tools.submit import submit_job as _submit
 
-NERSC_SERVER_INSTRUCTIONS = """Before any NERSC action, the client should arm the deferred nersc tool schemas with one batched ToolSearch call. Use fully-qualified tool names exactly as they appear in the harness deferred-tools list; plugin installs look like mcp__plugin_nersc_nersc__check_storage. Never use bare names with select:, and if the prefix is uncertain, use a keyword query for "nersc" with a high max_results instead. Batch all 11 tools in one ToolSearch call; a second ToolSearch round-trip is a bug, not a plan, and raw shell is not a fallback for unloaded schemas.
+NERSC_SERVER_INSTRUCTIONS = """Use registered NERSC tools directly. For deferred tools use the host catalog (ALL_TOOLS in Codex) or one batched ToolSearch call where supported. If tools are missing, diagnose MCP startup. Raw scheduler access is unsafe and raw shell is not a fallback for missing tools.
+
+Reuse a compatible owned allocation via srun --jobid for the whole task, including one-node analysis. For new allocations use queue_advise with task, queue_wait_stats and submit_job(dry_run=true) once per approved shape. If the interactive preview says wait, defer allocation until estimated_start and refresh only the preview then. Use job_postmortem on failure.
 
 For any NERSC filesystem, storage, or quota question, call check_storage before any shell probing.
 
@@ -48,7 +50,7 @@ def submit_job(
                # The docstring surfaces the schema; tools/submit.py validates it.
                spec: Optional[dict] = None, script_body: Optional[str] = None,
                dry_run: bool = False) -> str:
-    """Build and submit a validated sbatch job. Pass spec={nodes,time,constraint:'cpu'|'gpu',qos,account,command,gpus?,ntasks_per_node?,cpus_per_task?,gpu_bind?,env_lines?,script_path?,job_name?} to have the script generated with all mandatory flags and known-good GPU env exports, or script_body to validate+submit your own. dry_run=true returns the exact script without submitting — use it to review first."""
+    """Build and submit a validated sbatch job. Pass spec={nodes,time,constraint:'cpu'|'gpu'|'gpu&hbm40g'|'gpu&hbm80g',qos,account,command,exclude_nodes?:[hostname],gpus?,ntasks_per_node?,cpus_per_task?,gpu_bind?,env_lines?,script_path?,job_name?} or script_body. Use 'gpu' for either size, 'gpu&hbm40g' for 40 GB per GPU or 'gpu&hbm80g' for 80 GB per GPU. Review the exact script first with dry_run=true. For interactive spec previews follow recommended_action before allocating. On wait, refresh at estimated_start."""
     return _j(_submit(spec=spec, script_body=script_body, dry_run=dry_run))
 
 
@@ -72,23 +74,24 @@ def cancel_job(jobid: str, confirm: bool = False, force: bool = False) -> str:
 
 @app.tool()
 def queue_advise(nodes: int, time_minutes: int, gpus: int = 0,
-                 interactive: bool = False) -> str:
-    """Recommend the right QOS for a job shape and estimate its node-hour charge, with warnings about QOS limits, discounts, and cheaper alternatives."""
-    return _j(_queue_advise(nodes, time_minutes, gpus=gpus, interactive=interactive))
+                 interactive: bool = False, task: Optional[str] = None) -> str:
+    """Recommend QOS, walltime and node-hour cost. For automatic sizing, set task to 'workflow' (whole hours), 'iterative' (uncertain duration, use 0 minutes), 'standalone' (small analysis/light test) or 'distributed_test' (debug if feasible). Pass whole-task minutes before 25% margin. Task selects QOS. Omit task for explicit time and interactive flag."""
+    return _j(_queue_advise(nodes, time_minutes, gpus=gpus, interactive=interactive, task=task))
 
 
 @app.tool()
 def queue_wait_stats(constraint: str, qos: str, hours: float, nodes: int = 1,
                      window_days: int = 30) -> str:
-    """Forecast queue wait for a Perlmutter job shape using Iris queue-wait history: returns long-term and previous-day stats plus a plain recommendation. Advice only; failures are structured and should not block submission."""
+    """Forecast queue wait from Iris history. Match the job constraint ('cpu', 'gpu', 'gpu&hbm40g' or 'gpu&hbm80g'). Both memory sizes share the whole GPU queue forecast. Forecast failures should not block submission."""
     return _j(_queue_wait_stats(constraint, qos, hours, nodes=nodes, window_days=window_days))
 
 
 @app.tool()
 def allocate_interactive(account: str, nodes: int = 1, time: str = "04:00:00",
-                         constraint: str = "gpu") -> str:
-    """Create a persistent interactive allocation (salloc --no-shell) and return the exact `SLURM_JOB_ID=<JID> srun --jobid=<JID>` pattern to use it from stateless agent shells."""
-    return _j(_allocate(account, nodes=nodes, time=time, constraint=constraint))
+                         constraint: str = "gpu", exclude_nodes: Optional[list[str]] = None) -> str:
+    """Request one persistent allocation after interactive dry-run advice. If advised to wait, defer this call. Use constraint='gpu' (default) for either size, 'gpu&hbm40g' for 40 GB per GPU, 'gpu&hbm80g' for 80 GB per GPU or 'cpu' for CPU only. Reuse the returned srun --jobid pattern for the whole task."""
+    return _j(_allocate(account, nodes=nodes, time=time, constraint=constraint,
+                        exclude_nodes=exclude_nodes))
 
 
 @app.tool()
@@ -99,7 +102,7 @@ def check_storage(need: str = "") -> str:
 
 @app.tool()
 def get_job_context(script_path: str) -> str:
-    """Report accounts, remembered profile/defaults, recent history joined to live sacct state, current hash safety flags, and available cudatoolkit module versions for a script. This tool never auto-applies an account; the agent must confirm account/profile choices with the user."""
+    """Report accounts, remembered profile/defaults, recent history joined to live sacct state, current hash safety flags, and available cudatoolkit module versions for a script. This tool never auto-applies an account; honor the user-approved account and scope."""
     return _j(_context(script_path))
 
 

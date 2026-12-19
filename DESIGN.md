@@ -147,11 +147,15 @@ criteria (AC) are testable; a tool's ticket is not done until its ACs pass.
    with jobid/name/state/reason/elapsed; works with zero jobs.
 2. **`submit_job(script_body?, spec?, dry_run=False)`** — EITHER validate+submit a
    user-provided script OR build one from a spec `{nodes, time, constraint, qos, account,
-   gpus?, ntasks_per_node?, command}`. Applies I3; injects affinity defaults
+   gpus?, ntasks_per_node?, exclude_nodes?, command}`. Applies I3; injects affinity defaults
    (`--cpu-bind=cores`) and known-good env exports; `dry_run=True` returns the exact
    script without submitting. AC: dry-run of a GPU spec contains `-C gpu`, a `--gpus`
    line, `--cpu-bind=cores`; submitting without account/time/constraint returns a
    validation error naming the missing field; a real debug-QOS submit returns a jobid.
+   Structured interactive dry runs use one `srun --test-only` with the allocation
+   options and a fixed inert command. Return UTC start and wait duration when
+   available. Advise waiting until that start if more than six minutes away,
+   otherwise advise one request. Missing estimates warn and permit one attempt.
 3. **`job_status(jobid)`** — squeue + sacct merge: state, reason (decoded:
    `QOSMaxJobsPerUserLimit` → "you hit the per-user run limit for this QOS"), start
    estimate (`squeue --start`), elapsed/limit. AC: pending, running, and finished jobs
@@ -163,15 +167,26 @@ criteria (AC) are testable; a tool's ticket is not done until its ACs pass.
    captured sacct fixtures for each category.
 5. **`cancel_job(jobid, confirm=False, force=False)`** — I4+I5 guarded scancel.
    AC: refuses without confirm; refuses aged pending job without force and explains why.
-6. **`queue_advise(nodes, time_minutes, gpus=0, interactive=False)`** — recommends QOS
+6. **`queue_advise(nodes, time_minutes, gpus=0, interactive=False, task=None)`** — recommends QOS
    from the knowledge table with cost estimate (charge formula) and warnings (debug ≤30
    min, premium 2-4×, preempt min 2 h, shared ≤0.5 node, big-job 50% discount).
-   AC: table-driven tests cover each boundary.
-7. **`allocate_interactive(nodes=1, time="04:00:00", constraint="gpu")`** — runs
+   Optional task sizing uses total minutes before 25% margin. Round workflows up
+   to whole hours, use the full window for uncertain iterative work and allow
+   short interactive jobs only for small standalone one-node tasks. Distributed
+   tests use debug if feasible, otherwise multi-node interactive. Test boundaries
+   and charge the recommended shape. Preserve explicit sizing when task is absent.
+7. **`allocate_interactive(account, nodes=1, time="04:00:00", constraint="gpu", exclude_nodes=None)`** — runs
    `salloc ... --no-shell`, returns JID + ready-to-copy usage pattern
    (`SLURM_JOB_ID=<JID> srun --jobid=<JID> ...`) — the agent-shell ergonomics fix
    (friction-points §2). AC: returns the granted JID; the response includes the srun
-   pattern verbatim.
+   pattern verbatim. The allocation and generated batch script accept the same
+   `cpu`, `gpu`, `gpu&hbm40g` and `gpu&hbm80g` constraints and optional list of excluded
+   hostnames. Default to `gpu` for either GPU size. Iris forecasts for both memory
+   constraints use the whole GPU queue.
+   Leave the native six-minute pending timeout unchanged. The process timeout
+   allows another 30 seconds for Slurm to exit. Only on a local timeout request
+   cleanup of this job if pending and younger than the queue-age guard. Preserve
+   late grants and require accounting checks before retry. No automatic retries.
 8. **`check_storage(path?)`** — quotas (`showquota -J`, table fallback), placement
    advice for a given need (software → /global/common; job I/O → $SCRATCH with purge
    warning; shared data → CFS; never $HOME for parallel I/O), flock-on-CFS warning when

@@ -10,22 +10,27 @@ from typing import Optional, Sequence, Tuple
 DEFAULT_TIMEOUT = 30
 
 
+def _run(argv, timeout, stdin_text):
+    with subprocess.Popen(list(argv), text=True, errors="replace",
+                          stdin=subprocess.PIPE if stdin_text is not None else None,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
+        try:
+            out, detail = proc.communicate(stdin_text, timeout=timeout)
+            return proc.returncode, out, detail
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            out, detail = proc.communicate()
+            return 124, out, f"timeout after {timeout}s: {' '.join(argv)}\n{detail}"
+        except BaseException:
+            proc.kill()
+            raise
+
+
 def run(argv: Sequence[str], timeout: int = DEFAULT_TIMEOUT,
         stdin_text: Optional[str] = None) -> Tuple[int, str, str]:
-    """Run a short-lived command. Returns (rc, stdout, stderr); rc=124 on timeout,
-    rc=127 if the binary is missing. Never raises."""
+    """Reap timed-out processes and preserve any last-moment allocation grant."""
     try:
-        proc = subprocess.run(
-            list(argv), capture_output=True, text=True, timeout=timeout,
-            input=stdin_text,
-        )
-        return proc.returncode, proc.stdout, proc.stderr
-    except subprocess.TimeoutExpired as exc:
-        # Preserve partial output — it may contain the only evidence of side
-        # effects already in flight (e.g. salloc's job allocation line).
-        partial_out = exc.stdout.decode() if isinstance(exc.stdout, bytes) else (exc.stdout or "")
-        partial_err = exc.stderr.decode() if isinstance(exc.stderr, bytes) else (exc.stderr or "")
-        return 124, partial_out, f"timeout after {timeout}s: {' '.join(argv)}\n{partial_err}"
+        return _run(argv, timeout, stdin_text)
     except FileNotFoundError:
         return 127, "", f"command not found: {argv[0]}"
     except OSError as exc:  # pragma: no cover - environment-specific

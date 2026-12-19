@@ -1,12 +1,11 @@
 #!/bin/sh
 cat <<'EOF'
-This session runs on NERSC Perlmutter with the nersc plugin's MCP tools loaded.
+On NERSC Perlmutter, use the nersc skill and verify MCP tool availability in the host catalog.
 For ANY storage, quota, disk-usage, data-placement, or data-movement question ($SCRATCH vs CFS vs $HOME, migrating projects, I/O problems), call check_storage FIRST.
-(If the nersc tools are not yet loaded in this session, first arm them with one batched ToolSearch -- see the /nersc skill.)
 check_storage reports quotas, placement advice, and purge policy.
 Never run raw du/df/find scans on a login node.
 Sizing a large tree is an xfer-queue job.
 For running, submitting, monitoring, or debugging SLURM jobs, load the /nersc skill and follow its workflow.
-Use queue_advise, queue_wait_stats, submit_job dry-run first, and job_postmortem for failures.
+Reuse an owned allocation via srun --jobid throughout the task, including one-node analysis. For new work use queue_advise with task, queue_wait_stats and submit_job dry-run. If advised to wait, defer allocation until estimated_start and refresh the preview then. Use job_postmortem for failures.
 No compute on login nodes.
 EOF
