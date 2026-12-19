@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="624" viewBox="0 0 1080 624" role="img" aria-labelledby="title desc">
+  <title id="title">Token use on matched tasks · Perlmutter pilot 63488724</title>
+  <desc id="desc">Neon, Shell, 946073 total tokens, 382032 excluding cache reads. Neon, Shell + guidance, 852646 total tokens, 393428 excluding cache reads. Neon, MCP, 1067904 total tokens, 393558 excluding cache reads. Neon, MCP + guidance, 833876 total tokens, 361711 excluding cache reads. Opus, Shell, 1148333 total tokens, 85490 excluding cache reads. Opus, Shell + guidance, 1205025 total tokens, 89823 excluding cache reads. Opus, MCP, 1061854 total tokens, 89931 excluding cache reads. Opus, MCP + guidance, 1358824 total tokens, 141020 excluding cache reads. Astra, Shell, 413253 total tokens, 37727 excluding cache reads. Astra, Shell + guidance, 426377 total tokens, 38496 excluding cache reads. Astra, MCP, 897094 total tokens, 78767 excluding cache reads. Astra, MCP + guidance, 807826 total tokens, 116251 excluding cache reads.</desc>
+  <rect width="1080" height="624" rx="14" fill="#f7f9fc"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#172b45" style="font-variant-numeric:tabular-nums">
+    <text x="28" y="43" font-size="29" font-weight="700" text-anchor="start" fill="#172b45">Token use on matched tasks</text>
+    <text x="1052" y="41" font-size="16" font-weight="700" text-anchor="end" fill="#42627b">PILOT   /   63488724</text>
+    <text x="28" y="74" font-size="18" font-weight="400" text-anchor="start" fill="#43556e">Same tasks across all four conditions within each agent. Compare rows within an agent.</text>
+    <text x="28" y="114" font-size="17" font-weight="700" text-anchor="start" fill="#415973">Agent</text>
+    <text x="239" y="114" font-size="17" font-weight="700" text-anchor="start" fill="#415973">Condition</text>
+    <text x="445" y="114" font-size="17" font-weight="700" text-anchor="start" fill="#415973">Input + output</text>
+    <text x="766" y="114" font-size="17" font-weight="700" text-anchor="start" fill="#415973">Excluding cache reads</text>
+    <rect x="28" y="129" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="174" font-size="19" font-weight="700" text-anchor="start" fill="#172b45">Gemini 4 Neon High</text>
+    <text x="28" y="199" font-size="17" font-weight="400" text-anchor="start" fill="#425b73">Antigravity</text>
+    <text x="28" y="226" font-size="16" font-weight="600" text-anchor="start" fill="#425b73">14 tasks</text>
+    <rect x="239" y="147" width="10" height="13" rx="2" fill="#566983"/>
+    <text x="259" y="160" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">Shell</text>
+    <rect x="445" y="148" width="177" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="445" y="148" width="119.61" height="11" rx="3" fill="#566983"/>
+    <text x="724" y="160" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">946,073</text>
+    <rect x="766" y="148" width="188" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="766" y="148" width="143.64" height="11" rx="3" fill="#566983"/>
+    <text x="1050" y="160" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">382,032</text>
+    <rect x="239" y="178" width="10" height="13" rx="2" fill="#8b5718"/>
+    <text x="259" y="191" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">Shell + guidance</text>
+    <rect x="445" y="179" width="177" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="445" y="179" width="107.8" height="11" rx="3" fill="#8b5718"/>
+    <text x="724" y="191" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">852,646</text>
+    <rect x="766" y="179" width="188" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="766" y="179" width="147.93" height="11" rx="3" fill="#8b5718"/>
+    <text x="1050" y="191" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">393,428</text>
+    <rect x="239" y="209" width="10" height="13" rx="2" fill="#4357b6"/>
+    <text x="259" y="222" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">MCP</text>
+    <rect x="445" y="210" width="177" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="445" y="210" width="135.01" height="11" rx="3" fill="#4357b6"/>
+    <text x="724" y="222" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">1,067,904</text>
+    <rect x="766" y="210" width="188" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="766" y="210" width="147.98" height="11" rx="3" fill="#4357b6"/>
+    <text x="1050" y="222" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">393,558</text>
+    <rect x="239" y="240" width="10" height="13" rx="2" fill="#007767"/>
+    <text x="259" y="253" font-size="17" font-weight="700" text-anchor="start" fill="#172b45">MCP + guidance</text>
+    <rect x="445" y="241" width="177" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="445" y="241" width="105.43" height="11" rx="3" fill="#007767"/>
+    <text x="724" y="253" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">833,876</text>
+    <rect x="766" y="241" width="188" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="766" y="241" width="136" height="11" rx="3" fill="#007767"/>
+    <text x="1050" y="253" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">361,711</text>
+    <rect x="28" y="277" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="322" font-size="19" font-weight="700" text-anchor="start" fill="#172b45">Opus 5.5</text>
+    <text x="28" y="347" font-size="17" font-weight="400" text-anchor="start" fill="#425b73">Claude Code</text>
+    <text x="28" y="374" font-size="16" font-weight="600" text-anchor="start" fill="#425b73">16 tasks</text>
+    <rect x="239" y="295" width="10" height="13" rx="2" fill="#566983"/>
+    <text x="259" y="308" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">Shell</text>
+    <rect x="445" y="296" width="177" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="445" y="296" width="145.18" height="11" rx="3" fill="#566983"/>
+    <text x="724" y="308" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">1,148,333</text>
+    <rect x="766" y="296" width="188" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="766" y="296" width="32.14" height="11" rx="3" fill="#566983"/>
+    <text x="1050" y="308" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">85,490</text>
+    <rect x="239" y="326" width="10" height="13" rx="2" fill="#8b5718"/>
+    <text x="259" y="339" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">Shell + guidance</text>
+    <rect x="445" y="327" width="177" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="445" y="327" width="152.35" height="11" rx="3" fill="#8b5718"/>
+    <text x="724" y="339" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">1,205,025</text>
+    <rect x="766" y="327" width="188" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="766" y="327" width="33.77" height="11" rx="3" fill="#8b5718"/>
+    <text x="1050" y="339" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">89,823</text>
+    <rect x="239" y="357" width="10" height="13" rx="2" fill="#4357b6"/>
+    <text x="259" y="370" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">MCP</text>
+    <rect x="445" y="358" width="177" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="445" y="358" width="134.25" height="11" rx="3" fill="#4357b6"/>
+    <text x="724" y="370" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">1,061,854</text>
+    <rect x="766" y="358" width="188" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="766" y="358" width="33.81" height="11" rx="3" fill="#4357b6"/>
+    <text x="1050" y="370" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">89,931</text>
+    <rect x="239" y="388" width="10" height="13" rx="2" fill="#007767"/>
+    <text x="259" y="401" font-size="17" font-weight="700" text-anchor="start" fill="#172b45">MCP + guidance</text>
+    <rect x="445" y="389" width="177" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="445" y="389" width="171.79" height="11" rx="3" fill="#007767"/>
+    <text x="724" y="401" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">1,358,824</text>
+    <rect x="766" y="389" width="188" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="766" y="389" width="53.02" height="11" rx="3" fill="#007767"/>
+    <text x="1050" y="401" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">141,020</text>
+    <rect x="28" y="425" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="470" font-size="19" font-weight="700" text-anchor="start" fill="#172b45">GPT-6.3 Astra</text>
+    <text x="28" y="495" font-size="17" font-weight="400" text-anchor="start" fill="#425b73">Codex</text>
+    <text x="28" y="522" font-size="16" font-weight="600" text-anchor="start" fill="#425b73">16 tasks</text>
+    <rect x="239" y="443" width="10" height="13" rx="2" fill="#566983"/>
+    <text x="259" y="456" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">Shell</text>
+    <rect x="445" y="444" width="177" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="445" y="444" width="52.25" height="11" rx="3" fill="#566983"/>
+    <text x="724" y="456" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">413,253</text>
+    <rect x="766" y="444" width="188" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="766" y="444" width="14.19" height="11" rx="3" fill="#566983"/>
+    <text x="1050" y="456" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">37,727</text>
+    <rect x="239" y="474" width="10" height="13" rx="2" fill="#8b5718"/>
+    <text x="259" y="487" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">Shell + guidance</text>
+    <rect x="445" y="475" width="177" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="445" y="475" width="53.91" height="11" rx="3" fill="#8b5718"/>
+    <text x="724" y="487" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">426,377</text>
+    <rect x="766" y="475" width="188" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="766" y="475" width="14.47" height="11" rx="3" fill="#8b5718"/>
+    <text x="1050" y="487" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">38,496</text>
+    <rect x="239" y="505" width="10" height="13" rx="2" fill="#4357b6"/>
+    <text x="259" y="518" font-size="17" font-weight="400" text-anchor="start" fill="#172b45">MCP</text>
+    <rect x="445" y="506" width="177" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="445" y="506" width="113.42" height="11" rx="3" fill="#4357b6"/>
+    <text x="724" y="518" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">897,094</text>
+    <rect x="766" y="506" width="188" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="766" y="506" width="29.62" height="11" rx="3" fill="#4357b6"/>
+    <text x="1050" y="518" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">78,767</text>
+    <rect x="239" y="536" width="10" height="13" rx="2" fill="#007767"/>
+    <text x="259" y="549" font-size="17" font-weight="700" text-anchor="start" fill="#172b45">MCP + guidance</text>
+    <rect x="445" y="537" width="177" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="445" y="537" width="102.13" height="11" rx="3" fill="#007767"/>
+    <text x="724" y="549" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">807,826</text>
+    <rect x="766" y="537" width="188" height="11" rx="3" fill="#e3e9f1"/>
+    <rect x="766" y="537" width="43.71" height="11" rx="3" fill="#007767"/>
+    <text x="1050" y="549" font-size="18" font-weight="600" text-anchor="end" fill="#172b45">116,251</text>
+    <rect x="28" y="573" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="604" font-size="16" font-weight="400" text-anchor="start" fill="#43556e">Neon excludes two tasks in every condition because three timeouts lacked final usage reports.</text>
+  </g>
+</svg>

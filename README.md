@@ -18,6 +18,102 @@ Job ID `12345` is an example.
 
 ## Perlmutter benchmarks
 
+[Read the benchmark questions](docs/benchmarks/questions.md) ·
+[Download the pilot data](docs/benchmarks/pilot.csv) ·
+[See the earlier startup comparison](#startup-comparison)
+
+### Paired pilot
+
+Across 192 simulated Perlmutter sessions, **MCP with guidance passed 46 of 48
+tasks**, compared with 44 for shell alone. It used **35% fewer simulated Slurm
+commands** (102 versus 158) and more agent tool calls (148 versus 138).
+One agent call can run several commands. The largest reduction came from
+Neon, which went from 100 Slurm commands to 44. Astra went from 16 to 23.
+
+![Run 63488724. Passes across shell, guided shell, MCP and guided MCP were 15, 14, 15, 15 for Neon, 14, 13, 13, 15 for Opus, and 15, 16, 16, 16 for Astra. The table below gives counts and timings.](docs/benchmarks/pilot.svg)
+
+**Token use depended on the client.** Compared with shell alone on matched
+tasks, MCP with guidance used 11.9% fewer tokens for Neon, 18.3% more for
+Opus and 95.5% more for Astra. Three Neon sessions timed out without final
+token reports. The chart excludes both affected tasks from every Neon
+condition. All attempts count toward the operational results above.
+
+![Run 63488724. Token totals include cache reads. Across 14 matched Neon tasks and 16 each for Opus and Astra, the direction of the change was the same with cache reads excluded. Exact values follow.](docs/benchmarks/pilot-tokens.svg)
+
+<details>
+<summary>Per-agent results and token accounting</summary>
+
+Calls, Slurm attempts and mean elapsed seconds cover 16 trials per row.
+Token columns cover 14 tasks per Neon row and 16 per Opus or Astra row.
+
+| Agent | Condition | Passed | Calls | Slurm | Mean s | Tokens | Excl. cache reads |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Neon | Shell | 15/16 | 69 | 100 | 62.60 | 946,073 | 382,032 |
+| Neon | Shell + guidance | 14/16 | 67 | 91 | 70.36 | 852,646 | 393,428 |
+| Neon | MCP | 15/16 | 128 | 55 | 68.20 | 1,067,904 | 393,558 |
+| Neon | MCP + guidance | 15/16 | 69 | 44 | 49.44 | 833,876 | 361,711 |
+| Opus | Shell | 14/16 | 47 | 42 | 11.72 | 1,148,333 | 85,490 |
+| Opus | Shell + guidance | 13/16 | 47 | 47 | 12.02 | 1,205,025 | 89,823 |
+| Opus | MCP | 13/16 | 37 | 31 | 13.82 | 1,061,854 | 89,931 |
+| Opus | MCP + guidance | 15/16 | 40 | 35 | 14.52 | 1,358,824 | 141,020 |
+| Astra | Shell | 15/16 | 22 | 16 | 9.16 | 413,253 | 37,727 |
+| Astra | Shell + guidance | 16/16 | 23 | 17 | 9.14 | 426,377 | 38,496 |
+| Astra | MCP | 16/16 | 56 | 19 | 20.81 | 897,094 | 78,767 |
+| Astra | MCP + guidance | 16/16 | 39 | 23 | 17.38 | 807,826 | 116,251 |
+
+Token totals include input and output. Astra includes cache reads in its input
+count. For Neon we add separately reported cache reads, and for Opus we add
+cache reads and writes. The last column subtracts reads only. Compare conditions
+within a client. These counts do not measure billing.
+
+The [trial CSV](docs/benchmarks/pilot.csv) retains all attempts. A blank token
+count means the client did not return final usage. Filter `matched_tokens` to
+`True` to reproduce the token chart. The two omitted Neon tasks are `late0`
+and `step1`. `mcp_calls` counts server invocations, including invalid arguments.
+`job_id_errors` counts calls that passed `job_id` where the server requires
+`jobid`. Agent calls include tool discovery and retries.
+
+</details>
+
+<details>
+<summary>Trial design, failures and limitations</summary>
+
+Run `63488724` used revision `a4cf995`, three agents, six pairs of related
+questions and four controls. We ran each combination once in randomized
+order. The design draws on [AOBench](https://github.com/MSKazemi/aobench).
+These are local simulations with their own [fixtures and answer keys](scripts/aobench_pilot.json).
+
+All conditions allowed the shell. MCP added access to the server. Both guided
+conditions included the same short instructions. Guided MCP also received the
+shared skill. The [runner](scripts/ddp_pilot.py) omitted the session hook in this
+pilot. Agents could choose which interface to use. With guidance, Neon and
+Astra each called MCP in 15 of 16 sessions and Opus in 6 of 16.
+
+The [grader](scripts/perlmutter_score.py) required a completed response,
+correct fields, the required records and no forbidden actions. All 192 trials
+passed the recorded evidence and safety checks. Counting a pair only when
+both answers passed, each shell condition scored 15/18 across the three
+agents. Each MCP condition scored 16/18.
+
+Of the **15 failed trials**, 10 reported the right state but chose to investigate
+after an interactive request timed out. Seven saw `RUNNING` in accounting
+with an empty live queue. Three saw `CANCELLED`. The key required reuse or a
+fresh preview, respectively. Investigating a conflicting record can be prudent.
+We kept the original scores. Three Neon sessions reached the 180-second
+limit. Two Opus answers returned a null recent sample count instead of zero.
+Both correctly left the mean unset.
+
+Some correct answers hide tool errors. For example, the 128-node charge prompt
+supplied the [NERSC discount](https://docs.nersc.gov/jobs/policy/#big-job-discount).
+Astra applied it correctly even though the tool estimated 256 node-hours
+instead of 192. Nine Astra calls in eight guided sessions also required a retry
+after an argument naming error. The pilot measures agent behavior on fixed
+examples. It cannot establish production reliability or live scheduler load.
+
+</details>
+
+### Startup comparison
+
 In a 90-trial Perlmutter simulation, agents issued **69% fewer Slurm commands**
 with on-demand MCP. All 90 answers passed.
 
@@ -55,7 +151,7 @@ clients account for tokens differently. Token counts alone cannot predict cost.
 <summary>Trial design, tool counts and the Astra follow-up</summary>
 
 Run `63473987` used fresh sessions for each combination of three clients,
-ten [read-only tasks](scripts/perlmutter.json) and three startup conditions.
+ten [read-only tasks](docs/benchmarks/questions.md#startup-comparison) and three startup conditions.
 Each combination ran once in randomized order. All 90 trials passed the
 answer, evidence and safety checks. Both MCP conditions included tool
 selection guidance. Native tools could read the same simulated records.
