@@ -4,6 +4,12 @@ Use Claude Code, Codex or Antigravity to check quotas, diagnose Slurm jobs,
 estimate queue waits and preview submissions. Each plugin bundles the same
 [11 tools](docs/guide.md#tools), NERSC skill and session hook.
 
+![Compared with shell alone, guided MCP reduced simulated Slurm commands from 111 to 34, 158 to 102 and 131 to 64. Both setups passed 30/30 in the first pilot. Pass counts rose from 44 to 46 and 59 to 63 in the next two.](docs/benchmarks/with-and-without-mcp.svg)
+
+In the [latest pilot](docs/benchmarks/README.md#with-and-without-mcp),
+**MCP alone** passed **64/64** tasks with **77** simulated Slurm commands.
+Shell alone passed **59/64** with **131** commands.
+
 ## Install
 
 Run the command for your client in a Perlmutter login shell. The first

@@ -2,6 +2,35 @@
 
 [Project home](../../README.md) · [Questions](questions.md#paired-pilot) · [Earlier pilots](history.md)
 
+## With and without MCP
+
+![Guided MCP used 35–69% fewer simulated Slurm commands than shell only, with equal or higher pass counts in three pilots.](with-and-without-mcp.svg)
+
+The latest pilot separates the server from the guidance. With identical
+prompts, adding MCP reduced simulated Slurm command attempts by **41%**
+and eliminated five answer errors. Adding the client guidance reduced
+commands further, with one missed estimate.
+
+| Latest pilot | Slurm commands | Agent actions | Passed |
+|---|---:|---:|---:|
+| Shell only | 131 | 132 | 59/64 |
+| MCP only | 77 | 139 | 64/64 |
+| MCP + guidance | 64 | 66 | 63/64 |
+
+Each comparison matches the model, question and pass. The bars count
+simulated commands, including retries. One agent action can make several
+requests. For example, in the [startup comparison](history.md#startup-comparison),
+Neon identified the failed step of an out-of-memory job with one Slurm
+command through MCP versus six with shell alone.
+
+The totals describe these tasks. Individual results varied. In the
+[paired pilot](history.md#paired-pilot), Neon went from 100 commands to 44
+while Astra went from 16 to 23. These simulations do not measure live
+scheduler load or guarantee a faster answer.
+
+**Source data** · [Client guidance](guidance.csv) · [Paired questions](pilot.csv) ·
+[Startup comparison](perlmutter.csv) (job `63473987`, on demand)
+
 ## Client guidance pilot
 
 The [session hook](../../hooks/session-context.sh) supplies the full skill

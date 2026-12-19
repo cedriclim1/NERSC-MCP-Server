@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="552" viewBox="0 0 1080 552" role="img" aria-labelledby="title desc">
+  <title id="title">Guided MCP reduced simulated Slurm commands by 35–69% across three Perlmutter pilots</title>
+  <desc id="desc">Startup comparison job 63473987 used 111 commands and passed 30 of 30 with shell only versus 34 commands and passed 30 of 30 with guided MCP. Paired questions job 63488724 used 158 commands and passed 44 of 48 with shell only versus 102 commands and passed 46 of 48 with guided MCP. Client guidance job 63498512 used 131 commands and passed 59 of 64 with shell only versus 64 commands and passed 63 of 64 with guided MCP.</desc>
+  <g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+    <rect x="0" y="0" width="1080" height="552" rx="16" fill="#f7f9fc"/>
+    <text x="30" y="49" font-size="34" fill="#132d43" font-weight="700" text-anchor="start">Guided MCP cut simulated Slurm commands by 35–69%</text>
+    <text x="30" y="83" font-size="21" fill="#485e70" font-weight="400" text-anchor="start">Agents matched or improved their pass counts in all three read-only pilots.</text>
+    <rect x="30" y="104" width="1018" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="200" y="143" font-size="23" fill="#132d43" font-weight="700" text-anchor="middle">Startup comparison</text>
+    <text x="200" y="168" font-size="17" fill="#485e70" font-weight="400" text-anchor="middle">Astra, Opus, Neon</text>
+    <text x="200" y="218" font-size="32" fill="#00695e" font-weight="700" text-anchor="middle">69% fewer</text>
+    <rect x="75" y="292.42" width="94" height="86.58" rx="4" fill="#667c90"/>
+    <text x="122" y="282" font-size="22" fill="#132d43" font-weight="700" text-anchor="middle">111</text>
+    <text x="122" y="406" font-size="17" fill="#485e70" font-weight="400" text-anchor="middle">Shell only</text>
+    <text x="122" y="437" font-size="18" fill="#132d43" font-weight="700" text-anchor="middle">30/30 passed</text>
+    <rect x="231" y="352.48" width="94" height="26.52" rx="4" fill="#00695e"/>
+    <text x="278" y="342" font-size="22" fill="#00695e" font-weight="700" text-anchor="middle">34</text>
+    <text x="278" y="406" font-size="17" fill="#00695e" font-weight="700" text-anchor="middle">MCP + guidance</text>
+    <text x="278" y="437" font-size="18" fill="#00695e" font-weight="700" text-anchor="middle">30/30 passed</text>
+    <rect x="52" y="379" width="296" height="1" rx="0" fill="#b2c3d1"/>
+    <text x="200" y="475" font-size="16" fill="#485e70" font-weight="400" text-anchor="middle">Job 63473987</text>
+    <rect x="370" y="119" width="1" height="371" rx="0" fill="#cbd6e3"/>
+    <text x="540" y="143" font-size="23" fill="#132d43" font-weight="700" text-anchor="middle">Paired questions</text>
+    <text x="540" y="168" font-size="17" fill="#485e70" font-weight="400" text-anchor="middle">Astra, Opus, Neon</text>
+    <text x="540" y="218" font-size="32" fill="#00695e" font-weight="700" text-anchor="middle">35% fewer</text>
+    <rect x="415" y="255.76" width="94" height="123.24" rx="4" fill="#667c90"/>
+    <text x="462" y="246" font-size="22" fill="#132d43" font-weight="700" text-anchor="middle">158</text>
+    <text x="462" y="406" font-size="17" fill="#485e70" font-weight="400" text-anchor="middle">Shell only</text>
+    <text x="462" y="437" font-size="18" fill="#132d43" font-weight="700" text-anchor="middle">44/48 passed</text>
+    <rect x="571" y="299.44" width="94" height="79.56" rx="4" fill="#00695e"/>
+    <text x="618" y="289" font-size="22" fill="#00695e" font-weight="700" text-anchor="middle">102</text>
+    <text x="618" y="406" font-size="17" fill="#00695e" font-weight="700" text-anchor="middle">MCP + guidance</text>
+    <text x="618" y="437" font-size="18" fill="#00695e" font-weight="700" text-anchor="middle">46/48 passed</text>
+    <rect x="392" y="379" width="296" height="1" rx="0" fill="#b2c3d1"/>
+    <text x="540" y="475" font-size="16" fill="#485e70" font-weight="400" text-anchor="middle">Job 63488724</text>
+    <rect x="710" y="119" width="1" height="371" rx="0" fill="#cbd6e3"/>
+    <text x="880" y="143" font-size="23" fill="#132d43" font-weight="700" text-anchor="middle">Client guidance</text>
+    <text x="880" y="168" font-size="17" fill="#485e70" font-weight="400" text-anchor="middle">Astra, Opus</text>
+    <text x="880" y="218" font-size="32" fill="#00695e" font-weight="700" text-anchor="middle">51% fewer</text>
+    <rect x="755" y="276.82" width="94" height="102.18" rx="4" fill="#667c90"/>
+    <text x="802" y="267" font-size="22" fill="#132d43" font-weight="700" text-anchor="middle">131</text>
+    <text x="802" y="406" font-size="17" fill="#485e70" font-weight="400" text-anchor="middle">Shell only</text>
+    <text x="802" y="437" font-size="18" fill="#132d43" font-weight="700" text-anchor="middle">59/64 passed</text>
+    <rect x="911" y="329.08" width="94" height="49.92" rx="4" fill="#00695e"/>
+    <text x="958" y="319" font-size="22" fill="#00695e" font-weight="700" text-anchor="middle">64</text>
+    <text x="958" y="406" font-size="17" fill="#00695e" font-weight="700" text-anchor="middle">MCP + guidance</text>
+    <text x="958" y="437" font-size="18" fill="#00695e" font-weight="700" text-anchor="middle">63/64 passed</text>
+    <rect x="732" y="379" width="296" height="1" rx="0" fill="#b2c3d1"/>
+    <text x="880" y="475" font-size="16" fill="#485e70" font-weight="400" text-anchor="middle">Job 63498512</text>
+    <rect x="30" y="496" width="1018" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="30" y="530" font-size="17" fill="#485e70" font-weight="400" text-anchor="start">Bars count Slurm command attempts. Each pair uses the same models and questions within that pilot.</text>
+  </g>
+</svg>
