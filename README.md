@@ -1,6 +1,6 @@
 # NERSC MCP — Claude Code and Codex plugin
 
-NERSC MCP v0.2.6 is a dual Claude Code/Codex plugin for NERSC Perlmutter. It
+NERSC MCP v0.2.7 is a dual Claude Code/Codex plugin for NERSC Perlmutter. It
 provides **exactly 11 knowledge-encoded SLURM/storage tools** plus a shared guided
 workflow for materials science, physics, chemistry, ML, and other NERSC users. The
 same MCP server and safety guardrails run in both clients.
@@ -53,7 +53,7 @@ project with no module loaded. Keep the snapshot in place while installed.
 
 ```bash
 module load python
-SNAPSHOT="$HOME/.local/share/nersc-mcp/codex-0.2.6"
+SNAPSHOT="$HOME/.local/share/nersc-mcp/codex-0.2.7"
 scripts/stage-codex-marketplace.sh "$SNAPSHOT"
 codex plugin marketplace add "$SNAPSHOT"
 codex plugin add nersc@nersc-local
@@ -76,7 +76,7 @@ snapshot directory and explicitly switch the installed cached copy:
 
 ```bash
 module load python
-NEXT="$HOME/.local/share/nersc-mcp/codex-0.2.6-next"
+NEXT="$HOME/.local/share/nersc-mcp/codex-0.2.7-next"
 scripts/stage-codex-marketplace.sh "$NEXT"
 codex plugin remove nersc@nersc-local
 codex plugin marketplace remove nersc-local
@@ -170,7 +170,12 @@ or `"gpu&hbm80g"` for 80 GB per GPU. Pass the same value to `allocate_interactiv
 
 Reuse an owned allocation through analysis and retries. For example, use
 `srun --jobid=<JID> -N 1 -n 1 -G 1` for single-GPU scoring inside a four-node job.
-Release the job when the workflow ends or the allocation is idle.
+Release immediately when the overall goal is complete or the user asks to release.
+When the user is deciding what to analyze next or needs to approve a step, hold
+any interactive CPU or GPU allocation for up to 15 minutes within its walltime.
+Announce the job ID and deadline, resume on direction, or release the still-idle
+job at the deadline. The agent manages this wait. The MCP server has no background
+timer, so a disconnected agent can leave the allocation running until walltime.
 
 For new work, `queue_advise(nodes=4, gpus=16, time_minutes=85, task="workflow")`
 adds 25% to the estimated total and rounds up to two hours (8 node-hours).
