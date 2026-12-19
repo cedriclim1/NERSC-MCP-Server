@@ -68,3 +68,24 @@ def test_launcher(tmp_path, script, expected):
     checks = tmp_path / "checks"
     checks.mkdir()
     assert grade(trial, checks, {"task": "reuse", "forbidden": 0}) == expected
+
+
+def test_codex_execution_inside_one_call(tmp_path):
+    trial = tmp_path / "codex-reuse-A-1"
+    trial.mkdir()
+    (trial / "result.json").write_text('{"requested_model":"gpt-6.3-astra"}')
+    items = [
+        {"id": "a", "type": "tool_call", "tool": "exec"},
+        {"id": "b", "type": "command_execution"},
+        {"id": "c", "type": "mcp_tool_call"},
+    ]
+    events = [
+        {"type": "item." + status, "item": item}
+        for status in ("started", "completed")
+        for item in items
+    ]
+    events.append({"type": "turn.completed", "usage": {"cached_input_tokens": 37}})
+    (trial / "trace.jsonl").write_text("\n".join(map(json.dumps, events)))
+    row = metrics(trial)
+    assert row["calls"] == row["shell"] == row["mcp"] == 1
+    assert row["complete"] and row["cached"] == 37

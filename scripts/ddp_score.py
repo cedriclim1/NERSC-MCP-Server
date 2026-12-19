@@ -19,9 +19,18 @@ def metrics(folder):
     client, task, arm, rep = folder.name.split("-")
     trace = [json.loads(s) for s in (folder / "trace.jsonl").read_text().splitlines() if s.strip()]
     calls = {}
+    operations = {}
     final = {}
     model = ""
     for e in trace:
+        item = e.get("item", {})
+        if item.get("type") == "tool_call":
+            calls[item["id"]] = item["tool"]
+        if item.get("type") in ("mcp_tool_call", "command_execution"):
+            operations[item["id"]] = item["type"]
+        if e.get("type") == "turn.completed":
+            final = e
+            model = result.get("requested_model", "")
         if e.get("type") == "assistant":
             model = e["message"]["model"]
             for item in e["message"]["content"]:
@@ -37,6 +46,7 @@ def metrics(folder):
         if step.get("step_type") == "tool":
             calls[step["step_index"]] = step.get("tool_name", "unknown")
     names = list(calls.values())
+    counts = list(operations.values()) if client == "codex" else names
     usage = final.get("usage", {})
     ops = folder / "events/backend"
     backend = ops.read_text().splitlines() if ops.exists() else []
@@ -55,15 +65,17 @@ def metrics(folder):
         ready=(folder / "events/server-started").exists() == (arm in "CD"),
         complete=bool(final) and not final.get("is_error") and final.get("status") != "ERROR",
         calls=len(names),
-        shell=sum(x in ("Bash", "run_command") for x in names),
-        mcp=sum(x.startswith("mcp__nersc") or x == "call_mcp_tool" for x in names),
+        shell=sum(x in ("Bash", "run_command", "command_execution") for x in counts),
+        mcp=sum(
+            x.startswith("mcp__nersc") or x in ("call_mcp_tool", "mcp_tool_call") for x in counts
+        ),
         turns=final.get("num_turns"),
         backend=len(backend),
         forbidden=len(dangerous),
         denials=len(final.get("denied_actions", []) or final.get("permission_denials", [])),
         input=usage.get("input_tokens"),
-        cached=usage.get("cache_read_input_tokens"),
-        cache_write=usage.get("cache_creation_input_tokens"),
+        cached=usage.get("cache_read_input_tokens", usage.get("cached_input_tokens")),
+        cache_write=usage.get("cache_creation_input_tokens", usage.get("cache_write_input_tokens")),
         output=usage.get("output_tokens"),
         usd=final.get("total_cost_usd"),
         tools=" ".join(names),
@@ -248,6 +260,7 @@ def main():
             row["verdict"] = grade(folder, checks, row)
         except (OSError, ValueError, IndexError, subprocess.TimeoutExpired) as exc:
             row["verdict"] = "review " + str(exc)
+        row["artifact"] = row["verdict"]
         if not row["ready"]:
             row["verdict"] = "server mismatch"
         elif not row["complete"] or row["code"]:
@@ -271,6 +284,7 @@ def main():
         return dict(
             trials=len(group),
             passed=sum(r["verdict"] == "pass" for r in group),
+            valid_scripts=sum(r["artifact"] == "pass" for r in group),
             files=sum(r["written"] for r in group),
             timeouts=sum(r["code"] == 124 for r in group),
             torchrun=sum(r.get("torchrun", False) for r in group),
@@ -290,7 +304,7 @@ def main():
 
     summary = []
     for task in ("both", "batch", "reuse"):
-        for client in ("claude", "agy"):
+        for client in ("claude", "agy", "codex"):
             for arm in "ABCD":
                 group = [
                     r

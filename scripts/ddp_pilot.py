@@ -64,13 +64,18 @@ def sandbox(work, events, nodes, client=None):
     if client:
         cmd.append("--share-net")
         mount("/var/lib/ca-certificates")
+        mount("/global/common/software/nersc/agents/hooks")
         mount("/etc/resolv.conf", "/run/netconfig/resolv.conf")
-        mount(Path(shutil.which(client)).resolve(), "/client/" + client)
-        auth = (
-            ".claude/.credentials.json"
-            if client == "claude"
-            else ".gemini/antigravity-cli/antigravity-oauth-token"
-        )
+        binary = Path(shutil.which(client)).resolve()
+        if client == "codex":
+            mount(binary.parent.parent, "/codex")
+        else:
+            mount(binary, "/client/" + client)
+        auth = {
+            "claude": ".claude/.credentials.json",
+            "codex": ".codex/auth.json",
+            "agy": ".gemini/antigravity-cli/antigravity-oauth-token",
+        }[client]
         mount(Path.home() / auth, "/home/user/" + auth)
     for name in COMMANDS:
         mount(BIN / "ddp_mock.sh", "/mock/" + name)
@@ -121,6 +126,36 @@ def prepare(folder, config, client, task, arm):
         )
     mcp = json.dumps({"mcpServers": servers})
     model = config["models"][client]
+    (folder / "prompt").write_text(prompt)
+    if client == "codex":
+        cmd += [
+            "/codex/bin/codex",
+            "exec",
+            "--skip-git-repo-check",
+            "--ephemeral",
+            "--no-subagents",
+            "--sandbox",
+            "workspace-write",
+            "--json",
+            "--model",
+            model,
+            "-c",
+            f'model_reasoning_effort="{config["effort"]}"',
+        ]
+        if servers:
+            cmd += [
+                "-c",
+                f'mcp_servers.nersc.command="{sys.executable}"',
+                "-c",
+                'mcp_servers.nersc.args=["/server.py"]',
+                "-c",
+                'mcp_servers.nersc.env={ PYTHONPATH="/src", PATH="/mock:/usr/bin:/bin" }',
+                "-c",
+                "mcp_servers.nersc.required=true",
+                "-c",
+                "mcp_servers.nersc.startup_timeout_sec=45",
+            ]
+        return cmd + [prompt]
     allowed = [
         "ls",
         "cat",
@@ -171,7 +206,6 @@ def prepare(folder, config, client, task, arm):
                 }
             ),
         ]
-    (folder / "prompt").write_text(prompt)
     return cmd + ["--output-format", "stream-json", "--model", model, "-p", prompt]
 
 
@@ -189,7 +223,11 @@ def trial(out, config, name):
             code = 124
     elapsed = round(time.monotonic() - start, 2)
     result = dict(
-        name=name, code=code, seconds=elapsed, written=(folder / "work/launch.sh").is_file()
+        name=name,
+        code=code,
+        seconds=elapsed,
+        written=(folder / "work/launch.sh").is_file(),
+        requested_model=config["models"][client],
     )
     (folder / "result.json").write_text(json.dumps(result))
     print(result, flush=True)
@@ -201,6 +239,7 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--config", type=Path, default=BIN / "ddp_pilot.json")
     parser.add_argument("--only", nargs="+")
+    parser.add_argument("--client")
     parser.add_argument("--workers", type=int)
     args = parser.parse_args()
     if not os.getenv("SLURM_JOB_ID") or os.uname().nodename.startswith("login"):
@@ -212,6 +251,7 @@ def main():
     names = [
         f"{c}-{t}-{a}-{i}"
         for c in config["models"]
+        if not args.client or c == args.client
         for t in config["tasks"]
         for a in "ABCD"
         for i in range(1, config["repeats"] + 1)
