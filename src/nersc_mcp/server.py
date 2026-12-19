@@ -69,7 +69,7 @@ def job_status(jobid: str) -> str:
 
 @app.tool(**_PRELOAD)
 def job_postmortem(jobid: str) -> str:
-    """job_postmortem(jobid="12345") returns accounting for the job and steps, exit codes, failure category and fix. Call directly for step checks."""
+    """job_postmortem(jobid="12345") covers parent and steps, exit codes, category and fix. No separate status lookup needed for completed jobs."""
     return _j(_postmortem(jobid))
 
 
@@ -89,7 +89,7 @@ def queue_advise(nodes: int, time_minutes: int, gpus: int = 0,
 @app.tool()
 def queue_wait_stats(constraint: str, qos: str, hours: float, nodes: int = 1,
                      window_days: int = 30) -> str:
-    """Both historical Iris windows in one call. GPU sizes share history. No matching jobs means count 0 and mean null. Use submit_job(dry_run=true) for live interactive estimates."""
+    """Iris waits for both windows. Preserve gpu&hbm40g or gpu&hbm80g when specified. GPU sizes share history. Empty sample means count 0 and mean null."""
     return _j(_queue_wait_stats(constraint, qos, hours, nodes=nodes, window_days=window_days))
 
 

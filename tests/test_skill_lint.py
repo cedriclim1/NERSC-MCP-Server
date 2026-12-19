@@ -42,6 +42,7 @@ def test_read_path_has_tool_syntax_and_links_job_safety_procedures():
     assert "same exec" in main and "ALL_TOOLS" in main
     assert "call visible tools directly" in main
     assert "queue_wait_stats(constraint, qos, hours, nodes)" in main
+    assert "gpu&hbm40g" in main and "gpu&hbm80g" in main
     assert "## Batch submission" not in main
     jobs = JOBS.read_text(encoding="utf-8")
     for task in ("test", "production"):

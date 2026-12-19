@@ -13,18 +13,21 @@ For both job tools pass `{"jobid":"12345"}`, even when the output key differs.
   and checks accounting if absent. Stop on `not_found` and report unknown. Investigate
   `unverified` before reuse or retry. After confirmed cancellation refresh the
   preview before a new request.
-- Steps, exit codes or failure → `job_postmortem` directly. Inspect its rows.
+- Steps, exit codes or failure → `job_postmortem` includes parent and step
+  rows. Add `job_status` only if live information is also needed.
 - Multiple jobs → `nersc_status()`.
 - Quotas or placement → `check_storage()` first. Check bytes and inodes.
 - Wait history → `queue_wait_stats(constraint, qos, hours, nodes)` returns both
-  windows. GPU sizes share history. Empty sample means count 0 and no mean.
+  windows. Preserve the requested constraint (`gpu&hbm40g` or `gpu&hbm80g`
+  for explicit sizes) even though GPU sizes share history. Empty sample means
+  count 0 and no mean.
 - Accounts only → `get_job_context(script_path="")`. Batch with
   `queue_advise(nodes, time_minutes, gpus, task="production")` for regular
   estimates. Use total GPUs.
 
-In Codex use one exec for independent reads. Match `mcp__nersc__<tool>` in
-ALL_TOOLS by name and await the calls in that same exec. Avoid printing
-the catalog. Return relevant fields, warnings and hints once.
+In Codex resolve names in ALL_TOOLS and call `tools[name](args)` in the
+same exec. Batch independent reads. Print only relevant fields, warnings
+and hints. Inspect schemas as needed without printing the catalog.
 In Claude Code call visible tools directly. Only hosts with deferred tools
 need ToolSearch. Select just the missing tools in one search.
 In Antigravity use `call_mcp_tool` for lazy tools and call eager tools directly.
