@@ -21,7 +21,7 @@ Job ID `12345` is an example.
 [Read the benchmark questions](docs/benchmarks/questions.md) ·
 [Download the pilot data](docs/benchmarks/pilot.csv) ·
 [Compare the Astra and Opus revisions](#astra-and-opus-follow-up) ·
-[See the latest Opus results](#opus-after-the-job-status-and-pricing-fixes) ·
+[See the latest tool loading results](#selective-tool-loading-and-batched-reads) ·
 [See the earlier startup comparison](#startup-comparison)
 
 ### Paired pilot
@@ -185,6 +185,68 @@ in the prompt. In both passes the revised tool itself returned 192 GPU
 node-hours for two hours on 128 nodes, compared with 256 previously.
 Queue selection for interactive, test and production work was checked with
 mocked tests. No pilot agent submitted a job.
+
+### Selective tool loading and batched reads
+
+[All 176 trials](docs/benchmarks/preload-reads.csv) used the same
+[16 pilot questions](docs/benchmarks/questions.md#paired-pilot) and corrected
+timeout key. Each run interleaved versions in fresh sessions at high effort.
+The shell condition had access to the simulated records without MCP or skill
+guidance. Previous MCP used `171393b`.
+
+![In run 63492452, Opus averaged 59,937 tokens with previous MCP, 46,567 with three tools preloaded and 43,857 with six. Astra went from 26,212 to 23,540. All passed 16/16. The table below gives counts for both runs.](docs/benchmarks/preload-reads.svg)
+
+**Opus.** In the second run, preloading six tools reduced searches from
+15 to zero and mean time from 8.89 to 7.46 seconds relative to previous MCP.
+Compared with three tools, six saved 5.8% of total tokens. The two pricing
+questions and the wait forecast accounted for all three savings. The other
+13 questions used more tokens with six tools.
+The [Claude Code loading hint](https://code.claude.com/docs/en/mcp#mark-a-tool-to-load-upfront-or-stay-deferred)
+makes the job status, postmortem and storage tools visible at startup in the
+three-tool version. The six-tool version adds account, pricing and queue wait
+tools. Other tools follow client defaults.
+
+**Astra.** The skill gives argument names and encourages combining independent
+reads in one execution. Total tokens fell 8.2% in the first run and 10.2% in
+the second compared with previous MCP. In the first run, shell alone was
+faster and used fewer tokens excluding cache reads, but missed one task.
+Both revised clients still made a redundant parent status check on one
+failed-step question.
+
+**Cache effects.** In the second run, Opus wrote 92,822 first-turn cache tokens
+with six tools and 6,063 with previous MCP. Its client-reported cost estimate
+rose despite lower total token use. Comparing the two new variants gives a
+closer match on cache writes. Neither run controlled the cache.
+
+<details>
+<summary>Trial versions and counts</summary>
+
+The first run (`63492114`, seed `60217`) tested the initial guidance and
+three loading hints together (`ff82521`). The second (`63492452`, seed
+`60218`) clarified GPU constraints and when a postmortem suffices.
+Only Opus compared three (`0483e1e`) and six (`5b0e595`) hints with identical
+guidance. The hints target Claude. Astra used the revised skill in both runs.
+
+| Run | Agent | Version | Passed | Calls | Slurm | Tokens | Excl. cache reads |
+|---|---|---|---:|---:|---:|---:|---:|
+| 63492114 | Opus | Shell only | 14/16 | 43 | 48 | 1,151,279 | 83,055 |
+| 63492114 | Opus | Previous MCP | 16/16 | 33 | 16 | 961,389 | 24,474 |
+| 63492114 | Opus | 3 preloaded | 16/16 | 21 | 17 | 743,399 | 100,711 |
+| 63492114 | Astra | Shell only | 15/16 | 23 | 16 | 424,288 | 37,714 |
+| 63492114 | Astra | Previous MCP | 16/16 | 18 | 16 | 416,707 | 58,700 |
+| 63492114 | Astra | Revised guidance | 16/16 | 16 | 17 | 382,615 | 55,866 |
+| 63492452 | Opus | Previous MCP | 16/16 | 33 | 16 | 958,994 | 22,639 |
+| 63492452 | Opus | 3 preloaded | 16/16 | 21 | 17 | 745,070 | 114,065 |
+| 63492452 | Opus | 6 preloaded | 16/16 | 18 | 17 | 701,717 | 107,705 |
+| 63492452 | Astra | Previous MCP | 16/16 | 19 | 18 | 419,392 | 54,779 |
+| 63492452 | Astra | Revised guidance | 16/16 | 16 | 17 | 376,637 | 52,615 |
+
+Agent calls include discovery. Slurm counts simulated commands.
+Tokens include input and output. The last column excludes cache reads and
+includes cache writes. Each row covers 16 sessions. Compare within a client
+and run.
+
+</details>
 
 ### Startup comparison
 
