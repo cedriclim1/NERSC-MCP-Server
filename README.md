@@ -21,7 +21,8 @@ Job ID `12345` is an example.
 [Read the benchmark questions](docs/benchmarks/questions.md) ·
 [Download the pilot data](docs/benchmarks/pilot.csv) ·
 [Compare the Astra and Opus revisions](#astra-and-opus-follow-up) ·
-[See the latest tool loading results](#selective-tool-loading-and-batched-reads) ·
+[See the tool loading results](#selective-tool-loading-and-batched-reads) ·
+[Compare cache reuse and startup](#cache-reuse-and-startup) ·
 [See the earlier startup comparison](#startup-comparison)
 
 ### Paired pilot
@@ -245,6 +246,107 @@ Agent calls include discovery. Slurm counts simulated commands.
 Tokens include input and output. The last column excludes cache reads and
 includes cache writes. Each row covers 16 sessions. Compare within a client
 and run.
+
+</details>
+
+### Cache reuse and startup
+
+**Both models passed all 16 questions with both versions.** In the final
+same-node comparison, Astra used 2.7% fewer total tokens and Opus used 5.6%
+fewer. **Uncached input rose 16.4% for Astra and 20.3% for Opus.** This pilot
+does not establish a cost saving.
+
+![Job 63494221. Median session time fell 5.7% for Astra and rose 4.2% for Opus. Total tokens fell while uncached input rose.](docs/benchmarks/cache-reads.svg)
+
+| Agent | Revision | Passed | Calls | MCP | Total tokens | Uncached input | Output | Input read from cache | Catalog s | First call s | Session s |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Astra | Original | 16/16 | 15 | 18 | 380,527 | 48,829 | 2,326 | 87.1% | 3.37 | 7.69 | 12.47 |
+| Astra | Final | 16/16 | 15 | 17 | 370,408 | 56,829 | 2,231 | 84.6% | 3.33 | 7.30 | 11.76 |
+| Opus | Original | 16/16 | 19 | 19 | 717,370 | 83,652 | 6,523 | 88.2% | 3.21 | 4.55 | 7.72 |
+| Opus | Final | 16/16 | 17 | 17 | 677,125 | 100,618 | 6,596 | 85.0% | 3.36 | 4.44 | 8.04 |
+
+Each row covers 16 questions. Calls count agent actions and MCP counts server
+calls. Total tokens count input and output once. Uncached input subtracts reads
+and includes writes. Cache share is summed reads divided by summed input.
+Times are medians from client launch to the server listing its tools, the
+first tool invocation when present, and session completion, respectively.
+
+**Astra.** Uncached input fell on 10 of 16 questions. Two large increases on
+`late0` (+5,171) and `rate0` (+2,691) accounted for almost all of the net
+8,000-token increase. Astra reports session totals, so its first-call counters
+are blank in the [data](docs/benchmarks/cache-reads.csv).
+
+**Opus.** Uncached input fell on 12 of 16 questions. On the ten questions with
+new wording, first-call cache writes fell from 67,787 to 62,917. Two other
+questions drove the overall increase. The final version read zero cached
+tokens on the first question and wrote 8,081 on `delay1` despite identical
+question text to `delay0`. Both versions reported zero first-call writes on
+immediate replay. The client-reported estimate for 16 questions rose from
+$0.925 to $1.051.
+
+![First-call Opus cache reads and writes by prompt group. The original read 15,125 tokens on first exposure and the final version read zero. Both reused over 21,000 tokens on immediate replay.](docs/benchmarks/cache-phases-reads.svg)
+
+**Startup.** Tool descriptions shrank from 2,371 to 2,163 bytes. The final
+version reached the catalog sooner on 11 of 16 paired tasks for each client.
+The median across all sessions moved in opposite directions for Astra and
+Opus. These samples are too small to establish a consistent speedup.
+
+<details>
+<summary>Five pilot rounds, methodology and earlier revisions</summary>
+
+[Download the session data](docs/benchmarks/cache-reads.csv) ·
+[Read the questions](docs/benchmarks/questions.md#paired-pilot) ·
+[Inspect the runner](scripts/cache_pilot.py)
+
+Each revision used Astra and Opus at high effort on 16 simulated read-only
+records. Each client also replayed the first question and snapshot once before
+the changed questions. That adds 14 replay probes to 224 scored sessions.
+Each trial launched a fresh CLI and a prepared private plugin in an isolated
+sandbox. The harness included the hook and skill in the supplied prompt.
+A fixed trial-group label per revision and job separated the prompts. Hashes
+identify that text only. The provider controls reuse of the client's full context.
+
+1. Job `63493345` compared question placement on `a43c7ee`. Both orders
+   produced 67,787 Opus first-call writes across the ten new questions.
+   The remaining rounds put the question last.
+2. Job `63493856` interleaved three versions. The first shortened the shared
+   hook, skill and server instructions (`333a757`).
+3. The second checked the Python version in the serving process when both
+   interpreter paths pointed to the same executable (`94c8f5c`).
+4. The third deferred imports of five backend modules until needed
+   (`4c9310c`). On `rate1`, Opus read zero cached tokens on its first call
+   while both controls read 15,125. The totals include that miss.
+5. Job `63494221` compared the original question-last control with the
+   final version (`f31c3d2`), which also shortened tool descriptions and
+   clarified when a single lookup suffices.
+
+Two earlier test jobs stopped before scoring. The first exposed changed hook
+prefixes and the second a Python wrapper incompatibility. Both were fixed
+before the three-way comparison.
+
+| Agent | Revision | Passed | Calls | MCP | Total tokens | Uncached input | Output | Input read from cache | Catalog s | First call s | Session s |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Astra | Question first | 16/16 | 16 | 18 | 398,689 | 61,490 | 2,201 | 84.5% | 4.60 | 8.82 | 13.38 |
+| Astra | Question last | 16/16 | 15 | 18 | 386,170 | 56,881 | 2,303 | 85.2% | 4.64 | 9.02 | 13.77 |
+| Astra | Short guidance | 16/16 | 16 | 19 | 378,545 | 51,644 | 2,193 | 86.3% | 2.69 | 6.85 | 11.32 |
+| Astra | Single Python check | 16/16 | 16 | 19 | 380,436 | 52,438 | 2,365 | 86.1% | 2.61 | 6.92 | 11.37 |
+| Astra | Deferred imports | 16/16 | 15 | 18 | 368,731 | 52,613 | 2,350 | 85.6% | 2.72 | 6.79 | 11.60 |
+| Opus | Question first | 16/16 | 18 | 18 | 717,312 | 83,675 | 6,485 | 88.2% | 4.51 | 5.57 | 9.34 |
+| Opus | Question last | 16/16 | 18 | 18 | 695,557 | 83,816 | 7,270 | 87.8% | 4.49 | 6.05 | 9.67 |
+| Opus | Short guidance | 16/16 | 18 | 18 | 700,472 | 77,486 | 6,552 | 88.8% | 2.63 | 3.52 | 7.29 |
+| Opus | Single Python check | 16/16 | 18 | 17 | 700,694 | 77,615 | 6,675 | 88.8% | 2.49 | 3.54 | 7.87 |
+| Opus | Deferred imports | 16/16 | 17 | 17 | 676,931 | 91,848 | 6,536 | 86.3% | 2.51 | 3.41 | 7.79 |
+
+Compare timings within a job. The client, file system and provider all contribute
+to elapsed time. In the three-way comparison, deferring imports after the Python
+change did not consistently shorten time to the catalog.
+
+To reproduce the final comparison on a compute node, use a clean checkout of
+`a43c7ee` as `$BASELINE` and run
+`python scripts/cache_pilot.py "$OUT" --baseline "$BASELINE"`
+from `f31c3d2` with an empty output directory, the benchmark environment and
+authenticated clients. Use `--order-control` instead for the prompt-order check.
+The three-way comparison accepts two checkout paths after `--baseline`.
 
 </details>
 
