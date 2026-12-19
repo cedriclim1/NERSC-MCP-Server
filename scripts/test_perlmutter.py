@@ -355,6 +355,12 @@ def test_pilot_contract(tmp_path):
 )
 def test_pilot_records(tmp_path):
     config = json.loads((BIN / "aobench_pilot.json").read_text())
+    guided = prepare(tmp_path / "guided", config, "claude", "forecast", "D")
+    reference = subprocess.check_output(
+        guided[: guided.index("claude")] + ["cat", "references/jobs.md"], text=True, timeout=10
+    )
+    assert "## Batch submission" in reference
+    assert "## Batch submission" not in (tmp_path / "guided/prompt").read_text()
     reads = {
         "step": ("sacct -j 83135", "83135.2|python|"),
         "late": ("squeue -j 83146; sacct -j 83146", "83146|no-shell|"),

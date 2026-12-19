@@ -4,6 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "nersc" / "SKILL.md"
+JOBS = SKILL.parent / "references" / "jobs.md"
 SERVER = ROOT / "src" / "nersc_mcp" / "server.py"
 
 REQUIRED_MARKERS = [
@@ -28,7 +29,18 @@ REQUIRED_TOOLS = [
 
 
 def _skill_text():
-    return SKILL.read_text(encoding="utf-8")
+    return SKILL.read_text(encoding="utf-8") + "\n" + JOBS.read_text(encoding="utf-8")
+
+
+def test_read_path_has_tool_syntax_and_links_job_safety_procedures():
+    main = SKILL.read_text(encoding="utf-8")
+    assert '{"jobid":"12345"}' in main
+    assert "[job procedures](references/jobs.md)" in main
+    assert "Require explicit approval for batch submission" in main
+    assert "## Batch submission" not in main
+    jobs = JOBS.read_text(encoding="utf-8")
+    for heading in ("Interactive work", "Batch submission", "GPU queue diagnosis"):
+        assert f"## {heading}" in jobs
 
 
 def _frontmatter(text):

@@ -207,7 +207,9 @@ def prepare(folder, config, client, task, arm, bridge=None):
         hook = "" if "cases" in config else subprocess.check_output(
             ["sh", BIN / "../hooks/session-context.sh"], text=True
         )
-        prompt += "\n" + hook + (ROOT / "skills/nersc/SKILL.md").read_text()
+        skill = ROOT / "skills/nersc"
+        prompt += "\n" + hook + (skill / "SKILL.md").read_text()
+        cmd += ["--ro-bind", str(skill / "references"), "/work/references"]
     if operations and client == "agy":
         prompt += (
             "\nHeadless sandbox permissions: if using a shell, use literal read-only /mock/ "
