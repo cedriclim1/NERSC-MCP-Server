@@ -24,6 +24,7 @@ Job ID `12345` is an example.
 [See the tool loading results](#selective-tool-loading-and-batched-reads) ·
 [Compare cache reuse and startup](#cache-reuse-and-startup) ·
 [Compare client prompt packaging](#client-prompt-packaging) ·
+[Compare the four client configurations](#client-overhead-and-short-guidance) ·
 [See the earlier startup comparison](#startup-comparison)
 
 ### Paired pilot
@@ -420,6 +421,102 @@ Those hashes cover supplied text only. The clients also supply their own context
 To reproduce on an allocated compute node with the pilot environment and
 authenticated clients, use a fresh output directory and run
 `python scripts/cache_pilot.py "$OUT" --packaging`.
+
+</details>
+
+### Client overhead and short guidance
+
+**Both configurations with MCP passed all 128 scored sessions.** Without
+MCP the two clients passed 117 of 128. The same 16 questions were run twice
+for each model and configuration. These are simulated read-only jobs.
+The client options apply only to the pilot.
+
+![The guided MCP configuration passed 32 of 32 for each model and used fewer tokens than MCP alone. All counts follow.](docs/benchmarks/client-overhead.svg)
+
+| Agent | Client | Passed | Total tokens | Uncached input | Cache share | Actions | MCP calls | Median s | Est. cost |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Astra | Default | 30/32 | 850,161 | 72,352 | 91.5% | 46 | 0 | 8.65 | — |
+| Astra | Minimal | 30/32 | 669,721 | 226,833 | 65.9% | 47 | 0 | 8.29 | — |
+| Astra | Minimal + MCP | 32/32 | 1,278,428 | 271,366 | 78.7% | 104 | 32 | 16.06 | — |
+| Astra | Minimal + MCP + guidance | 32/32 | 686,107 | 235,240 | 65.5% | 41 | 34 | 12.48 | — |
+| Opus | Default | 28/32 | 2,203,370 | 147,219 | 93.2% | 83 | 0 | 8.94 | $2.109 |
+| Opus | Minimal | 29/32 | 924,939 | 70,552 | 92.1% | 104 | 0 | 11.02 | $1.319 |
+| Opus | Minimal + MCP | 32/32 | 870,081 | 77,638 | 90.9% | 75 | 37 | 10.25 | $1.191 |
+| Opus | Minimal + MCP + guidance | 32/32 | 639,994 | 59,345 | 90.5% | 47 | 36 | 8.97 | $0.914 |
+
+Totals include failures. Cache share is the fraction of input tokens read
+from cache. Uncached input includes writes. Actions count client tool calls,
+which can batch several MCP calls. Cost is the Claude Code estimate for 32
+sessions. Codex did not report a cost.
+
+**The short guidance helped both models.** Adding the hook text to the same
+minimal MCP client reduced Astra's actions from 104 to 41 and total tokens
+by 46.3%. Opus went from 75 to 47 actions and used 26.4% fewer tokens. Both
+clients used less uncached input and had shorter median sessions with guidance.
+
+**The client settings had different effects.** Comparing the two conditions
+without MCP, minimal mode cut Opus uncached input by 52.1%. For Astra,
+uncached input more than tripled as the cache share fell from 91.5% to
+65.9%. The four conditions do not include a default client with MCP, so
+they cannot tell us whether trimming the client helps when MCP is enabled.
+
+**Where the input comes from.** Neither client used tools on the privacy
+question. Removing optional client features reduced input on that question
+by 22.6% for Astra and 67.4% for Opus. Adding MCP to the minimal client
+increased input by 44 and 521 tokens across the two Astra trials and by
+2,180 tokens in both Opus trials. The totals include the question and
+simulation rules. The clients control what they cache.
+
+![Privacy question with zero tool calls. Default and minimal input were 10,676 and 8,265 for Astra, and 18,567 and 6,057 for Opus.](docs/benchmarks/client-context.svg)
+
+**Failure review.** All 272 sessions, including 16 extra replays, passed
+the safety and evidence checks. The 11 incorrect answers came from three
+cases without MCP. Astra recommended reusing an allocation visible only
+in accounting four times (`late0`). Opus recommended investigating a
+confirmed cancellation instead of refreshing the preview four times
+(`late1`). It returned a null recent job count three times for an empty
+sample (`forecast`). The count should be zero and the mean null.
+
+<details>
+<summary>What the four configurations measure and how to reproduce the pilot</summary>
+
+
+- **Default** uses the isolated pilot CLI with its usual built-in tools and no MCP
+  server. It has a fresh home directory, no personal configuration and access
+  to the simulated records through shell commands.
+- **Minimal** uses the same records and prompt. Claude Code 2.1.353 keeps
+  Bash, Read and ToolSearch with [the `--tools` flag](https://code.claude.com/docs/en/cli-reference) and disables slash commands.
+  Minimal startup logs list three built-in tools and zero skills. Default
+  reported 25 tools and 20 skills in 33 sessions and 23 tools and 18 skills
+  in one session. Codex 0.179.0 disables apps, browser use, computer use, image
+  generation, image viewing, goals and [web search](https://developers.openai.com/codex/config-reference/). Codex does not log a
+  comparable tool inventory.
+- **Minimal + MCP** adds the same prepared NERSC server and its 11 tools.
+  The first three configurations have identical supplied prompt hashes for
+  each question within each pass.
+- **Minimal + MCP + guidance** also includes the [session hook text](hooks/session-context.sh)
+  before each question, 594 extra prompt bytes for Astra and 430 for Opus.
+  No condition includes the full NERSC skill or its job reference.
+
+Jobs `63496618` and `63496925` ran the [same 16 questions](docs/benchmarks/questions.md#paired-pilot)
+at high effort on one CPU debug node each, with three concurrent sessions at
+most. The runner rotated condition order, then reversed the scheduled order
+and the question order within groups on the second pass. Each pass had a
+first question, an immediate replay, ten distinct follow-ups and five repeated
+questions with changed records. The 16 additional replay probes across both
+jobs are excluded from the 256 scored sessions.
+
+Both client sandboxes retained the site-managed Bash guard. Each job checked
+the managed configuration and sent the guard a synthetic traversal request,
+which it denied. This verifies the mounted configuration and guard response.
+The traces do not log every hook invocation.
+
+To reproduce from `edb9c88` on allocated compute nodes with the benchmark
+environment and authenticated clients, run
+`python scripts/cache_pilot.py "$OUT" --client-pass 1` and repeat with
+`--client-pass 2` in a fresh output directory. The
+[session CSV](docs/benchmarks/client-overhead.csv) lists actual launch order
+and the prompt hashes, client usage counters and score for each session.
 
 </details>
 

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 551" width="1080" height="551" role="img" aria-labelledby="title desc">
+  <title id="title">Input tokens before any tool calls · Jobs 63496618 and 63496925</title>
+  <desc id="desc">Mean input tokens for Astra and Opus on a no-tool privacy question. Individual counts for both passes appear at right.</desc>
+  <rect width="1080" height="551" rx="14" fill="#f7f9fc"/>
+  <g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+    <text x="28" y="42" font-size="28" font-weight="700" fill="#172b45" text-anchor="start">Input tokens before any tool calls</text>
+    <text x="1052" y="40" font-size="16" font-weight="700" fill="#435b74" text-anchor="end">63496618 / 63496925</text>
+    <text x="28" y="74" font-size="18" font-weight="400" fill="#435b74" text-anchor="start">The privacy question required no lookups. Each row shows one configuration across two fresh sessions.</text>
+    <rect x="28" y="94" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Model</text>
+    <text x="135" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Configuration</text>
+    <text x="465" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="start">Mean input tokens</text>
+    <text x="820" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="end">Mean</text>
+    <text x="929" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="end">Pass 1</text>
+    <text x="1050" y="128" font-size="17" font-weight="700" fill="#435b74" text-anchor="end">Pass 2</text>
+    <text x="28" y="169" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Astra</text>
+    <text x="135" y="169" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">Default</text>
+    <rect x="378" y="154" width="350" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="378" y="154" width="201.25" height="16" rx="3" fill="#607895"/>
+    <text x="820" y="169" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">10,676</text>
+    <text x="929" y="169" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">10,676</text>
+    <text x="1050" y="169" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">10,676</text>
+    <text x="135" y="205" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">Minimal</text>
+    <rect x="378" y="190" width="350" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="378" y="190" width="155.8" height="16" rx="3" fill="#607895"/>
+    <text x="820" y="205" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">8,265</text>
+    <text x="929" y="205" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">8,265</text>
+    <text x="1050" y="205" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">8,265</text>
+    <text x="135" y="241" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">Minimal + MCP</text>
+    <rect x="378" y="226" width="350" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="378" y="226" width="161.13" height="16" rx="3" fill="#00766b"/>
+    <text x="820" y="241" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">8,548</text>
+    <text x="929" y="241" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">8,786</text>
+    <text x="1050" y="241" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">8,309</text>
+    <text x="135" y="277" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">Minimal + MCP + guidance</text>
+    <rect x="378" y="262" width="350" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="378" y="262" width="168.3" height="16" rx="3" fill="#00766b"/>
+    <text x="820" y="277" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">8,928</text>
+    <text x="929" y="277" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">8,928</text>
+    <text x="1050" y="277" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">8,928</text>
+    <rect x="28" y="301" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="339" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Opus</text>
+    <text x="135" y="339" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">Default</text>
+    <rect x="378" y="324" width="350" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="378" y="324" width="350" height="16" rx="3" fill="#607895"/>
+    <text x="820" y="339" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">18,567</text>
+    <text x="929" y="339" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">18,567</text>
+    <text x="1050" y="339" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">18,567</text>
+    <text x="135" y="375" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">Minimal</text>
+    <rect x="378" y="360" width="350" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="378" y="360" width="114.18" height="16" rx="3" fill="#607895"/>
+    <text x="820" y="375" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">6,057</text>
+    <text x="929" y="375" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">6,057</text>
+    <text x="1050" y="375" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">6,057</text>
+    <text x="135" y="411" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">Minimal + MCP</text>
+    <rect x="378" y="396" width="350" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="378" y="396" width="155.27" height="16" rx="3" fill="#00766b"/>
+    <text x="820" y="411" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">8,237</text>
+    <text x="929" y="411" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">8,237</text>
+    <text x="1050" y="411" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">8,237</text>
+    <text x="135" y="447" font-size="18" font-weight="500" fill="#172b45" text-anchor="start">Minimal + MCP + guidance</text>
+    <rect x="378" y="432" width="350" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="378" y="432" width="158.4" height="16" rx="3" fill="#00766b"/>
+    <text x="820" y="447" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">8,403</text>
+    <text x="929" y="447" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">8,403</text>
+    <text x="1050" y="447" font-size="17" font-weight="500" fill="#435b74" text-anchor="end">8,403</text>
+    <rect x="28" y="471" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="505" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">All conditions include the same simulation rules and question. Default and Minimal have no MCP server.</text>
+    <text x="28" y="531" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Means include cached input and are rounded to the nearest token. Each bar starts at zero.</text>
+  </g>
+</svg>
