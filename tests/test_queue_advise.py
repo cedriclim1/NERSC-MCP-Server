@@ -26,7 +26,7 @@ from nersc_mcp.tools.queue_advise import queue_advise
 def test_task_sizing(task, nodes, minutes, qos, walltime):
     data = queue_advise(nodes, minutes, gpus=4 * nodes, task=task)["data"]
     assert data["qos"] == qos and data["time_minutes"] == walltime
-    assert data["estimated_charge_node_hours"] == nodes * walltime / 60
+    assert data["estimated_charge_node_hours"] == round(nodes * walltime / 60, 2)
 
 
 def test_task_limits_and_explicit_override():
