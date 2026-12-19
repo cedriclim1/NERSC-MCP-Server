@@ -4,7 +4,9 @@ NERSC MCP v0.4.0 gives Claude Code, Codex, and Antigravity 11 tools to plan,
 submit and diagnose Slurm jobs and check storage on Perlmutter. Each plugin
 bundles the same MCP server, guided skill and session hook.
 
-![Interactive workflow with and without NERSC MCP. The agent checks resources, previews the request, obtains an approved allocation, runs analysis.py on the compute node with srun and releases the same job when finished.](docs/benchmarks/interactive.svg)
+## Run an interactive job
+
+![Interactive workflow with and without NERSC MCP. The agent checks resources, previews the request, obtains an approved allocation, runs analysis.py on the compute node with srun and releases the same job when finished.](docs/benchmarks/interactive-workflow.svg)
 
 For a [new interactive allocation](#interactive-routing), the agent checks
 the account, quotas and queue, then previews the request without reserving
