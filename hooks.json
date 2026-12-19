@@ -1,0 +1,11 @@
+{
+  "nersc-session-context": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/session-context.sh --antigravity",
+        "timeout": 10
+      }
+    ]
+  }
+}

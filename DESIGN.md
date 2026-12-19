@@ -7,8 +7,9 @@ and the implementation in agreement.
 ## 1. Scope
 
 The server runs on a Perlmutter login node and communicates with Claude Code,
-Codex or another MCP client over stdio. It provides Slurm job management,
-queue forecasts, interactive allocations, diagnostics and storage advice.
+Codex, Antigravity or another MCP client over stdio. It provides Slurm job
+management, queue forecasts, interactive allocations, diagnostics and storage
+advice.
 
 The server does not bridge SSH, manage workflows, or expose file modification
 or deletion tools. Container management, remote API execution and data transfer
@@ -61,12 +62,17 @@ Reject changes that weaken these safeguards.
     tests/                  # pytest; mock subprocess — tests never call SLURM
     DESIGN.md  AGENTS.md  CLAUDE.md  README.md
   ```
-- **Plugin manifests:** root `.mcp.json` is the shared MCP definition, and
-  `.codex-plugin/plugin.json` points Codex to it. Claude discovers the root file and its
-  manifest intentionally carries no second inline MCP registration. The shared MCP
-  command and session hook use `PLUGIN_ROOT` or `CLAUDE_PLUGIN_ROOT`. Codex resolves
-  the MCP working directory `.` relative to the installed plugin when the variables
-  are absent. Hooks require an explicit client root. Neither searches a user's Git
+- **Plugin manifests:** root `.mcp.json` is the shared Claude Code and Codex MCP
+  definition, and `.codex-plugin/plugin.json` points Codex to it. Claude discovers
+  the root file and its manifest intentionally carries no second inline MCP
+  registration. Antigravity reads `.antigravity-plugin/plugin.json`, root
+  `mcp_config.json` (`timeoutSeconds: 480`), and root `hooks.json` (invoking
+  `hooks/session-context.sh --antigravity` for strict protojson `SessionStart`
+  output). All three clients share `skills/nersc/SKILL.md`,
+  `hooks/session-context.sh`, and `bin/plugin-bootstrap.sh`, using `PLUGIN_ROOT`
+  or `CLAUDE_PLUGIN_ROOT`. Codex resolves the MCP working directory `.` relative
+  to the installed plugin when the variables are absent. Hooks require an explicit
+  client root (or `<plugin-root>` cwd in Antigravity). None searches a user's Git
   checkout for an executable.
 - Keep site policy, node specifications and filesystem facts in `knowledge.py`.
   Cite NERSC documentation or describe the dated observation behind a value.

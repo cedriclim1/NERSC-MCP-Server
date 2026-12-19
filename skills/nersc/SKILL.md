@@ -16,11 +16,14 @@ Perlmutter.
 ## Discover tools once
 
 Use registered tools directly. In Codex, filter the available tool catalog (ALL_TOOLS
-when provided) for NERSC once and use the names it returns. Only hosts with deferred
-schemas and ToolSearch need one batched ToolSearch call for "nersc". A SessionStart
-message does not establish server health.
+when provided) for NERSC once and use the names it returns. In Antigravity, read a
+lazy-loaded tool's cached schema file when needed and call it through `call_mcp_tool`
+(or invoke eager tools directly). Only hosts with deferred schemas and ToolSearch need
+one batched ToolSearch call for "nersc". A SessionStart message does not establish
+server health.
 
-If tools are absent, check `codex mcp get nersc` and the server startup error.
+If tools are absent, check `codex mcp get nersc` in Codex, `agy plugin list` /
+`agy mcp list` (or `/mcp`) in Antigravity, and the server startup error.
 Use the configured stdio command and environment for a direct MCP connection if
 available. If initialization fails, report the error and follow the plugin README.
 Do not improvise pip installs, bypass MCP with raw scheduler commands, or change
@@ -103,7 +106,9 @@ the next step undecided.
    the pause, capped by remaining walltime. Ask the user what to do next and
    include the job ID and release time with time zone.
 2. Keep the turn open with an interruptible host wait. In Codex, ask
-   asynchronously and use `clock.sleep` for the remaining time. Never use
+   asynchronously and use `clock.sleep` for the remaining time. In Antigravity,
+   use a one-shot `schedule` timer with `TimerCondition` set to `"any"` and end
+   the turn to wait for either the user or the timer. Never use
    shell sleeps, Slurm polling or a background process. If the host cannot
    wake on a deadline, disclose that limitation and release safely.
 3. On direction, resume approved work on the same job. A clarification or

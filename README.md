@@ -1,15 +1,15 @@
 # NERSC MCP for Perlmutter
 
-NERSC MCP v0.3.0 gives Claude Code and Codex 11 tools to plan, submit and
-diagnose Slurm jobs and check storage on Perlmutter. Both plugins include the
-same MCP server, guided skill and session hook.
+NERSC MCP v0.4.0 gives Claude Code, Codex, and Antigravity 11 tools to plan,
+submit and diagnose Slurm jobs and check storage on Perlmutter. Each plugin
+bundles the same MCP server, guided skill and session hook.
 
 ## Install from GitHub
 
 In a **Perlmutter login shell**, choose one setup per client. You need your
 own NERSC account, Git, and access to Python package downloads. The first
-launch builds a private environment. The examples use Codex CLI 0.179.0
-and Claude Code 2.1.347.
+launch builds a private environment. The examples use Codex CLI 0.179.0,
+Claude Code 2.1.347, and Antigravity CLI 1.6.1.
 
 ### Codex
 
@@ -37,12 +37,24 @@ The interpreter and data directory options are optional. If your CLI lacks
 /plugin install nersc@nersc-claude-plugin
 ```
 
+### Antigravity
+
+```bash
+agy plugin install https://github.com/cedriclim1/NERSC-MCP-Server
+```
+
+Antigravity discovers the plugin manifest at `.antigravity-plugin/plugin.json`,
+the MCP server in `mcp_config.json`, the `SessionStart` hook in `hooks.json`,
+and the shared `/nersc` skill under `skills/nersc/`.
+
 ### Verify the installation
 
 Start a new session in a project you trust. Ask “Use NERSC to show my queue.”
 This reads scheduler state without allocating nodes. To check registration,
-run `codex mcp get nersc` or open `/mcp` in Claude Code. Review the bundled
-session hook before granting hook trust. The tools and skill work without it.
+run `codex mcp get nersc`, open `/mcp` in Claude Code, or run
+`agy plugin list` and `agy mcp list` (or open `/mcp`) in Antigravity. Review
+the bundled session hook before granting hook trust. The tools and skill work
+without it.
 
 The server runs with your NERSC permissions. Submissions can consume your
 allocation. Review the account, resources, paths and script in a dry run
@@ -54,13 +66,16 @@ a particular working directory.
 
 For Codex, refresh the Git source with `codex plugin marketplace upgrade nersc`.
 For Claude Code, use `claude plugin marketplace update nersc-claude-plugin`
-followed by `claude plugin update nersc@nersc-claude-plugin`. Start a fresh
-session after an update.
+followed by `claude plugin update nersc@nersc-claude-plugin`. For Antigravity,
+reinstall from GitHub with
+`agy plugin install https://github.com/cedriclim1/NERSC-MCP-Server`. Start a
+fresh session after an update.
 
 To uninstall, run `codex plugin remove nersc@nersc` and
-`codex plugin marketplace remove nersc`, or
+`codex plugin marketplace remove nersc`,
 `claude plugin uninstall nersc@nersc-claude-plugin` and
-`claude plugin marketplace remove nersc-claude-plugin`. These registrations
+`claude plugin marketplace remove nersc-claude-plugin`, or
+`agy plugin uninstall nersc`. These registrations
 are separate from user data in `~/.nersc-mcp/`.
 
 ## Standalone MCP server
@@ -80,6 +95,16 @@ module load python
 claude mcp add nersc -- "$PWD/bin/plugin-bootstrap.sh"
 ```
 
+For Antigravity, register the bootstrap with `agy mcp add` and set
+`"timeoutSeconds": 480` on the `nersc` entry in
+`~/.gemini/config/mcp_config.json` so `allocate_interactive` can wait out
+Slurm's six-minute interactive timeout.
+
+```bash
+module load python
+agy mcp add -e NERSC_MCP_PYTHON="$(command -v python3)" nersc "$PWD/bin/plugin-bootstrap.sh"
+```
+
 ## Runtime and troubleshooting
 
 - The bootstrap uses `NERSC_MCP_PYTHON` or the configured Claude interpreter
@@ -87,10 +112,11 @@ claude mcp add nersc -- "$PWD/bin/plugin-bootstrap.sh"
   for Python 3.10 or newer with `venv` and `ensurepip`. If detection fails,
   run `module load python` before starting your client. Explicit invalid
   settings produce an error.
-- Both clients launch the installed bootstrap. The launcher checks
+- All clients launch the installed bootstrap. The launcher checks
   `PLUGIN_ROOT` and `CLAUDE_PLUGIN_ROOT`. Codex also resolves the working
-  directory from the installed package. If tools are missing, check for an
-  older local marketplace or a duplicate standalone registration.
+  directory from the installed package, and Antigravity expands `${PLUGIN_ROOT}`
+  in `mcp_config.json`. If tools are missing, check for an older local
+  marketplace or a duplicate standalone registration.
 - The bootstrap checks `NERSC_MCP_DATA`, `PLUGIN_DATA`, `CLAUDE_PLUGIN_DATA`,
   the configured Claude data directory and then `~/.local/share/nersc-mcp`.
   Use a dedicated private directory. The installer can replace its `venv/`.
@@ -200,9 +226,11 @@ python3 -m venv .venv
 .venv/bin/python -m pytest -q
 ```
 
-For plugin changes, check the manifest with `claude plugin validate .` and
-verify discovery with `codex plugin list --marketplace nersc` and
-`codex mcp list` in the relevant clients. On Perlmutter, run the read-only
+For plugin changes, check the manifests with `claude plugin validate .` and
+`agy plugin validate .` (multi-tool warnings on `.mcp.json`, `AGENTS.md`, and
+`hooks/hooks.json` are expected in Antigravity), and verify discovery with
+`codex plugin list --marketplace nersc`, `codex mcp list`, `agy plugin list`,
+and `agy mcp list` in the relevant clients. On Perlmutter, run the read-only
 smoke check from the checkout with the development environment.
 
 ```bash
