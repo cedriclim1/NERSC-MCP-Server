@@ -1,5 +1,17 @@
 #!/bin/sh
+discovery() {
+    cat <<'EOF'
+Use nersc directly. Load only needed schemas once. Batch deferred ToolSearch. Use job_status(jobid) for one job, job_postmortem(jobid) for failure, nersc_status() for lists, check_storage() for quotas, get_job_context(script_path) for accounts, queue_advise for QOS and queue_wait_stats for waits. Stop when answered.
+EOF
+}
+
+if [ "${1:-}" = "--discovery" ]; then
+    discovery
+    exit 0
+fi
+
 emit_text() {
+    discovery
     cat <<'EOF'
 On NERSC Perlmutter, use the nersc skill and verify MCP tool availability in the host catalog.
 For ANY storage, quota, disk-usage, data-placement, or data-movement question ($SCRATCH vs CFS vs $HOME, migrating projects, I/O problems), call check_storage FIRST.

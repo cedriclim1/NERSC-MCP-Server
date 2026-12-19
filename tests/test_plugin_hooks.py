@@ -45,6 +45,14 @@ def test_session_context_script_is_static_and_fast():
     assert not {"curl", "ssh", "python"} & tokens
 
 
+def test_discovery_hint_is_the_same_in_the_hook_and_pilot():
+    hint = subprocess.check_output(["sh", HOOK_SCRIPT, "--discovery"], text=True)
+    full = subprocess.check_output(["sh", HOOK_SCRIPT], text=True)
+    assert full.startswith(hint)
+    assert "job_status(jobid)" in hint and "job_postmortem(jobid)" in hint
+    assert "ToolSearch" in hint and "get_job_context(script_path)" in hint
+
+
 @pytest.mark.skipif(shutil.which("git") is None, reason="git is not available")
 def test_session_context_script_is_tracked_executable():
     result = subprocess.run(
