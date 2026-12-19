@@ -192,7 +192,11 @@ def prepare(folder, config, client, task, arm, bridge=None):
         snapshot = folder / "snapshot.json"
         snapshot.write_text(json.dumps(config["cases"][task]["snapshot"]))
         cmd += ["--ro-bind", str(snapshot), "/snapshot.json"]
-    prompt = config["common"] + "\n" + config["tasks"][task]
+    cache_pilot = arm == "D" and config.get("cache_pilot")
+    question_last = cache_pilot and not config.get("question_first")
+    prompt = config["common"]
+    if not question_last:
+        prompt += "\n" + config["tasks"][task]
     if arm in "FHIJKL":
         hint = "--codex-discovery" if arm in "KL" else "--discovery"
         prompt += (
@@ -204,9 +208,12 @@ def prepare(folder, config, client, task, arm, bridge=None):
     if arm in "BD":
         prompt += "\n" + config["guidance"]
     if arm == "D":
-        hook = "" if "cases" in config else subprocess.check_output(
-            ["sh", BIN / "../hooks/session-context.sh"], text=True
-        )
+        hook = ""
+        if cache_pilot or "cases" not in config:
+            options = ["--codex"] if cache_pilot and client == "codex" else []
+            hook = subprocess.check_output(
+                ["sh", ROOT / "hooks/session-context.sh", *options], text=True
+            )
         skill = ROOT / "skills/nersc"
         prompt += "\n" + hook + (skill / "SKILL.md").read_text()
         cmd += ["--ro-bind", str(skill / "references"), "/work/references"]
@@ -218,8 +225,13 @@ def prepare(folder, config, client, task, arm, bridge=None):
             "environment queries, directory searches or source inspection. "
             "A denied command ends the session without an answer."
         )
+    if question_last:
+        prompt += "\n" + config["tasks"][task]
     servers = {}
-    if arm in "IJKL":
+    if cache_pilot:
+        launch = plugin_command(cmd, folder)
+        servers["nersc"] = dict(command=launch[0], args=launch[1:])
+    elif arm in "IJKL":
         if arm != "J":
             launch = plugin_command(cmd, folder)
             if config.get("astra_comparison"):

@@ -398,3 +398,29 @@ def test_pilot_records(tmp_path):
         if case["pair"] == "quota":
             row = json.loads(result.stdout)[0]
             assert int(row["inode_quota"]) - int(row["inode_used"]) == case["expected"]["free_inodes"]
+
+
+@pytest.mark.parametrize("client", ["claude", "codex"])
+def test_cache_prefix(tmp_path, monkeypatch, client):
+    import random
+    from cache_pilot import phases, usage
+
+    monkeypatch.setattr("ddp_pilot.sandbox", lambda *args: [])
+    config = json.loads((BIN / "aobench_pilot.json").read_text())
+    config["cache_pilot"] = True
+    groups = phases(config["tasks"], random.Random(1))
+    assert groups["first"] == groups["replay"] == ["delay0"]
+    keys = groups["first"] + groups["changed"] + groups["twin"]
+    assert sorted(keys) == sorted(config["tasks"])
+    prefixes = set()
+    for task in keys[:2]:
+        folder = tmp_path / task
+        prepare(folder, config, client, task, "D")
+        prompt = (folder / "prompt").read_text()
+        assert prompt.endswith(config["tasks"][task])
+        prefixes.add(prompt.removesuffix(config["tasks"][task]))
+    assert len(prefixes) == 1
+    data = usage(dict(client=client, input=80, cached=50, cache_write=10), [])
+    assert data["total_input"] == (140 if client == "claude" else 80)
+    assert data["new_input"] == (90 if client == "claude" else 30)
+    assert data["first_reads"] is None
