@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 447" width="1080" height="447" role="img" aria-labelledby="title desc">
+  <title id="title">Guided MCP on Astra and Opus · PILOT   /   63490782 + 63491031</title>
+  <desc id="desc">Astra 63490782, original, 16 passes, 17.19 seconds, 835,482 tokens. Astra 63490782, revised, 15 passes, 13.90 seconds, 456,127 tokens. Opus 63490782, original, 14 passes, 13.90 seconds, 1,352,098 tokens. Opus 63490782, revised, 15 passes, 12.32 seconds, 1,104,706 tokens. Opus repeat 63491031, original, 15 passes, 17.41 seconds, 1,324,840 tokens. Opus repeat 63491031, revised, 15 passes, 13.87 seconds, 1,079,711 tokens.</desc>
+  <rect width="1080" height="447" rx="14" fill="#f7f9fc"/>
+  <g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+    <text x="28" y="42" font-size="29" font-weight="700" fill="#172b45" text-anchor="start">Guided MCP on Astra and Opus</text>
+    <text x="1052" y="40" font-size="16" font-weight="700" fill="#435b74" text-anchor="end">PILOT   /   63490782 + 63491031</text>
+    <text x="28" y="74" font-size="19" font-weight="400" fill="#435b74" text-anchor="start">16 tasks per version and run. Token totals include cache reads. Each metric starts at zero.</text>
+    <text x="28" y="121" font-size="18" font-weight="700" fill="#435b74" text-anchor="start">Agent and run</text>
+    <text x="219" y="121" font-size="18" font-weight="700" fill="#435b74" text-anchor="start">Passed</text>
+    <text x="359" y="121" font-size="18" font-weight="700" fill="#435b74" text-anchor="start">Mean time</text>
+    <text x="689" y="121" font-size="18" font-weight="700" fill="#435b74" text-anchor="start">Total tokens</text>
+    <rect x="28" y="136" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="176" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Astra</text>
+    <text x="28" y="199" font-size="16" font-weight="400" fill="#435b74" text-anchor="start">63490782</text>
+    <rect x="219" y="160" width="9" height="12" rx="2" fill="#607895"/>
+    <text x="238" y="172" font-size="18" font-weight="400" fill="#172b45" text-anchor="start">16/16</text>
+    <rect x="359" y="160" width="145" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="359" y="160" width="124.65" height="12" rx="3" fill="#607895"/>
+    <text x="582" y="172" font-size="18" font-weight="400" fill="#172b45" text-anchor="end">17.19 s</text>
+    <rect x="689" y="160" width="165" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="689" y="160" width="98.47" height="12" rx="3" fill="#607895"/>
+    <text x="964" y="172" font-size="18" font-weight="400" fill="#172b45" text-anchor="end">835,482</text>
+    <rect x="219" y="185" width="9" height="12" rx="2" fill="#00766b"/>
+    <text x="238" y="197" font-size="18" font-weight="700" fill="#172b45" text-anchor="start">15/16</text>
+    <rect x="359" y="185" width="145" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="359" y="185" width="100.76" height="12" rx="3" fill="#00766b"/>
+    <text x="582" y="197" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">13.90 s</text>
+    <rect x="689" y="185" width="165" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="689" y="185" width="53.76" height="12" rx="3" fill="#00766b"/>
+    <text x="964" y="197" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">456,127</text>
+    <text x="664" y="184" font-size="18" font-weight="700" fill="#00766b" text-anchor="end">−19.2%</text>
+    <text x="1052" y="184" font-size="18" font-weight="700" fill="#00766b" text-anchor="end">−45.4%</text>
+    <rect x="28" y="217" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="257" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Opus</text>
+    <text x="28" y="280" font-size="16" font-weight="400" fill="#435b74" text-anchor="start">63490782</text>
+    <rect x="219" y="241" width="9" height="12" rx="2" fill="#607895"/>
+    <text x="238" y="253" font-size="18" font-weight="400" fill="#172b45" text-anchor="start">14/16</text>
+    <rect x="359" y="241" width="145" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="359" y="241" width="100.78" height="12" rx="3" fill="#607895"/>
+    <text x="582" y="253" font-size="18" font-weight="400" fill="#172b45" text-anchor="end">13.90 s</text>
+    <rect x="689" y="241" width="165" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="689" y="241" width="159.35" height="12" rx="3" fill="#607895"/>
+    <text x="964" y="253" font-size="18" font-weight="400" fill="#172b45" text-anchor="end">1,352,098</text>
+    <rect x="219" y="266" width="9" height="12" rx="2" fill="#00766b"/>
+    <text x="238" y="278" font-size="18" font-weight="700" fill="#172b45" text-anchor="start">15/16</text>
+    <rect x="359" y="266" width="145" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="359" y="266" width="89.32" height="12" rx="3" fill="#00766b"/>
+    <text x="582" y="278" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">12.32 s</text>
+    <rect x="689" y="266" width="165" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="689" y="266" width="130.2" height="12" rx="3" fill="#00766b"/>
+    <text x="964" y="278" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">1,104,706</text>
+    <text x="664" y="265" font-size="18" font-weight="700" fill="#00766b" text-anchor="end">−11.4%</text>
+    <text x="1052" y="265" font-size="18" font-weight="700" fill="#00766b" text-anchor="end">−18.3%</text>
+    <rect x="28" y="298" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="338" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Opus repeat</text>
+    <text x="28" y="361" font-size="16" font-weight="400" fill="#435b74" text-anchor="start">63491031</text>
+    <rect x="219" y="322" width="9" height="12" rx="2" fill="#607895"/>
+    <text x="238" y="334" font-size="18" font-weight="400" fill="#172b45" text-anchor="start">15/16</text>
+    <rect x="359" y="322" width="145" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="359" y="322" width="126.22" height="12" rx="3" fill="#607895"/>
+    <text x="582" y="334" font-size="18" font-weight="400" fill="#172b45" text-anchor="end">17.41 s</text>
+    <rect x="689" y="322" width="165" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="689" y="322" width="156.14" height="12" rx="3" fill="#607895"/>
+    <text x="964" y="334" font-size="18" font-weight="400" fill="#172b45" text-anchor="end">1,324,840</text>
+    <rect x="219" y="347" width="9" height="12" rx="2" fill="#00766b"/>
+    <text x="238" y="359" font-size="18" font-weight="700" fill="#172b45" text-anchor="start">15/16</text>
+    <rect x="359" y="347" width="145" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="359" y="347" width="100.57" height="12" rx="3" fill="#00766b"/>
+    <text x="582" y="359" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">13.87 s</text>
+    <rect x="689" y="347" width="165" height="12" rx="3" fill="#e1e9f2"/>
+    <rect x="689" y="347" width="127.25" height="12" rx="3" fill="#00766b"/>
+    <text x="964" y="359" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">1,079,711</text>
+    <text x="664" y="346" font-size="18" font-weight="700" fill="#00766b" text-anchor="end">−20.3%</text>
+    <text x="1052" y="346" font-size="18" font-weight="700" fill="#00766b" text-anchor="end">−18.5%</text>
+    <rect x="28" y="379" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <rect x="28" y="405" width="16" height="13" rx="3" fill="#607895"/>
+    <text x="54" y="418" font-size="17" font-weight="600" fill="#435b74" text-anchor="start">Original   17bef54</text>
+    <rect x="238" y="405" width="16" height="13" rx="3" fill="#00766b"/>
+    <text x="264" y="418" font-size="17" font-weight="600" fill="#435b74" text-anchor="start">Revised   0c6bcd4</text>
+    <text x="1052" y="418" font-size="17" font-weight="400" fill="#435b74" text-anchor="end">Both runs use the original timeout key.</text>
+  </g>
+</svg>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 546" width="1080" height="546" role="img" aria-labelledby="title desc">
+  <title id="title">Opus efficiency after the server fixes · PILOT   /   63491520</title>
+  <desc id="desc">Mean time, 11.08 s to 9.70 s, −12.5%. Agent calls, 85 to 66, −22.4%. Simulated Slurm commands, 48 to 32, −33.3%. Total tokens, 2,209,373 to 1,924,636, −12.9%. Tokens excluding cache reads. All 32 pairs, 63,502 to 110,803, +74.5%. 20 pairs with warm caches, 27,228 to 23,918, −12.2%.</desc>
+  <rect width="1080" height="546" rx="14" fill="#f7f9fc"/>
+  <g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+    <text x="28" y="42" font-size="29" font-weight="700" fill="#172b45" text-anchor="start">Opus efficiency after the server fixes</text>
+    <text x="1052" y="40" font-size="16" font-weight="700" fill="#435b74" text-anchor="end">PILOT   /   63491520</text>
+    <text x="28" y="74" font-size="19" font-weight="400" fill="#435b74" text-anchor="start">Both versions passed 32 of 32 trials. Each version answered the same 16 questions twice.</text>
+    <text x="28" y="122" font-size="18" font-weight="700" fill="#435b74" text-anchor="start">Metric</text>
+    <text x="413" y="122" font-size="18" font-weight="700" fill="#435b74" text-anchor="end">Previous</text>
+    <text x="548" y="122" font-size="18" font-weight="700" fill="#435b74" text-anchor="end">Revised</text>
+    <text x="833" y="110" font-size="17" font-weight="700" fill="#435b74" text-anchor="middle">Change from previous</text>
+    <text x="621.2" y="138" font-size="15" font-weight="500" fill="#435b74" text-anchor="middle">−40%</text>
+    <rect x="621.2" y="151" width="1" height="189" rx="0" fill="#e1e9f2"/>
+    <rect x="621.2" y="386" width="1" height="87" rx="0" fill="#e1e9f2"/>
+    <text x="762" y="138" font-size="15" font-weight="500" fill="#435b74" text-anchor="middle">0%</text>
+    <rect x="762" y="151" width="1.7" height="189" rx="0" fill="#607895"/>
+    <rect x="762" y="386" width="1.7" height="87" rx="0" fill="#607895"/>
+    <text x="902.8" y="138" font-size="15" font-weight="500" fill="#435b74" text-anchor="middle">+40%</text>
+    <rect x="902.8" y="151" width="1" height="189" rx="0" fill="#e1e9f2"/>
+    <rect x="902.8" y="386" width="1" height="87" rx="0" fill="#e1e9f2"/>
+    <text x="1043.6" y="138" font-size="15" font-weight="500" fill="#435b74" text-anchor="middle">+80%</text>
+    <rect x="1043.6" y="151" width="1" height="189" rx="0" fill="#e1e9f2"/>
+    <rect x="1043.6" y="386" width="1" height="87" rx="0" fill="#e1e9f2"/>
+    <rect x="28" y="150" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="184" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">Mean time</text>
+    <text x="413" y="184" font-size="19" font-weight="400" fill="#435b74" text-anchor="end">11.08 s</text>
+    <text x="548" y="184" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">9.70 s</text>
+    <rect x="717.92" y="170" width="44.08" height="14" rx="3" fill="#00766b"/>
+    <text x="708.92" y="184" font-size="18" font-weight="700" fill="#00766b" text-anchor="end">−12.5%</text>
+    <text x="28" y="229" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">Agent calls</text>
+    <text x="413" y="229" font-size="19" font-weight="400" fill="#435b74" text-anchor="end">85</text>
+    <text x="548" y="229" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">66</text>
+    <rect x="683.32" y="215" width="78.68" height="14" rx="3" fill="#00766b"/>
+    <text x="674.32" y="229" font-size="18" font-weight="700" fill="#00766b" text-anchor="end">−22.4%</text>
+    <text x="28" y="274" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">Simulated Slurm commands</text>
+    <text x="413" y="274" font-size="19" font-weight="400" fill="#435b74" text-anchor="end">48</text>
+    <text x="548" y="274" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">32</text>
+    <rect x="644.67" y="260" width="117.33" height="14" rx="3" fill="#00766b"/>
+    <text x="635.67" y="274" font-size="18" font-weight="700" fill="#00766b" text-anchor="end">−33.3%</text>
+    <text x="28" y="319" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">Total tokens</text>
+    <text x="413" y="319" font-size="19" font-weight="400" fill="#435b74" text-anchor="end">2,209,373</text>
+    <text x="548" y="319" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">1,924,636</text>
+    <rect x="716.64" y="305" width="45.36" height="14" rx="3" fill="#00766b"/>
+    <text x="707.64" y="319" font-size="18" font-weight="700" fill="#00766b" text-anchor="end">−12.9%</text>
+    <rect x="28" y="341" width="1024" height="44" rx="5" fill="#e8eef6"/>
+    <text x="42" y="369" font-size="19" font-weight="700" fill="#172b45" text-anchor="start">Tokens excluding cache reads</text>
+    <text x="1037" y="369" font-size="17" font-weight="400" fill="#435b74" text-anchor="end">First-turn cache writes varied across trials.</text>
+    <text x="28" y="419" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">All 32 pairs</text>
+    <text x="413" y="419" font-size="19" font-weight="400" fill="#435b74" text-anchor="end">63,502</text>
+    <text x="548" y="419" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">110,803</text>
+    <rect x="762" y="399" width="262.2" height="27" rx="3" fill="#a14e0b"/>
+    <text x="1014.2" y="419" font-size="17" font-weight="700" fill="#ffffff" text-anchor="end">+74.5%</text>
+    <text x="28" y="463" font-size="19" font-weight="600" fill="#172b45" text-anchor="start">20 pairs with warm caches</text>
+    <text x="413" y="463" font-size="19" font-weight="400" fill="#435b74" text-anchor="end">27,228</text>
+    <text x="548" y="463" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">23,918</text>
+    <rect x="719.21" y="449" width="42.79" height="14" rx="3" fill="#00766b"/>
+    <text x="710.21" y="463" font-size="18" font-weight="700" fill="#00766b" text-anchor="end">−12.2%</text>
+    <rect x="28" y="482" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="509" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Warm pairs had zero first-turn cache writes on both versions. Total tokens include cache reads.</text>
+    <text x="28" y="532" font-size="16" font-weight="600" fill="#435b74" text-anchor="start">Previous   e5d9799     /     Revised   a5188f9</text>
+  </g>
+</svg>

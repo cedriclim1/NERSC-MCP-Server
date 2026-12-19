@@ -122,6 +122,8 @@ out of the initial prompt, clarified tool selection and the `jobid` argument,
 and removed JSON whitespace while preserving all fields. The initial skill
 shrank from 11,495 to 2,979 bytes. We tested these changes together.
 
+![Astra and Opus on the 16-task follow-up. Total tokens fell 45.4% for Astra and 18.3% for Opus, with an 18.5% reduction on the Opus repeat. The table gives pass counts and timings.](docs/benchmarks/guided-reads.svg)
+
 | Agent and run | Version | Passed | Calls | Slurm | Mean s | Tokens | Excl. cache reads |
 |---|---|---:|---:|---:|---:|---:|---:|
 | Astra · 63490782 | Original | 16/16 | 41 | 24 | 17.19 | 835,482 | 104,732 |
@@ -162,6 +164,8 @@ In [64 Opus sessions](docs/benchmarks/opus-reads.csv), both versions passed
 every task. Opus used **12.9% fewer total tokens** and took **12.5% less time**
 on average with the revision. Shell calls fell from 17 to zero. Opus could
 read a job's submission time directly and look up accounts without a script.
+
+![Opus pilot 63491520. Both versions passed 32 of 32 trials. Mean time fell 12.5%, agent calls 22.4%, simulated Slurm commands 33.3% and total tokens 12.9%. Excluding cache reads, tokens rose 74.5% overall and fell 12.2% on the 20 warm-cache pairs.](docs/benchmarks/opus-reads.svg)
 
 | Version | Passed | Agent calls | Simulated Slurm commands | Mean s | Tokens | Excl. cache reads |
 |---|---:|---:|---:|---:|---:|---:|
