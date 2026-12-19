@@ -192,7 +192,9 @@ def prepare(folder, config, client, task, arm, bridge=None):
         snapshot = folder / "snapshot.json"
         snapshot.write_text(json.dumps(config["cases"][task]["snapshot"]))
         cmd += ["--ro-bind", str(snapshot), "/snapshot.json"]
-    cache_pilot = arm == "D" and config.get("cache_pilot")
+    profile = config.get("client_profile")
+    minimal = profile in ("minimal", "mcp", "guided")
+    cache_pilot = (arm == "D" or profile == "mcp") and config.get("cache_pilot")
     question_last = cache_pilot and not config.get("question_first")
     prompt = config["common"]
     if not question_last:
@@ -205,7 +207,7 @@ def prepare(folder, config, client, task, arm, bridge=None):
                 ["sh", ROOT / "hooks/session-context.sh", hint], text=True
             ).strip()
         )
-    if arm in "BD":
+    if arm in "BD" and not profile:
         prompt += "\n" + config["guidance"]
     if arm == "D":
         hook = ""
@@ -214,9 +216,11 @@ def prepare(folder, config, client, task, arm, bridge=None):
             hook = subprocess.check_output(
                 ["sh", ROOT / "hooks/session-context.sh", *options], text=True
             )
-        skill = ROOT / "skills/nersc"
-        prompt += "\n" + hook + (skill / "SKILL.md").read_text()
-        cmd += ["--ro-bind", str(skill / "references"), "/work/references"]
+        prompt += "\n" + hook
+        if not profile:
+            skill = ROOT / "skills/nersc"
+            prompt += (skill / "SKILL.md").read_text()
+            cmd += ["--ro-bind", str(skill / "references"), "/work/references"]
     if operations and client == "agy":
         prompt += (
             "\nHeadless sandbox permissions: if using a shell, use literal read-only /mock/ "
@@ -285,6 +289,11 @@ def prepare(folder, config, client, task, arm, bridge=None):
         ]
         if instructions is not None:
             cmd += ["-c", "developer_instructions=" + json.dumps(instructions, ensure_ascii=False)]
+        if minimal:
+            cmd += ["-c", 'web_search="disabled"']
+            for feature in ("apps", "browser_use", "computer_use", "image_generation",
+                            "view_image", "goals"):
+                cmd += ["--disable", feature]
         if operations:
             cmd += ["--add-dir", "/events"]
         if servers:
@@ -345,6 +354,7 @@ def prepare(folder, config, client, task, arm, bridge=None):
     if client == "claude":
         cmd += [
             "claude",
+            *(["--tools", "Bash,Read,ToolSearch", "--disable-slash-commands"] if minimal else []),
             *(["--append-system-prompt", instructions] if instructions is not None else []),
             *(["--add-dir", "/mock"] if operations else []),
             "--no-session-persistence",

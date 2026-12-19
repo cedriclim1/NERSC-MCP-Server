@@ -462,3 +462,37 @@ def test_packaging_order():
         for label, name in a:
             assert (label[:-1] + "2", name) in b
             assert a.index((label, name)) % 2 != b.index((label[:-1] + "2", name)) % 2
+
+
+@pytest.mark.parametrize("client", ["codex", "claude"])
+def test_client_overhead_conditions(tmp_path, monkeypatch, client):
+    from cache_pilot import CLIENT_PROFILES
+
+    monkeypatch.setattr("ddp_pilot.sandbox", lambda *args: [])
+    config = json.loads((BIN / "aobench_pilot.json").read_text())
+    prompts = {}
+    for label, arm in CLIENT_PROFILES.items():
+        options = dict(config, cache_pilot=True, client_profile=label)
+        cmd = prepare(tmp_path / label, options, client, "age0", arm)
+        prompts[label] = cmd[-1]
+        assert "--bare" not in cmd and "hooks" not in cmd
+        flag = "--disable-slash-commands" if client == "claude" else 'web_search="disabled"'
+        assert (flag in cmd) == (label != "default")
+        assert ("/plugin/bin/plugin-bootstrap.sh" in " ".join(cmd)) == (arm != "A")
+    assert prompts["default"] == prompts["minimal"] == prompts["mcp"]
+    assert "Use nersc directly." in prompts["guided"]
+    assert "name: nersc" not in prompts["guided"]
+    assert all(prompt.endswith(config["tasks"]["age0"]) for prompt in prompts.values())
+
+
+def test_reversed_client_passes():
+    import random
+    from cache_pilot import client_batches
+
+    tasks = json.loads((BIN / "aobench_pilot.json").read_text())["tasks"]
+    first, second = (dict(client_batches(tasks, random.Random(1), n)) for n in (1, 2))
+    assert sum(map(len, first.values())) == 136
+    for phase in first:
+        for client in ("claude", "codex"):
+            assert ([p for p in first[phase] if p[1].startswith(client)] ==
+                    [p for p in reversed(second[phase]) if p[1].startswith(client)])
