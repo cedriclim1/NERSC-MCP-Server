@@ -20,10 +20,26 @@ def test_codex_manifest_has_required_components_and_matching_version():
     codex = json.loads(CODEX_MANIFEST.read_text(encoding="utf-8"))
     claude = json.loads(CLAUDE_MANIFEST.read_text(encoding="utf-8"))
     assert codex["name"] == claude["name"] == "nersc"
-    assert codex["version"] == claude["version"] == "0.2.7"
+    from nersc_mcp import __version__
+    from importlib.metadata import version
+
+    assert codex["version"] == claude["version"] == __version__ == version("nersc-mcp")
     assert codex["skills"] == "./skills/"
     assert codex["mcpServers"] == "./.mcp.json"
     assert "hooks" not in codex  # default hooks/hooks.json discovery
+
+
+def test_github_marketplaces_install_the_plugin_from_the_repository_root():
+    codex = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text())
+    claude = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+    assert codex["name"] == "nersc"
+    assert claude["name"] == "nersc-claude-plugin"
+    codex_entry, = codex["plugins"]
+    claude_entry, = claude["plugins"]
+    assert codex_entry["name"] == claude_entry["name"] == "nersc"
+    assert codex_entry["source"] == {"source": "local", "path": "./"}
+    assert claude_entry["source"] == "./"
+    assert claude_entry["version"] == json.loads(CLAUDE_MANIFEST.read_text())["version"]
 
 
 def test_shared_mcp_is_single_server_and_portable_across_clients():
