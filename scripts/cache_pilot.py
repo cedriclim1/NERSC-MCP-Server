@@ -17,6 +17,7 @@ from perlmutter_score import grade
 
 CLIENT_PROFILES = {"default": "A", "minimal": "A", "mcp": "C", "guided": "D"}
 DEFAULT_PROFILES = {"shell": "A", "server": "C", "short": "D", "skill": "D"}
+ROUTED_PROFILES = {"shell": "A", "server": "C", "routed": "D"}
 
 
 def check_site_guard(out, client):
@@ -113,7 +114,7 @@ def stage(out, root, label, config, job, index):
     if label.startswith(("inline", "split")):
         index = label[-1]
         config = dict(config, split_instructions=label.startswith("split"))
-    if label in CLIENT_PROFILES or label in DEFAULT_PROFILES:
+    if label in CLIENT_PROFILES or label in DEFAULT_PROFILES or label in ROUTED_PROFILES:
         index = config["client_pass"]
         config = dict(config, client_profile=label)
     config = dict(config, cache_pilot=True, question_first=label == "early",
@@ -135,6 +136,7 @@ def main():
     compare.add_argument("--packaging", action="store_true")
     compare.add_argument("--client-pass", type=int, choices=(1, 2))
     compare.add_argument("--default-pass", type=int, choices=(1, 2))
+    compare.add_argument("--routed-pass", type=int, choices=(1, 2))
     compare.add_argument("--baseline", type=Path, nargs="+", metavar="ROOT")
     args = parser.parse_args()
     job = os.getenv("SLURM_JOB_ID")
@@ -143,9 +145,11 @@ def main():
     config = json.loads(args.config.read_text())
     config["models"] = {k: config["models"][k] for k in ("codex", "claude")}
     roots = {"candidate": ROOT}
-    block = args.default_pass or args.client_pass
+    block = args.default_pass or args.client_pass or args.routed_pass
     if block:
         profiles = DEFAULT_PROFILES if args.default_pass else CLIENT_PROFILES
+        if args.routed_pass:
+            profiles = ROUTED_PROFILES
         config["client_pass"] = block
         roots = dict.fromkeys(profiles, ROOT)
     if args.packaging:

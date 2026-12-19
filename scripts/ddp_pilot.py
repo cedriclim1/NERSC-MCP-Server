@@ -180,6 +180,19 @@ def prestart(folder, bridge):
                         proc.kill()
 
 
+def session_guidance(cmd, client):
+    """Capture the registered SessionStart command using the sandbox's plugin paths."""
+    hooks = json.loads((ROOT / "hooks/hooks.json").read_text())
+    command = hooks["hooks"]["SessionStart"][0]["hooks"][0]["command"]
+    root_var = {"codex": "PLUGIN_ROOT", "claude": "CLAUDE_PLUGIN_ROOT"}[client]
+    cmd.extend(["--ro-bind", str(ROOT / "skills"), "/plugin/skills"])
+    return subprocess.check_output(
+        cmd + ["--ro-bind", str(ROOT / "hooks"), "/plugin/hooks",
+               "--setenv", root_var, "/plugin", "/bin/sh", "-c", command],
+        stdin=subprocess.DEVNULL, text=True, timeout=10,
+    )
+
+
 def prepare(folder, config, client, task, arm, bridge=None):
     work, events = folder / "work", folder / "events"
     work.mkdir(parents=True)
@@ -211,7 +224,9 @@ def prepare(folder, config, client, task, arm, bridge=None):
         prompt += "\n" + config["guidance"]
     if arm == "D":
         hook = ""
-        if cache_pilot or "cases" not in config:
+        if profile == "routed":
+            hook = session_guidance(cmd, client)
+        elif cache_pilot or "cases" not in config:
             options = ["--codex"] if cache_pilot and client == "codex" else []
             hook = subprocess.check_output(
                 ["sh", ROOT / "hooks/session-context.sh", *options], text=True
@@ -240,7 +255,7 @@ def prepare(folder, config, client, task, arm, bridge=None):
     servers = {}
     if cache_pilot:
         launch = plugin_command(cmd, folder)
-        if profile in ("server", "short", "skill"):
+        if profile in ("server", "short", "skill", "routed"):
             launch.insert(1, "PILOT_PAYLOADS=1")
         servers["nersc"] = dict(command=launch[0], args=launch[1:])
     elif arm in "IJKL":
