@@ -191,3 +191,41 @@ def test_discovery_counts_unique_metadata_reads(tmp_path):
     (folder / "trace.jsonl").write_text("\n".join(records))
     row = metrics(folder)
     assert row["discovery"] == 1 and row["calls"] == 2 and row["ready"]
+
+
+@pytest.mark.skipif(
+    not os.getenv("SLURM_JOB_ID")
+    or os.uname().nodename.startswith("login")
+    or not shutil.which("bwrap"),
+    reason="requires an isolated compute node",
+)
+def test_startup_conditions(tmp_path):
+    from contextlib import nullcontext
+    import tempfile
+    from time import monotonic_ns
+    from ddp_pilot import ROOT, prepare_runtime, prestart
+    from perlmutter_score import timings
+
+    prepare_runtime(tmp_path)
+    config = json.loads((BIN / "perlmutter.json").read_text())
+    prompts = []
+    for arm in "IJ":
+        folder = tmp_path / arm
+        with tempfile.TemporaryDirectory(dir="/dev/shm") as bridge:
+            cmd = prepare(folder, config, "claude", "login", arm, bridge)
+            prompts.append((folder / "prompt").read_text())
+            settings = json.loads(cmd[cmd.index("--mcp-config") + 1])["mcpServers"]["nersc"]
+            launch = cmd[: cmd.index("claude")] + [settings["command"], *settings["args"]]
+            with prestart(folder, bridge) if arm == "J" else nullcontext():
+                start = monotonic_ns()
+                subprocess.run(
+                    [sys.executable, ROOT / "tests/integration/mcp_smoke.py", *launch],
+                    env={k: v for k, v in os.environ.items() if k != "ACCT"},
+                    check=True,
+                    timeout=110,
+                )
+        clock = timings(folder / "events", start)
+        assert (clock["ready_relative_ms"] < 0) == (arm == "J")
+        assert clock["catalog_ms"] > max(0, clock["ready_relative_ms"])
+        assert clock["timed_calls"] == 5
+    assert prompts[0] == prompts[1]

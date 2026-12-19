@@ -1,6 +1,7 @@
 """Run the checkout's stdio server against the pilot fixtures."""
 
 import json
+import os
 from pathlib import Path
 from time import monotonic_ns
 
@@ -72,7 +73,8 @@ def instrument(manager):
     manager.call_tool = tracked
 
 
-if __name__ == "__main__":
+def configure():
+    global snapshot
     from nersc_mcp import server, slurm
     from nersc_mcp.tools import queue_wait, storage
 
@@ -87,4 +89,20 @@ if __name__ == "__main__":
         instrument(server.app._tool_manager)
         event("ready", start_ns=started)
     Path("/events/server-started").touch()
-    server.main()
+    if Path("/bridge").is_dir():
+        import socket
+
+        with socket.socket(socket.AF_UNIX) as listener:
+            listener.bind("/bridge/stdio")
+            listener.listen(1)
+            listener.settimeout(90)
+            print("ready", flush=True)
+            conn, _ = listener.accept()
+            with conn:
+                os.dup2(conn.fileno(), 0)
+                os.dup2(conn.fileno(), 1)
+    return server
+
+
+if __name__ == "__main__":
+    configure().main()

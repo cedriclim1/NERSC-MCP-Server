@@ -3,14 +3,18 @@
 import argparse
 import ast
 import concurrent.futures
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
 import random
+import select
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
+import venv
 
 ROOT = Path(__file__).resolve().parents[1]
 BIN = ROOT / "scripts"
@@ -109,7 +113,74 @@ def descriptions(source):
     }
 
 
-def prepare(folder, config, client, task, arm):
+def prepare_runtime(out):
+    """Stage the standard plugin launcher with test fixtures in a private environment."""
+    data = out / "runtime"
+    if (data / "build-stamp").exists():
+        return
+    venv.EnvBuilder(symlinks=True).create(data / "venv")
+    lib = Path("lib") / f"python{sys.version_info.major}.{sys.version_info.minor}" / "site-packages"
+    packages = data / "venv" / lib
+    (packages / "pilot.pth").write_text(f"/src\n/fixture\n{sys.prefix}/{lib}\n")
+    (packages / "sitecustomize.py").write_text(
+        "import os, traceback\ntry:\n    import ddp_server\n    ddp_server.configure()\n"
+        "except Exception:\n    traceback.print_exc()\n    os._exit(1)\n"
+    )
+    script = data / "venv/bin/nersc-mcp"
+    script.write_text("#!/pilot/venv/bin/python3\nfrom nersc_mcp.server import main\nmain()\n")
+    script.chmod(0o700)
+    (data / "build-stamp").write_text(f"root=/plugin\npython={sys.executable}\n")
+
+
+def plugin_command(cmd, folder):
+    for src, dest in [
+        (sys.base_prefix, sys.base_prefix),
+        (sys.prefix, sys.prefix),
+        (ROOT / "src", "/src"),
+        (ROOT / "bin", "/plugin/bin"),
+        (folder.parent / "runtime", "/pilot"),
+        (BIN / "ddp_server.py", "/fixture/ddp_server.py"),
+        (BIN / "perlmutter_mock.py", "/fixture/perlmutter_mock.py"),
+        (BIN / "perlmutter_mock.py", "/perlmutter_mock.py"),
+    ]:
+        cmd.extend(["--ro-bind", str(src), str(dest)])
+    return [
+        "/usr/bin/env",
+        "NERSC_MCP_DATA=/pilot",
+        f"NERSC_MCP_PYTHON={sys.executable}",
+        "PLUGIN_ROOT=/plugin",
+        "/bin/bash",
+        "/plugin/bin/plugin-bootstrap.sh",
+    ]
+
+
+@contextmanager
+def prestart(folder, bridge):
+    """Give exactly one isolated client the stdio stream of a fresh, loaded server."""
+    cmd = sandbox(folder / "work", folder / "events", 2, operations=True)
+    with (folder / "server.log").open("w") as err:
+        cmd.extend(["--bind", bridge, "/bridge"])
+        launch = plugin_command(cmd, folder)
+        with subprocess.Popen(
+            cmd + launch, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=err
+        ) as proc:
+            try:
+                if (
+                    not select.select([proc.stdout], [], [], 90)[0]
+                    or proc.stdout.readline() != b"ready\n"
+                ):
+                    raise RuntimeError(f"Prestart failed, see {folder / 'server.log'}")
+                yield bridge
+            finally:
+                if proc.poll() is None:
+                    proc.terminate()
+                    try:
+                        proc.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        proc.kill()
+
+
+def prepare(folder, config, client, task, arm, bridge=None):
     work, events = folder / "work", folder / "events"
     work.mkdir(parents=True)
     events.mkdir()
@@ -118,7 +189,7 @@ def prepare(folder, config, client, task, arm):
     operations = config.get("suite") == "operations"
     cmd = sandbox(work, events, 4 if task == "reuse" else 2, client, operations)
     prompt = config["common"] + "\n" + config["tasks"][task]
-    if arm in "FH":
+    if arm in "FHIJ":
         prompt += (
             "\n"
             + subprocess.check_output(
@@ -139,7 +210,14 @@ def prepare(folder, config, client, task, arm):
             "A denied command ends the session without an answer."
         )
     servers = {}
-    if arm in "CDEFGH":
+    if arm in "IJ":
+        if arm == "I":
+            launch = plugin_command(cmd, folder)
+        else:
+            cmd += ["--ro-bind", bridge, "/bridge"]
+            launch = ["/usr/bin/socat", "STDIO", "UNIX-CONNECT:/bridge/stdio"]
+        servers["nersc"] = dict(command=launch[0], args=launch[1:])
+    elif arm in "CDEFGH":
         if arm in "EFGH":
             variant = "baseline" if arm in "EF" else "candidate"
             cmd += ["--ro-bind", str(folder.parent / (variant + ".json")), "/descriptions.json"]
@@ -181,9 +259,9 @@ def prepare(folder, config, client, task, arm):
         if servers:
             cmd += [
                 "-c",
-                f'mcp_servers.nersc.command="{sys.executable}"',
+                "mcp_servers.nersc.command=" + json.dumps(servers["nersc"]["command"]),
                 "-c",
-                'mcp_servers.nersc.args=["/server.py"]',
+                "mcp_servers.nersc.args=" + json.dumps(servers["nersc"]["args"]),
                 "-c",
                 'mcp_servers.nersc.env={ PYTHONPATH="/src", PATH="/mock:/usr/bin:/bin" }',
                 "-c",
@@ -281,9 +359,17 @@ def prepare(folder, config, client, task, arm):
 def trial(out, config, name):
     client, task, arm, rep = name.split("-")
     folder = out / name
-    cmd = prepare(folder, config, client, task, arm)
-    start = time.monotonic_ns()
+    if arm == "J":
+        with tempfile.TemporaryDirectory(dir="/dev/shm") as bridge:
+            cmd = prepare(folder, config, client, task, arm, bridge)
+            with prestart(folder, bridge):
+                return run_client(folder, config, client, cmd)
+    return run_client(folder, config, client, prepare(folder, config, client, task, arm))
+
+
+def run_client(folder, config, client, cmd):
     with (folder / "trace.jsonl").open("w") as log, (folder / "stderr").open("w") as err:
+        start = time.monotonic_ns()
         try:
             code = subprocess.run(
                 cmd, stdout=log, stderr=err, stdin=subprocess.DEVNULL, timeout=config["timeout"]
@@ -292,7 +378,7 @@ def trial(out, config, name):
             code = 124
     elapsed = round((time.monotonic_ns() - start) / 1e9, 2)
     result = dict(
-        name=name,
+        name=folder.name,
         code=code,
         seconds=elapsed,
         client_start_ns=start,
@@ -311,7 +397,9 @@ def main():
     parser.add_argument("--only", nargs="+")
     parser.add_argument("--client")
     parser.add_argument("--workers", type=int)
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--startup-comparison", action="store_true")
+    mode.add_argument(
         "--description-baseline",
         help="Compare tool descriptions from this revision with the checkout, with and without the discovery hint",
     )
@@ -322,7 +410,15 @@ def main():
     config = json.loads(args.config.read_text())
     out = args.out.resolve()
     out.mkdir(exist_ok=True)
+    arms = "ABCD"
+    if args.startup_comparison:
+        if config.get("suite") != "operations":
+            parser.error("Startup comparisons require the operations suite")
+        config["startup_comparison"] = {"A": "native", "I": "on_demand", "J": "prestarted"}
+        arms = "AIJ"
+        prepare_runtime(out)
     if args.description_baseline:
+        arms = "EFGH"
         if config.get("suite") != "operations":
             parser.error("Description comparisons require the operations suite")
         sha = subprocess.check_output(
@@ -360,7 +456,7 @@ def main():
         for c in config["models"]
         if not args.client or c == args.client
         for t in config["tasks"]
-        for a in ("EFGH" if args.description_baseline else "ABCD")
+        for a in arms
         for i in range(1, config["repeats"] + 1)
     ]
     random.Random(config["seed"]).shuffle(names)

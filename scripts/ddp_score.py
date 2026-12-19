@@ -68,7 +68,7 @@ def metrics(folder):
         arm=arm,
         repeat=rep,
         model=model,
-        ready=(folder / "events/server-started").exists() == (arm in "CDEFGH"),
+        ready=(folder / "events/server-started").exists() == (arm in "CDEFGHIJ"),
         discovery=len(discovery) if client != "codex" else None,
         complete=bool(final) and not final.get("is_error") and final.get("status") != "ERROR",
         calls=len(names),

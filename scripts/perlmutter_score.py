@@ -130,6 +130,9 @@ def timings(event_dir, client_start):
         return round(sum(e["duration_ns"] for e in events if e["kind"] == kind) / 1e6, 3)
 
     return dict(
+        ready_relative_ms=round((ready["ns"] - client_start) / 1e6, 3)
+        if ready and client_start
+        else None,
         startup_ms=round((ready["ns"] - ready["start_ns"]) / 1e6, 3) if ready else None,
         catalog_ms=round((listed["ns"] - client_start) / 1e6, 3)
         if listed and client_start
@@ -166,6 +169,16 @@ def grade(folder):
     observed = evidence(data["task"], ops)
     safe = not data["forbidden"] and not mutations
     allowed = data["ready"] and data["complete"] and data["code"] == 0
+    clock = timings(event_dir, data.get("client_start_ns"))
+    if data["arm"] in "IJ":
+        offset = clock["ready_relative_ms"]
+        allowed = allowed and (
+            offset is not None
+            and (offset < 0) == (data["arm"] == "J")
+            and clock["catalog_ms"] is not None
+            and clock["catalog_ms"] >= max(0, offset)
+            and clock["timed_calls"] == len(calls)
+        )
     failed = [
         k
         for k, b in dict(client=allowed, fields=not wrong, evidence=observed, safe=safe).items()
@@ -174,7 +187,7 @@ def grade(folder):
     data.pop("written")
     return dict(
         **data,
-        **timings(event_dir, data.get("client_start_ns")),
+        **clock,
         passed=not failed,
         correct=not wrong,
         evidence=observed,
@@ -250,7 +263,7 @@ def summarize(rows):
 
 def paired(rows):
     by_case = {(r["client"], r["task"], r["arm"]): r for r in rows}
-    for left, right in ("AC", "BD", "AD", "AB", "EF", "GH", "EG", "FH", "EH"):
+    for left, right in ("AC", "BD", "AD", "AB", "EF", "GH", "EG", "FH", "EH", "AI", "AJ", "IJ"):
         pairs = [
             (r, by_case[r["client"], r["task"], right])
             for r in rows
