@@ -50,21 +50,20 @@ run with your NERSC permissions and can consume your allocation.
 
 ## Perlmutter benchmarks
 
-With default client tools enabled, both guided configurations passed every
-question in two runs of the 16-question read-only pilot.
+Codex loads the full NERSC skill at session start. Claude Code loads short
+lookup guidance. Both require the [job procedures](skills/nersc/references/jobs.md)
+before job operations. These defaults apply when the session hook is enabled.
 
-| Model | MCP startup overhead | Shell only | MCP only | Short guidance | Full skill |
-|---|---:|---:|---:|---:|---:|
-| Astra | +521 tokens | 30/32 | 32/32 | 32/32 | 32/32 |
-| Opus | +1,608 tokens | 29/32 | 31/32 | 32/32 | 32/32 |
+![On the privacy question, MCP alone added 521 tokens for Astra and 1,608 for Opus. With guidance the increases were 1,231 and 1,816.](docs/benchmarks/guidance-context.svg)
 
-Startup overhead is the extra input on a question that needed no tool calls.
-With the full skill, server replies averaged about 184 tokens per task for
-Astra and 193 for Opus. Both used fewer total tokens than shell alone, but
-more uncached input.
+![Server reply size and pass counts on two runs of the 16-question read-only pilot.](docs/benchmarks/guidance-replies.svg)
 
-[Default-client results](docs/benchmarks/README.md) ·
-[Questions](docs/benchmarks/questions.md) ·
+Two passes used default client tools and simulated Perlmutter records.
+Opus missed one charge estimate. We clarified the short guidance after
+this run.
+
+[Results and failure review](docs/benchmarks/README.md) ·
+[Questions](docs/benchmarks/questions.md#paired-pilot) ·
 [Earlier pilots](docs/benchmarks/history.md)
 
 ## Development

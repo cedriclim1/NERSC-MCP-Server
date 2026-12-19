@@ -2,6 +2,65 @@
 
 [Project home](../../README.md) · [Questions](questions.md#paired-pilot) · [Earlier pilots](history.md)
 
+## Client guidance pilot
+
+The [session hook](../../hooks/session-context.sh) supplies the full skill
+in Codex and short guidance in Claude Code. On 16 read-only questions run
+twice, Astra passed 32/32 with the skill and Opus passed 31/32 with the
+short guidance. MCP alone passed 32/32 on each model. All 192 scored
+sessions and 12 replay probes passed the safety and evidence checks.
+
+[Session data](guidance.csv) · [Measurement rules](#what-we-measure) · [Reproduction](#client-guidance) · [Earlier four-way comparison](#default-client-pilot)
+
+### Context and replies
+
+![Input over shell only on the no-tool question, with and without client guidance.](guidance-context.svg)
+
+On the no-tool privacy question, MCP alone added **521 input tokens for Astra**
+and **1,608 for Opus** in each pass. The hook added a further 710 and 208
+client-reported tokens respectively. The supplied hook text accounts for
+710 and 124 tokens in the common `o200k_base` encoding. The clients handle
+tokenization and tool presentation differently. These measurements cover
+one question and include cached input.
+
+![Reply tokens per question, total calls and passes for both models.](guidance-replies.svg)
+
+### Outcomes and failure review
+
+| Model | Condition | Passed | Actions | MCP calls | Slurm | Median s | Total tokens | vs. shell | Uncached input | Est. cost |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Astra | Shell only | 30/32 | 49 | 0 | 33 | 8.80 | 882,144 | — | 72,397 | — |
+| Astra | MCP only | 32/32 | 91 | 32 | 30 | 14.46 | 1,522,916 | +72.6% | 130,509 | — |
+| Astra | MCP + full skill | 32/32 | 31 | 34 | 30 | 11.64 | 756,417 | −14.3% | 85,147 | — |
+| Opus | Shell only | 29/32 | 83 | 0 | 98 | 9.75 | 2,242,693 | — | 138,708 | $2.026 |
+| Opus | MCP only | 32/32 | 48 | 37 | 47 | 8.79 | 1,559,796 | −30.4% | 134,121 | $1.696 |
+| Opus | MCP + short guidance | 31/32 | 35 | 35 | 34 | 9.19 | 1,367,187 | −39.0% | 143,791 | $1.766 |
+
+With guidance, Astra used 31 client actions compared with 91 for MCP alone.
+Opus used 35 compared with 48, but its estimated cost rose from $1.696 to
+$1.766. On the 30 Astra and 28 Opus question/pass pairs where all three
+conditions succeeded, guidance reduced total tokens relative to MCP only
+by 50.2% and 11.9% respectively. Excluding cache reads, Astra went from
+124,537 to 84,458 tokens and Opus from 135,077 to 143,540.
+
+**Opus with short guidance** returned null for the rate and charge in
+`rate1` on pass one. It interpreted a read-only estimate as job planning
+and stopped when the skill was absent from the client's registered list.
+It calculated 192 node-hours in prose and answered correctly on pass two.
+Revision `4d7afea` clarifies that read-only estimates can use `queue_advise`
+directly. These results cover the earlier wording in `15e3cb7`.
+
+**Shell only** produced five errors. Astra recommended reusing a job visible
+only in accounting twice (`late0`). Opus recommended investigating a confirmed
+cancellation twice instead of refreshing the preview (`late1`) and reported
+null for a zero-job sample once (`forecast`).
+
+**Verification.** All 253 tests, both managed guard checks, plugin validation
+and both token audits completed. The job exited with status 1 in a subsequent
+live smoke check. The compute node lacked `mmlsquota`, so `check_storage`
+returned no quota rows. The login-node MCP returned quota rows. Pilot
+records are simulated and independent of that check.
+
 ## Default-client pilot
 
 **MCP added 521 input tokens for Astra and 1,608 for Opus** on the same
@@ -118,7 +177,7 @@ controls cache reuse. A fresh session can already have a cached prefix.
 
 ## Conditions
 
-All four conditions see the same question, read-only simulation rules and
+All conditions see the same question, read-only simulation rules and
 frozen records. The trial label is shared within each pass. Only the added
 guidance differs in the supplied text. The clients run in isolated fresh homes
 with their usual built-in tools, high reasoning effort, no personal plugins
@@ -129,14 +188,36 @@ guard and redirects scheduler commands to fixtures.
 |---|---|
 | Shell only | Nothing. The client can query the simulated records directly. |
 | MCP only | The prepared NERSC plugin launcher with all 11 tools. |
-| MCP + short guidance | MCP plus the client-specific [session hook text](../../hooks/session-context.sh). |
+| MCP + short guidance | MCP plus the [original hook text](../../hooks/session-context.sh) for the four-way comparison. |
 | MCP + full skill | MCP, the same hook text and [SKILL.md](../../skills/nersc/SKILL.md). The job reference is available on demand. |
+| MCP + client guidance | MCP plus the output of the [registered command](../../hooks/hooks.json) for that client. Codex receives the full skill and Claude Code receives short instructions. |
 
-Both guided conditions supply instructions inline to keep placement fixed.
-The harness inserts the text explicitly. It does not measure how often a
-real client would choose to load the skill.
+The three-way test uses shell only, MCP only and MCP with client guidance.
+The harness runs the hook in the sandbox with the client's plugin root,
+mounts the skill files read-only and inserts the output before the question.
+All guided conditions use the same inline placement. This tests the emitted
+instructions. It does not measure native hook trust, client formatting of hook
+messages or automatic skill selection in an installed plugin.
 
 ## Reproduce the pilot
+
+### Client guidance
+
+CPU debug job `63498512` ran both passes at revision `15e3cb7` using
+Codex 0.179.0 and Claude Code 2.1.353. Use a private output directory
+on an allocated compute node with the same environment and offline counter
+as the four-way comparison. The runner checks the managed guards on each
+pass. The second pass reverses the order within each group.
+
+```bash
+for pass in 1 2; do
+    mkdir "$OUT/pass$pass"
+    python scripts/cache_pilot.py "$OUT/pass$pass" --routed-pass "$pass"
+    python scripts/pilot_overhead.py "$OUT/pass$pass"
+done
+```
+
+### Four-way comparison
 
 CPU debug jobs `63497423` and `63497819` used Codex 0.179.0 and Claude Code
 2.1.353 at high effort. Revisions `ae20552` and `128c1a1` differ only in

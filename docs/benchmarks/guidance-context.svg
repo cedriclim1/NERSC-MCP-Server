@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 389" width="1080" height="389" role="img" aria-labelledby="title desc">
+  <title id="title">Input added at startup · Job 63498512</title>
+  <desc id="desc">Client input change relative to shell only. Both passes include cached input.</desc>
+  <rect width="1080" height="389" rx="14" fill="#f7f9fc"/>
+  <g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+    <text x="28" y="42" font-size="28" font-weight="700" fill="#172b45" text-anchor="start">Input added at startup</text>
+    <text x="1052" y="40" font-size="16" font-weight="700" fill="#435b74" text-anchor="end">Job 63498512  ·  15e3cb7</text>
+    <text x="28" y="74" font-size="18" font-weight="400" fill="#435b74" text-anchor="start">Extra client input over shell only on the privacy question. Neither client needed to call a tool.</text>
+    <rect x="28" y="94" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="start">Model</text>
+    <text x="146" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="start">Configuration</text>
+    <text x="424" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="start">Added input tokens</text>
+    <text x="814" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="end">Mean</text>
+    <text x="925" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="end">Pass 1</text>
+    <text x="1050" y="126" font-size="18" font-weight="700" fill="#435b74" text-anchor="end">Pass 2</text>
+    <text x="28" y="169" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Astra</text>
+    <text x="28" y="193" font-size="15" font-weight="400" fill="#435b74" text-anchor="start">Codex</text>
+    <text x="146" y="169" font-size="19" font-weight="400" fill="#172b45" text-anchor="start">MCP only</text>
+    <rect x="389" y="154" width="329" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="389" y="154" width="94.39" height="16" rx="3" fill="#607895"/>
+    <text x="814" y="169" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">+521</text>
+    <text x="925" y="169" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">+521</text>
+    <text x="1050" y="169" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">+521</text>
+    <text x="146" y="206" font-size="19" font-weight="700" fill="#00766b" text-anchor="start">MCP + full skill</text>
+    <rect x="389" y="191" width="329" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="389" y="191" width="223.02" height="16" rx="3" fill="#00766b"/>
+    <text x="814" y="206" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">+1,231</text>
+    <text x="925" y="206" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">+1,231</text>
+    <text x="1050" y="206" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">+1,231</text>
+    <rect x="28" y="231" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="270" font-size="21" font-weight="700" fill="#172b45" text-anchor="start">Opus</text>
+    <text x="28" y="294" font-size="15" font-weight="400" fill="#435b74" text-anchor="start">Claude Code</text>
+    <text x="146" y="270" font-size="19" font-weight="400" fill="#172b45" text-anchor="start">MCP only</text>
+    <rect x="389" y="255" width="329" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="389" y="255" width="291.32" height="16" rx="3" fill="#607895"/>
+    <text x="814" y="270" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">+1,608</text>
+    <text x="925" y="270" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">+1,608</text>
+    <text x="1050" y="270" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">+1,608</text>
+    <text x="146" y="307" font-size="19" font-weight="700" fill="#00766b" text-anchor="start">MCP + short guidance</text>
+    <rect x="389" y="292" width="329" height="16" rx="3" fill="#e1e9f2"/>
+    <rect x="389" y="292" width="329" height="16" rx="3" fill="#00766b"/>
+    <text x="814" y="307" font-size="19" font-weight="700" fill="#172b45" text-anchor="end">+1,816</text>
+    <text x="925" y="307" font-size="18" font-weight="500" fill="#435b74" text-anchor="end">+1,816</text>
+    <text x="1050" y="307" font-size="18" font-weight="700" fill="#172b45" text-anchor="end">+1,816</text>
+    <rect x="28" y="332" width="1024" height="1" rx="0" fill="#cbd6e3"/>
+    <text x="28" y="366" font-size="17" font-weight="400" fill="#435b74" text-anchor="start">Each pass uses a fresh session with default tools. The client decides which schemas to include.</text>
+  </g>
+</svg>
