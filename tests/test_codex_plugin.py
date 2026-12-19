@@ -33,7 +33,7 @@ def test_shared_mcp_is_single_server_and_portable_across_clients():
     assert set(config) == {"nersc"}
     assert config["nersc"]["command"] == "sh"
     assert config["nersc"]["startup_timeout_sec"] >= 120
-    assert config["nersc"]["tool_timeout_sec"] > 210
+    assert config["nersc"]["tool_timeout_sec"] == 86400
     command = config["nersc"]["args"]
     assert command[0] == "-c"
     assert "PLUGIN_ROOT" in command[1]

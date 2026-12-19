@@ -174,6 +174,11 @@ criteria (AC) are testable; a tool's ticket is not done until its ACs pass.
    pattern verbatim. The allocation and generated batch script accept the same
    `cpu`, `gpu` and `gpu&hbm40g` constraints and optional list of excluded hostnames.
    Iris forecasts for the 40 GB constraint use the whole GPU queue.
+   If still waiting after three minutes, query the pending job's Slurm start estimate
+   once and keep the same `salloc` process until that time plus 15 minutes. Without
+   a usable estimate, allow 15 minutes from submission. Reserve the last minute of
+   the 24-hour MCP timeout for cleanup. Only request cancellation of this job if
+   pending and younger than the queue-age guard.
 8. **`check_storage(path?)`** — quotas (`showquota -J`, table fallback), placement
    advice for a given need (software → /global/common; job I/O → $SCRATCH with purge
    warning; shared data → CFS; never $HOME for parallel I/O), flock-on-CFS warning when

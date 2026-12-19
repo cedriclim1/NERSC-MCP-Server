@@ -156,7 +156,7 @@ registration, checked-in manifests, a shared Python environment, or user data in
 | `job_postmortem` | Failure classification: OOM, time limit, node fail, cancelled, quota, script error, or unknown, with fix hints. |
 | `cancel_job` | Confirm-gated `scancel` with an aged-pending-job guard. |
 | `queue_advise` | QOS recommendation, node-hour cost, and policy warnings for debug, preempt, premium, shared, and big jobs. |
-| `allocate_interactive` | `salloc --no-shell` plus the reusable `SLURM_JOB_ID=<JID> srun --jobid=<JID>` pattern. |
+| `allocate_interactive` | `salloc --no-shell` plus the reusable `SLURM_JOB_ID=<JID> srun --jobid=<JID>` pattern. After three minutes, checks the start estimate shown by `sqs` once and waits until 15 minutes past it. Without an estimate, waits 15 minutes total. The maximum wait is 23 h 59 min. |
 | `check_storage` | Quotas and placement advice for `$SCRATCH`, CFS, `/global/common`, and `$HOME`, including CFS/flock warnings. |
 | `queue_wait_stats` | Iris queue-wait history for a requested constraint, QOS, hours, and node count. |
 | `get_job_context` | Accounts, remembered defaults/profile, per-script history, current hash flags, and CUDA module versions. |
