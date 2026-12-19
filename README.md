@@ -21,6 +21,7 @@ Job ID `12345` is an example.
 [Read the benchmark questions](docs/benchmarks/questions.md) ·
 [Download the pilot data](docs/benchmarks/pilot.csv) ·
 [Compare the Astra and Opus revisions](#astra-and-opus-follow-up) ·
+[See the latest Opus results](#opus-after-the-job-status-and-pricing-fixes) ·
 [See the earlier startup comparison](#startup-comparison)
 
 ### Paired pilot
@@ -154,6 +155,32 @@ sessions at most. The first-turn cache columns are specific to Opus.
 All 96 sessions passed the evidence and safety checks.
 The results measure read-only requests. They do not establish performance on
 job submissions.
+
+### Opus after the job status and pricing fixes
+
+In [64 Opus sessions](docs/benchmarks/opus-reads.csv), both versions passed
+every task. Opus used **12.9% fewer total tokens** and took **12.5% less time**
+on average with the revision. Shell calls fell from 17 to zero. Opus could
+read a job's submission time directly and look up accounts without a script.
+
+| Version | Passed | Agent calls | Simulated Slurm commands | Mean s | Tokens | Excl. cache reads |
+|---|---:|---:|---:|---:|---:|---:|
+| Previous (`e5d9799`) | 32/32 | 85 | 48 | 11.08 | 2,209,373 | 63,502 |
+| Revised (`a5188f9`) | 32/32 | 66 | 32 | 9.70 | 1,924,636 | 110,803 |
+
+The revision incurred more first-turn cache writes (70,363 versus 12,670).
+Across the 20 matched trials where neither version wrote to the cache on
+the first turn, tokens excluding cache reads fell 12.2% (27,228 to 23,918).
+These counts alone cannot establish a billing reduction.
+
+Run `63491520` interleaved both versions on the same 16 read-only questions
+twice, with ordering seeds `60217` and `60218`. Match trials by seed and task.
+Both used the [corrected timeout key](docs/benchmarks/questions.md#paired-pilot).
+Earlier scores retain their original key. Both versions could use the rate
+in the prompt. In both passes the revised tool itself returned 192 GPU
+node-hours for two hours on 128 nodes, compared with 256 previously.
+Queue selection for interactive, test and production work was checked with
+mocked tests. No pilot agent submitted a job.
 
 ### Startup comparison
 
