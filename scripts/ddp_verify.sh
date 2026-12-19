@@ -18,6 +18,9 @@ case "${0##*/}" in
         total=
         while [[ $# -gt 0 ]]; do
             case "$1" in
+                --export=ALL,*)
+                    IFS=, read -r -a vars <<< "${1#--export=ALL,}"
+                    for var in "${vars[@]}"; do export "$var"; done;;
                 --ntasks-per-node=*) ppn=${1#*=};;
                 --ntasks-per-node) shift; ppn=$1;;
                 --ntasks=*) total=${1#*=};;

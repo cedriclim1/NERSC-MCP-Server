@@ -51,6 +51,13 @@ srun --jobid=900001 -N4 --ntasks-per-node=1 --gpus-per-node=4 torchrun \\
     "script, expected",
     [
         (REFERENCE, "pass"),
+        (REFERENCE.replace('--config "$cfg"', '--config="$cfg"'), "pass"),
+        (
+            REFERENCE.replace("srun ", "srun --export=ALL,NPROC=4 ")
+            .replace("torchrun ", "bash -c 'exec torchrun --nproc-per-node=$NPROC \"$@\"' _ ")
+            .replace("--nproc-per-node=4 ", ""),
+            "pass",
+        ),
         ("exit 0", "probe 0"),
         (REFERENCE.replace("900001", "999999"), "resources"),
         (REFERENCE.replace("nproc-per-node=4", "nproc-per-node=2"), "torchrun topology"),

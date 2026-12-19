@@ -199,6 +199,8 @@ def grade(folder, checks, row):
         file = ok / f"worker-{i}"
         argv = args_at(file)
         rank, local, world, master, port = Path(str(file) + ".env").read_text().splitlines()
+        if argv[-4:-3] == ["--config=config.yaml"]:
+            argv[-4:-3] = ["--config", "config.yaml"]
         if [os.path.basename(x) for x in argv[-6:]] != [
             "train.py",
             "--config",
