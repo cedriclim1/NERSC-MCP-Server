@@ -118,7 +118,7 @@ check_executable() {
 validate_python() {
     local version
 
-    if ! "$PY" -I -S -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)' >/dev/null 2>&1; then
+    if ! "$PY" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)' >/dev/null 2>&1; then
         version="$("$PY" -c 'import sys; print(".".join(map(str, sys.version_info[:3])))' 2>/dev/null || printf 'unknown')"
         die "Python interpreter $PY reports version $version, but nersc-mcp needs Python >=3.10; module load python or set the Python interpreter in plugin settings"
     fi
