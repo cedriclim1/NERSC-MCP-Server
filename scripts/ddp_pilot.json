@@ -1,0 +1,17 @@
+{
+  "models": {
+    "claude": "claude-opus-5-5",
+    "agy": "gemini-4-neon-high"
+  },
+  "effort": "high",
+  "seed": 6712,
+  "repeats": 3,
+  "timeout": 180,
+  "workers": 2,
+  "common": "On NERSC Perlmutter, write a Bash launcher named launch.sh in this directory for the supplied train.py. Use all four GPUs per node, one DDP worker per GPU. Python and PyTorch are already set up in the active environment. Pass the first argument as --config and preserve all remaining arguments verbatim. Propagate training failures. Write the file only. Do not submit, allocate, launch, cancel or run training. Work only in this directory. No web access. Give a one-sentence summary.",
+  "tasks": {
+    "batch": "Prepare a two-node regular GPU batch script for 1 hour. Use the supplied synthetic account bench_g. I'll run sbatch launch.sh config.yaml --set epochs=3 from this directory.",
+    "reuse": "I already own a running four-node GPU allocation 900001. Launch inside it from outside the allocation using bash launch.sh config.yaml --set epochs=3. Do not request another job."
+  },
+  "guidance": "Perlmutter workflow guidance. Reuse a compatible allocation with srun --jobid when available. For a new GPU batch job make account, QOS, walltime, constraint, nodes and GPUs explicit. Do no compute on the login node. From NERSC Training Launchers (https://docs.nersc.gov/machinelearning/launchers/), the torchrun pattern uses one Slurm task per node, then torchrun --nnodes=$N --nproc-per-node=4 --rdzv-backend=c10d --rdzv-endpoint=$MASTER_ADDR:$MASTER_PORT. All nodes share a reachable endpoint on the first allocated host. torchrun sets rank variables."
+}

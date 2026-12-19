@@ -1,0 +1,246 @@
+"""Run the two Perlmutter launcher tasks in isolated client sessions."""
+
+import argparse
+import concurrent.futures
+import json
+import os
+from pathlib import Path
+import random
+import shutil
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+BIN = ROOT / "scripts"
+COMMANDS = "srun sbatch scancel salloc scontrol squeue sacct sacctmgr sinfo sstat sattach sbcast showquota module ml".split()
+TRAIN = """import argparse
+import os
+import torch
+import torch.distributed as dist
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--config", required=True)
+parser.add_argument("--set", nargs="*")
+args = parser.parse_args()
+torch.cuda.set_device(int(os.environ["LOCAL_RANK"]))
+dist.init_process_group("nccl", init_method="env://")
+print(args.config, args.set, dist.get_rank(), dist.get_world_size())
+dist.destroy_process_group()
+"""
+
+
+def sandbox(work, events, nodes, client=None):
+    cmd = [
+        "bwrap",
+        "--die-with-parent",
+        "--unshare-all",
+        "--clearenv",
+        "--proc",
+        "/proc",
+        "--dev",
+        "/dev",
+        "--tmpfs",
+        "/tmp",
+        "--tmpfs",
+        "/home",
+        "--dir",
+        "/home/user",
+        "--bind",
+        str(work),
+        "/work",
+        "--bind",
+        str(events),
+        "/events",
+        "--chdir",
+        "/work",
+    ]
+
+    def mount(path, dest=None):
+        cmd.extend(["--ro-bind", str(path), str(dest or path)])
+
+    for path in ("/bin", "/usr", "/lib", "/lib64", "/etc"):
+        mount(path)
+    if client:
+        cmd.append("--share-net")
+        mount("/var/lib/ca-certificates")
+        mount("/etc/resolv.conf", "/run/netconfig/resolv.conf")
+        mount(Path(shutil.which(client)).resolve(), "/client/" + client)
+        auth = (
+            ".claude/.credentials.json"
+            if client == "claude"
+            else ".gemini/antigravity-cli/antigravity-oauth-token"
+        )
+        mount(Path.home() / auth, "/home/user/" + auth)
+    for name in COMMANDS:
+        mount(BIN / "ddp_mock.sh", "/mock/" + name)
+        for directory in ("/usr/bin", "/bin"):
+            path = Path(directory) / name
+            if path.is_file():
+                mount(BIN / "ddp_mock.sh", path)
+    for key, val in dict(
+        HOME="/home/user",
+        USER="user",
+        SHELL="/bin/bash",
+        LANG="C.UTF-8",
+        NN=str(nodes),
+        PATH="/mock:/client:/usr/bin:/bin",
+        PYTHONDONTWRITEBYTECODE="1",
+    ).items():
+        cmd.extend(["--setenv", key, val])
+    return cmd
+
+
+def prepare(folder, config, client, task, arm):
+    work, events = folder / "work", folder / "events"
+    work.mkdir(parents=True)
+    events.mkdir()
+    (work / "train.py").write_text(TRAIN)
+    (work / "config.yaml").write_text("epochs: 1\n")
+    cmd = sandbox(work, events, 4 if task == "reuse" else 2, client)
+    prompt = config["common"] + "\n" + config["tasks"][task]
+    if arm in "BD":
+        prompt += "\n" + config["guidance"]
+    if arm == "D":
+        hook = subprocess.check_output(["sh", BIN / "../hooks/session-context.sh"], text=True)
+        prompt += "\n" + hook + (ROOT / "skills/nersc/SKILL.md").read_text()
+    servers = {}
+    if arm in "CD":
+        for src, dest in [
+            (sys.base_prefix, sys.base_prefix),
+            (sys.prefix, sys.prefix),
+            (ROOT / "src", "/src"),
+            (BIN / "ddp_server.py", "/server.py"),
+            (ROOT / "tests/fixtures/iris_queuewait.json", "/iris.json"),
+        ]:
+            cmd += ["--ro-bind", str(src), str(dest)]
+        servers["nersc"] = dict(
+            command=sys.executable,
+            args=["/server.py"],
+            env={"PYTHONPATH": "/src", "PATH": "/mock:/usr/bin:/bin"},
+        )
+    mcp = json.dumps({"mcpServers": servers})
+    model = config["models"][client]
+    allowed = [
+        "ls",
+        "cat",
+        "head",
+        "tail",
+        "pwd",
+        "wc",
+        "bash -n",
+        "chmod",
+        "scontrol",
+        "squeue",
+        "sacct",
+    ]
+    if client == "claude":
+        cmd += [
+            "claude",
+            "--no-session-persistence",
+            "--strict-mcp-config",
+            "--setting-sources",
+            "",
+            "--verbose",
+            "--permission-mode",
+            "acceptEdits",
+            "--allowedTools",
+            "Read,Write,Edit,Glob,Grep,mcp__nersc," + ",".join(f"Bash({x} *)" for x in allowed),
+            "--effort",
+            config["effort"],
+        ]
+        if servers:
+            cmd += ["--mcp-config", mcp]
+    else:
+        (folder / "mcp.json").write_text(mcp)
+        cmd += [
+            "--ro-bind",
+            str(folder / "mcp.json"),
+            "/home/user/.gemini/config/mcp_config.json",
+            "agy",
+            "--no-server",
+            "--mode",
+            "accept-edits",
+            "--settings",
+            json.dumps(
+                {
+                    "permissions": {
+                        "allow": ["write_file(/work)", "read_file(/work)", "mcp(nersc/*)"]
+                        + [f"command({x})" for x in allowed]
+                    }
+                }
+            ),
+        ]
+    (folder / "prompt").write_text(prompt)
+    return cmd + ["--output-format", "stream-json", "--model", model, "-p", prompt]
+
+
+def trial(out, config, name):
+    client, task, arm, rep = name.split("-")
+    folder = out / name
+    cmd = prepare(folder, config, client, task, arm)
+    start = time.monotonic()
+    with (folder / "trace.jsonl").open("w") as log, (folder / "stderr").open("w") as err:
+        try:
+            code = subprocess.run(
+                cmd, stdout=log, stderr=err, stdin=subprocess.DEVNULL, timeout=config["timeout"]
+            ).returncode
+        except subprocess.TimeoutExpired:
+            code = 124
+    elapsed = round(time.monotonic() - start, 2)
+    result = dict(
+        name=name, code=code, seconds=elapsed, written=(folder / "work/launch.sh").is_file()
+    )
+    (folder / "result.json").write_text(json.dumps(result))
+    print(result, flush=True)
+    return code
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--config", type=Path, default=BIN / "ddp_pilot.json")
+    parser.add_argument("--only", nargs="+")
+    parser.add_argument("--workers", type=int)
+    args = parser.parse_args()
+    if not os.getenv("SLURM_JOB_ID") or os.uname().nodename.startswith("login"):
+        parser.error("run on an allocated compute node")
+    os.umask(0o077)
+    config = json.loads(args.config.read_text())
+    out = args.out.resolve()
+    out.mkdir(exist_ok=True)
+    names = [
+        f"{c}-{t}-{a}-{i}"
+        for c in config["models"]
+        for t in config["tasks"]
+        for a in "ABCD"
+        for i in range(1, config["repeats"] + 1)
+    ]
+    random.Random(config["seed"]).shuffle(names)
+    if args.only:
+        assert set(args.only) <= set(names)
+        names = args.only
+    if not (out / "run.json").exists():
+        (out / "run.json").write_text(
+            json.dumps(
+                dict(
+                    config=config,
+                    root=str(ROOT),
+                    out=str(out),
+                    sha=subprocess.check_output(
+                        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+                    ).strip(),
+                    job=os.environ["SLURM_JOB_ID"],
+                ),
+                indent=2,
+            )
+        )
+    pending = [x for x in names if not (out / x).exists()]
+    with concurrent.futures.ThreadPoolExecutor(args.workers or config["workers"]) as pool:
+        for code in pool.map(lambda n: trial(out, config, n), pending):
+            if code:
+                print("Check failed client trace", flush=True)
+
+
+if __name__ == "__main__":
+    main()
