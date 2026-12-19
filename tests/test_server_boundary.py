@@ -66,3 +66,20 @@ def test_submit_job_fastmcp_boundary_returns_validation_envelope(monkeypatch):
     payload = _call_submit({"spec": {**VALID_SPEC, "nodes": "x"}, "dry_run": True})
     assert payload["ok"] is False
     assert payload["error"]["kind"] == "validation"
+
+
+def test_compact_json_preserves_complete_response():
+    payload = {
+        "ok": True, "data": {"raw": "a  b\nc", "rows": [{"step": "1.2"}]},
+        "warnings": ["near quota"], "hints": ["check storage"],
+    }
+    encoded = server._j(payload)
+    assert json.loads(encoded) == payload
+    assert len(encoded) < len(json.dumps(payload))
+
+
+def test_read_descriptions_use_the_registered_jobid_argument():
+    tools = {t.name: t for t in server.app._tool_manager.list_tools()}
+    for name in ("job_status", "job_postmortem"):
+        assert 'jobid="12345"' in tools[name].description
+        assert tools[name].parameters["required"] == ["jobid"]

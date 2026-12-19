@@ -22,28 +22,24 @@ from .tools.status import nersc_status as _status
 from .tools.storage import check_storage as _storage
 from .tools.submit import submit_job as _submit
 
-NERSC_SERVER_INSTRUCTIONS = f"""Use registered NERSC tools directly. For deferred tools use the host catalog (ALL_TOOLS in Codex) or one batched ToolSearch call where supported. If tools are missing, diagnose MCP startup. Raw scheduler access is unsafe and raw shell is not a fallback for missing tools.
+NERSC_SERVER_INSTRUCTIONS = f"""Use NERSC tools directly. Discover once via ALL_TOOLS or one batched ToolSearch call. If tools are missing, diagnose startup because raw shell is not a fallback. Pass jobid as a string. Stop when evidence suffices.
 
-Reuse a compatible owned allocation via srun --jobid for the whole task, including one-node analysis. For new allocations use queue_advise with task, queue_wait_stats and submit_job(dry_run=true) once per approved shape. If the interactive preview says wait, defer allocation until estimated_start and refresh only the preview then. Use job_postmortem on failure.
+Reuse your compatible allocation via srun --jobid. Before allocating, check storage, queue_advise, queue_wait_stats and submit_job(dry_run=true). On wait, refresh only the preview at estimated_start. Require explicit batch approval.
 
 {RELEASE_GUIDANCE}
 
-Only after a GPU scheduling failure or a live interactive GPU estimate beyond six minutes, consider nersc_status(diagnostics=true) once. The hourly summary is shared across sessions. Never poll or repeat personal status for cluster diagnosis.
-
-For any NERSC filesystem, storage, or quota question, call check_storage before any shell probing.
-
-Never run du, df, find, or other filesystem scans on a login node. Directory sizes and quota come from check_storage; sizing a large tree is an xfer-queue job, not a login-node command."""
+Use check_storage first for storage questions. Never run du, df, find, scans or compute on login nodes. Size large trees via xfer. Never poll."""
 
 app = FastMCP("nersc", instructions=NERSC_SERVER_INSTRUCTIONS)
 
 
 def _j(payload: dict) -> str:
-    return json.dumps(payload, indent=2)
+    return json.dumps(payload, separators=(",", ":"))
 
 
 @app.tool()
 def nersc_status(diagnostics: bool = False) -> str:
-    """Find or compare your jobs by name, ID, state and submission time, with recent accounting. Use job_status for one ID. Only after GPU scheduling failure or a long live interactive GPU estimate use diagnostics=true for cached hourly congestion. Never poll or infer live state from diagnostics."""
+    """List your jobs, submission times, reasons and recent accounting. Use for queue age. diagnostics=true is a shared hourly summary only for GPU scheduling failures or live interactive GPU estimates beyond six minutes. Never infer live state from it."""
     return _j(_status(diagnostics=diagnostics))
 
 
@@ -60,13 +56,13 @@ def submit_job(
 
 @app.tool()
 def job_status(jobid: str) -> str:
-    """Look up one job ID, including after a request timeout. Returns state, exact reason, explanation and any start estimate. Checks accounting if absent from the queue. For a known failure use job_postmortem instead."""
+    """job_status(jobid="12345") checks one job, including request timeouts. Returns live state, reason and start estimate or falls back to accounting. For steps use job_postmortem."""
     return _j(_job_status(jobid))
 
 
 @app.tool()
 def job_postmortem(jobid: str) -> str:
-    """Explain a failed job directly. Includes accounting rows with step IDs, states and exit codes, plus a failure category and suggested fix."""
+    """job_postmortem(jobid="12345") returns accounting for the job and steps, exit codes, failure category and fix. Call directly for step checks."""
     return _j(_postmortem(jobid))
 
 
@@ -79,14 +75,14 @@ def cancel_job(jobid: str, confirm: bool = False, force: bool = False) -> str:
 @app.tool()
 def queue_advise(nodes: int, time_minutes: int, gpus: int = 0,
                  interactive: bool = False, task: Optional[str] = None) -> str:
-    """Estimate QOS, walltime and node-hours. Set gpus above zero for GPU. For fixed batch minutes omit task. For automatic sizing give unpadded minutes and task='workflow', 'standalone', 'distributed_test' or 'iterative' (0 if uncertain)."""
+    """Estimate QOS, walltime and node-hours. Pass total gpus across nodes. For fixed batch minutes omit task. For automatic sizing give unpadded minutes and task='workflow', 'standalone', 'distributed_test' or 'iterative' (0 if uncertain)."""
     return _j(_queue_advise(nodes, time_minutes, gpus=gpus, interactive=interactive, task=task))
 
 
 @app.tool()
 def queue_wait_stats(constraint: str, qos: str, hours: float, nodes: int = 1,
                      window_days: int = 30) -> str:
-    """Forecast both long-term and recent Iris waits in one request. Match nodes, hours, QOS and constraint. GPU sizes share history. Missing forecasts need not block submission. Use submit_job(dry_run=true) for a live interactive estimate."""
+    """Both historical Iris windows in one call. GPU sizes share history. No matching jobs means count 0 and mean null. Use submit_job(dry_run=true) for live interactive estimates."""
     return _j(_queue_wait_stats(constraint, qos, hours, nodes=nodes, window_days=window_days))
 
 
