@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="452" viewBox="0 0 960 452" role="img" aria-labelledby="title desc">
+  <title id="title">Token consumption across ten tasks per agent</title>
+  <desc id="desc">Bars show total input and output tokens with no MCP, on-demand MCP and prestarted MCP, in that order. Gemini 4 Neon High used 747,825, 540,898, 499,109 tokens in total and 276,299, 226,360, 226,585 excluding cache reads. Opus 5.5 used 867,147, 653,934, 652,448 tokens in total and 32,747, 10,559, 14,257 excluding cache reads. GPT-6.3 Astra used 321,077, 358,113, 343,692 tokens in total and 35,540, 32,583, 34,641 excluding cache reads.</desc>
+  <rect width="960" height="452" rx="14" fill="#f7f9fc"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#172b45">
+    <text x="30" y="43" font-size="28" font-weight="700">Token consumption</text>
+    <text x="930" y="41" font-size="17" text-anchor="end" fill="#43556e">Input and output across ten tasks per agent</text>
+    <rect x="30" y="69" width="22" height="14" rx="3" fill="#53657b"/>
+    <text x="61" y="83" font-size="18">No MCP</text>
+    <rect x="174" y="69" width="22" height="14" rx="3" fill="#007568"/>
+    <text x="205" y="83" font-size="18">MCP on demand</text>
+    <rect x="401" y="69" width="22" height="14" rx="3" fill="#3757c4"/>
+    <text x="432" y="83" font-size="18">MCP prestarted</text>
+    <text x="744" y="83" text-anchor="end" font-size="17" font-weight="700">Total</text>
+    <text x="930" y="83" text-anchor="end" font-size="17" font-weight="700">Excl. cache reads</text>
+    <path d="M30 102H930 M30 204H930 M30 306H930 M30 408H930" stroke="#d6dfeb"/>
+    <g transform="translate(0 116)">
+      <text x="30" y="32" font-size="20" font-weight="700">Gemini 4 Neon High</text>
+      <text x="30" y="55" font-size="17" fill="#52637a">Antigravity</text>
+      <rect x="250" y="0" width="332.4" height="20" rx="3" fill="#53657b"/>
+      <text x="744" y="16" text-anchor="end" font-size="18" font-weight="700" fill="#53657b">747,825</text>
+      <text x="930" y="16" text-anchor="end" font-size="18" fill="#43556e">276,299</text>
+      <rect x="250" y="27" width="240.4" height="20" rx="3" fill="#007568"/>
+      <text x="744" y="43" text-anchor="end" font-size="18" font-weight="700" fill="#007568">540,898</text>
+      <text x="930" y="43" text-anchor="end" font-size="18" fill="#43556e">226,360</text>
+      <rect x="250" y="54" width="221.8" height="20" rx="3" fill="#3757c4"/>
+      <text x="744" y="70" text-anchor="end" font-size="18" font-weight="700" fill="#3757c4">499,109</text>
+      <text x="930" y="70" text-anchor="end" font-size="18" fill="#43556e">226,585</text>
+    </g>
+    <g transform="translate(0 218)">
+      <text x="30" y="32" font-size="20" font-weight="700">Opus 5.5</text>
+      <text x="30" y="55" font-size="17" fill="#52637a">Claude Code</text>
+      <rect x="250" y="0" width="385.4" height="20" rx="3" fill="#53657b"/>
+      <text x="744" y="16" text-anchor="end" font-size="18" font-weight="700" fill="#53657b">867,147</text>
+      <text x="930" y="16" text-anchor="end" font-size="18" fill="#43556e">32,747</text>
+      <rect x="250" y="27" width="290.6" height="20" rx="3" fill="#007568"/>
+      <text x="744" y="43" text-anchor="end" font-size="18" font-weight="700" fill="#007568">653,934</text>
+      <text x="930" y="43" text-anchor="end" font-size="18" fill="#43556e">10,559</text>
+      <rect x="250" y="54" width="290.0" height="20" rx="3" fill="#3757c4"/>
+      <text x="744" y="70" text-anchor="end" font-size="18" font-weight="700" fill="#3757c4">652,448</text>
+      <text x="930" y="70" text-anchor="end" font-size="18" fill="#43556e">14,257</text>
+    </g>
+    <g transform="translate(0 320)">
+      <text x="30" y="32" font-size="20" font-weight="700">GPT-6.3 Astra</text>
+      <text x="30" y="55" font-size="17" fill="#52637a">Codex</text>
+      <rect x="250" y="0" width="142.7" height="20" rx="3" fill="#53657b"/>
+      <text x="744" y="16" text-anchor="end" font-size="18" font-weight="700" fill="#53657b">321,077</text>
+      <text x="930" y="16" text-anchor="end" font-size="18" fill="#43556e">35,540</text>
+      <rect x="250" y="27" width="159.2" height="20" rx="3" fill="#007568"/>
+      <text x="744" y="43" text-anchor="end" font-size="18" font-weight="700" fill="#007568">358,113</text>
+      <text x="930" y="43" text-anchor="end" font-size="18" fill="#43556e">32,583</text>
+      <rect x="250" y="54" width="152.8" height="20" rx="3" fill="#3757c4"/>
+      <text x="744" y="70" text-anchor="end" font-size="18" font-weight="700" fill="#3757c4">343,692</text>
+      <text x="930" y="70" text-anchor="end" font-size="18" fill="#43556e">34,641</text>
+    </g>
+    <text x="30" y="436" font-size="16" fill="#43556e">Perlmutter simulation · Run 63473987 · 90 trials</text>
+    <text x="930" y="436" text-anchor="end" font-size="16" fill="#43556e">Bars include cache reads</text>
+  </g>
+</svg>

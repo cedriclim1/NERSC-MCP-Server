@@ -28,6 +28,17 @@ timed request. The client still connects and discovers tools.
 
 ![Mean seconds without MCP, on demand and prestarted. Neon took 53.73, 34.12 and 30.98. Opus took 12.55, 13.13 and 8.15. Astra took 14.33, 19.16 and 12.18.](docs/benchmarks/time.svg)
 
+**Token use varied by agent.** Across ten tasks, on-demand MCP reduced total
+tokens by **27.7% for Neon** and **24.6% for Opus**. Astra used **11.5% more**
+in this run, before the Codex guidance update described below. Excluding
+cache reads, Astra used 8.3% fewer tokens.
+
+![Total tokens without MCP, on demand and prestarted. Neon used 747,825, 540,898 and 499,109. Opus used 867,147, 653,934 and 652,448. Astra used 321,077, 358,113 and 343,692.](docs/benchmarks/tokens.svg)
+
+The bars count input and output, including cached input. The last column
+subtracts cache reads. Compare each agent with its own baseline because
+clients account for tokens differently. Token counts alone cannot predict cost.
+
 <details>
 <summary>Trial design, tool counts and the Astra follow-up</summary>
 
@@ -47,7 +58,8 @@ establish live scheduler load or predict speedups for individual requests.
 
 Calls include discovery and retries. Five native Opus sessions encountered
 recoverable permission denials. On the five remaining tasks, Opus made ten
-calls in each condition.
+calls in each condition and used 9.9% more total tokens with on-demand MCP
+than without MCP.
 
 In a separate Astra run (`63474640`), each task ran three times per condition.
 An initial one-call instruction led to two timeouts and one incorrect answer
