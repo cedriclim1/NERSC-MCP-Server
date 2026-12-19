@@ -131,6 +131,12 @@ def quota(fs, used, limit, percent, inodes):
 
 
 def main(name, args):
+    if name == "env":
+        if args:
+            sys.exit(93)
+        for key in ("USER", "HOME", "PATH", "SHELL"):
+            print(key + "=" + os.environ[key])
+        return
     if name == "iris-waits":
         print(json.dumps({key: iris(key) for key in HISTORY}))
         return

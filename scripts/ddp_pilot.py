@@ -80,6 +80,7 @@ def sandbox(work, events, nodes, client=None, operations=False):
     mock = BIN / ("perlmutter_mock.py" if operations else "ddp_mock.sh")
     if operations:
         mount(mock, "/mock/iris-waits")
+        mount(mock, "/mock/env")
     for name in COMMANDS:
         mount(mock, "/mock/" + name)
         for directory in ("/usr/bin", "/bin"):
@@ -198,6 +199,7 @@ def prepare(folder, config, client, task, arm):
             "wc",
             "id",
             "whoami",
+            "env",
             "echo",
             "printf",
             "grep",
@@ -239,7 +241,7 @@ def prepare(folder, config, client, task, arm):
                 {
                     "permissions": {
                         "allow": ["write_file(/work)", "read_file(/work)", "mcp(nersc/*)"]
-                        + (["read_file(/mock)", "command(regex:^env$)"] if operations else [])
+                        + (["read_file(/mock)"] if operations else [])
                         + [f"command({x})" for x in allowed]
                     }
                 }

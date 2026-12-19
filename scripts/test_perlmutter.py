@@ -21,6 +21,8 @@ def test_snapshot(tmp_path):
     folder = tmp_path / "snapshot"
     cmd = prepare(folder, json.loads((BIN / "perlmutter.json").read_text()), "claude", "oom", "C")
     cmd = cmd[: cmd.index("claude")]
+    assert "USER=user" in subprocess.check_output(cmd + ["env"], text=True, timeout=10)
+    assert subprocess.run(cmd + ["env", "true"], timeout=10).returncode == 93
     output = subprocess.check_output(
         cmd
         + [
